@@ -3,10 +3,14 @@ import type { Report } from "@/lib/report-types";
 
 export const SCORING_RULES = [
   "Each area starts at 100.",
-  "High-risk finding −24, medium −12, low −4, strength +6 (unverified quotes count half).",
+  "High-risk finding −24, medium −12, low −4. Unverified risk quotes count half. Verified strengths recover at most +6 per area in total, after all penalties; area scores stay between 0 and 100.",
   "Board: independence below 67% −10 (below 50% −20); combined CEO/chair without a lead independent director −10.",
   "Key person: high dependency −20, medium −10, plus −10 without a disclosed succession plan.",
   "Overall is a weighted average of area scores using the area weights.",
+  "Outcomes & board effectiveness: use company and peer-group cumulative TSR per $100 over the longest period in the Pay versus Performance table. A peer-minus-company lag above 25 points is high; 0–25 points is medium; outperformance is a strength.",
+  "Disclosed activist campaigns, settlements or cooperation agreements are medium (one penalty per company). Last say-on-pay support below 80% is medium; below 70% is high. Outcomes affect scores only when their evidence is verified; TSR numbers are also checked against the cited page. Missing data is not a strength.",
+  "Grade bands: A ≥90, B ≥80, C ≥70, D ≥60, E <60. The same rules apply to every company.",
+  "Percentile rank compares all analysed public companies: 100 × (number with lower scores + half the number tied) ÷ total companies, rounded to a whole percentile. Ties share a rank; this is not a market-wide benchmark.",
 ];
 
 export function Methodology({ report, defaultOpen, showConductBenchmark = true }: { report: Report; defaultOpen?: boolean; showConductBenchmark?: boolean }) {

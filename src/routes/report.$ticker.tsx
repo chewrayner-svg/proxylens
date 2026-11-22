@@ -10,7 +10,8 @@ import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
-import { getReport, formatDate, formatPay, scoreTone, reportRowQuery } from "@/lib/reports";
+import { getReport, formatDate, formatPay, scoreTone, reportRowQuery, allReportsQuery } from "@/lib/reports";
+import { percentileRank } from "@/lib/engine/scoring";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 
 export const Route = createFileRoute("/report/$ticker")({
@@ -294,6 +295,8 @@ function AnalysisError({
 }
 
 function ReportView({ r }: { r: Report }) {
+  const { data: cohort } = useQuery(allReportsQuery);
+  const ranks = cohort ? [...cohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
   return (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
@@ -305,6 +308,7 @@ function ReportView({ r }: { r: Report }) {
           All reports
         </Link>
         <Header r={r} />
+        {ranks && <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{percentileRank(r.score.overall, ranks.map((item) => item.score.overall))}</strong> · among {ranks.length} analysed companies</p>}
         <Button asChild variant="outline" className="w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>
             View relationship map
@@ -321,6 +325,7 @@ function ReportView({ r }: { r: Report }) {
             <KeyPerson r={r} />
           </Section>
         </div>
+        {r.outcomes && <OutcomesView r={r} />}
         <Section title="How to vote">
           <Votes r={r} />
         </Section>
@@ -333,6 +338,40 @@ function ReportView({ r }: { r: Report }) {
         </Section>
       </div>
     </Shell>
+  );
+}
+
+function OutcomesView({ r }: { r: Report }) {
+  const outcomes = r.outcomes;
+  if (!outcomes) return null;
+  const tsr = outcomes.tsr;
+  const pay = outcomes.say_on_pay;
+  return (
+    <Section title="Outcomes & board effectiveness">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="space-y-3">
+          <h3 className="font-semibold">Cumulative TSR per $100</h3>
+          {tsr ? <>
+            <p className="text-sm text-muted-foreground">{tsr.period_years} years ending {tsr.end_year} · {tsr.peer_group}</p>
+            <dl className="grid grid-cols-2 gap-3">
+              <div><dt className="text-xs text-muted-foreground">Company</dt><dd className="text-2xl font-semibold tabular-nums">${tsr.company_tsr}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Peer group</dt><dd className="text-2xl font-semibold tabular-nums">${tsr.peer_group_tsr}</dd></div>
+            </dl>
+            <Quote text={tsr.evidence_quote} />
+            <Verified ok={tsr.verified === true} page={tsr.page} url={r.meta.url} />
+          </> : <p className="text-sm text-muted-foreground">Comparable Pay versus Performance TSR not disclosed or not found.</p>}
+        </Card>
+        <Card className="space-y-3">
+          <h3 className="font-semibold">Last say-on-pay support</h3>
+          {pay ? <>
+            <p className="text-2xl font-semibold tabular-nums">{pay.support_pct}% <span className="text-sm font-normal text-muted-foreground">· {pay.year}</span></p>
+            <Quote text={pay.evidence_quote} />
+            <Verified ok={pay.verified === true} page={pay.page} url={r.meta.url} />
+          </> : <p className="text-sm text-muted-foreground">Last say-on-pay support not disclosed or not found.</p>}
+        </Card>
+      </div>
+      {outcomes.activism.map((item, index) => <div key={index} className="mt-4 space-y-3 border-t pt-4"><p className="text-sm">{item.description}</p><Quote text={item.evidence_quote} /><Verified ok={item.verified === true} page={item.page} url={r.meta.url} /></div>)}
+    </Section>
   );
 }
 

@@ -26,3 +26,8 @@
 - [x] Classify PSCs, resolve bounded parent chains, and correct control/change rules with regression tests.
 - [x] Show ownership evidence and parent-report links.
 - [x] Fresh-scan 08130873 (5.3s) and 12711328 (4.5s): both A/93, no high findings; Topco's individual PSC is in the 25–50% band. Saved reports, parent navigation, and phone layout verified; not published.
+# Public scoring and badge
+- [x] Hide the published Lovable badge.
+- [x] Apply uniform outcomes extraction, capped strengths, new weights and grade bands; display methodology and relative ranks.
+- [x] Rerun AAPL, AMD, MSFT, MTCH, NVDA, TRIP and TSLA: scores 88/B, 87/B, 90/A, 86/B, 83/B, 88/B, 71/C; all 119/119 distinct citations verified. Newly cached BMBL also refreshed (68/D, 17/17) to keep the cohort on one version.
+- [x] 128 tests passed; deterministic saved-score parity, all eight report outcomes/ranks, home cards, methodology and phone layouts verified. Build OK. Positioning, existing copy and DeepSeek routing unchanged; code not published.

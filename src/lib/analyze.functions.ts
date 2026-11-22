@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { analysisState, missingConfiguration } from "./analysis-state";
+import { SCORING_VERSION } from "./engine/scoring";
 
 export const startAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -19,11 +20,12 @@ export const startAnalysis = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error: readError } = await supabaseAdmin
       .from("reports")
-      .select("status, updated_at")
+      .select("status, updated_at, report")
       .eq("ticker", ticker)
       .maybeSingle();
     if (readError) throw new Error("Unable to read the analysis status. Please try again.");
-    const state = analysisState(row);
+    const cachedReport = row?.report as { meta?: { scoring_version?: number } } | null;
+    const state = row?.status === "done" && cachedReport?.meta?.scoring_version !== SCORING_VERSION ? "restart" : analysisState(row);
     if (state !== "restart") return { status: state };
     // Secrets are injected at request time, including in the published deployment.
     const secUserAgent = process.env["SEC_USER_AGENT"];

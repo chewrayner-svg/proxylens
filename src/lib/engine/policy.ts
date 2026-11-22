@@ -11,5 +11,8 @@ export const POLICY: [string, string][] = [
   ["Auditor", "Flag auditor tenure above 20 years and non-audit fees above 50% of audit fees."],
   ["Key-person risk", "Flag heavy reliance on one individual (founder or CEO) without a disclosed, credible succession plan or a strong second line of leadership."],
   ["Responsiveness", "If a proposal received more than 20% opposition last year, the board should disclose what it did in response."],
+  ["Outcomes: cumulative TSR", "Use company and peer-group cumulative TSR per $100 over the longest period in the Pay versus Performance table: a peer-minus-company lag above 25 points is high, 0–25 points is medium, and outperformance is a strength."],
+  ["Outcomes: activist involvement", "An activist campaign, settlement or cooperation agreement disclosed in the proxy is a medium finding; repeated mentions count once."],
+  ["Outcomes: say-on-pay support", "Use the last disclosed say-on-pay vote: support below 80% is medium; below 70% is high."],
 ];
 export const policyText = () => POLICY.map(([n, r]) => `- ${n}: ${r}`).join("\n");

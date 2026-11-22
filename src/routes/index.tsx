@@ -4,6 +4,7 @@ import { ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Bri
 import { useQuery } from "@tanstack/react-query";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
 import { reportList, formatDate, highCount, allReportsQuery, TICKER_RE } from "@/lib/reports";
+import { percentileRank } from "@/lib/engine/scoring";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -91,6 +92,7 @@ function Home() {
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground" />
                 </div>
+                <p className="mt-3 text-xs text-muted-foreground">Percentile rank: {percentileRank(r.score.overall, reports.map((report) => report.score.overall))} · among {reports.length} analysed companies</p>
               </Link>
             ))}
           </div>

@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
 import { reportList } from "@/lib/reports";
+import { POLICY } from "@/lib/engine/policy";
+import { WEIGHTS, SCORING_VERSION } from "@/lib/engine/scoring";
 
 export const Route = createFileRoute("/methodology")({
   head: () => ({
@@ -15,7 +17,9 @@ export const Route = createFileRoute("/methodology")({
     ],
   }),
   component: () => {
-    const r = reportList()[0]!;
+    const source = reportList()[0];
+    if (!source) return null;
+    const r = { ...source, policy: POLICY.map(([name, rule]) => ({ name, rule })), score: { ...source.score, weights: WEIGHTS }, meta: { ...source.meta, scoring_version: SCORING_VERSION } };
     return (
       <Shell>
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">

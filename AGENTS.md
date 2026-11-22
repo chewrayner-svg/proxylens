@@ -33,7 +33,8 @@ use the editor.
 - Live analysis runs in the `startAnalysis` server function (src/lib/analyze.functions.ts) with the engine in src/lib/engine/ — a TanStack server function, not a Supabase Edge Function, because this stack forbids new Edge Functions.
 - Analysis remains request-bound until a durable execution service is connected; never use EdgeRuntime.waitUntil as a durability guarantee. Compare-and-swap report timestamps prevent duplicate claims and stale writers; ten minutes without progress permits an explicit restart.
 - Read analysis credentials inside the server-function handler and pass them to the engine; accept the saved lowercase Anthropic key as an alias so published request-time injection works without renaming secrets.
-- src/lib/engine/{policy,scoring,edgar,analyzer} are faithful ports of the Python reference engine; scoring.test.ts asserts the port reproduces the bundled TSLA/NVDA scores exactly — keep it passing.
+- Public scoring is versioned and deterministic; structured outcomes require verified quotes and numeric table checks, with identical thresholds for every ticker. Version-mismatched cached reports may be reanalysed through the existing timestamp claim.
+- Public percentiles use the full analysed-company cohort with midrank ties; compute them at display time so new reports update relative positions without rewriting saved analysis.
 - Bundled reports in src/data/*.json are the fallback; database 'done' rows override them.
 - Recover stale split-module import errors in the root error boundary and shared browser error/rejection listeners with one reload per minute per tab; this replaces mismatched deployment modules without creating reload loops or retrying unrelated application errors.
 - Keep provider-native model choices in engine/models.ts and use the shared streamed Claude helper, with provider schema limits validated again in application code.

@@ -1,6 +1,7 @@
 // Port of app/analyzer.py: Claude call (streamed), citation verification and scoring.
 import { POLICY, policyText } from "./policy";
-import { CATEGORIES, SEVERITIES, score, norm, verifyQuote } from "./scoring";
+import { CATEGORIES, SEVERITIES, score, norm, verifyQuote, SCORING_VERSION, OUTCOMES_CATEGORY } from "./scoring";
+import { outcomesSchema, verifyOutcomes, outcomesFlags } from "./outcomes";
 import { textWithPageMarkers, type Filing } from "./edgar.server";
 import { MODELS } from "./models";
 import { highIntelligenceJson } from "./claude.server";
@@ -34,6 +35,11 @@ export const SCHEMA = obj({
     },
   }),
   pay: obj({ ceo_name: _str, ceo_total_pay_usd: _int, summary: _str }),
+  outcomes: obj({
+    tsr: { anyOf: [obj({ company_tsr: { type: "number" }, peer_group_tsr: { type: "number" }, period_years: _int, end_year: _int, peer_group: _str, evidence_quote: _str, page: _int }), { type: "null" }] },
+    activism: { type: "array", items: obj({ description: _str, evidence_quote: _str, page: _int }) },
+    say_on_pay: { anyOf: [obj({ support_pct: { type: "number" }, year: _int, evidence_quote: _str, page: _int }), { type: "null" }] },
+  }),
   key_person: obj({
     person: _str,
     dependency_level: { type: "string", enum: ["high", "medium", "low"] },
@@ -78,6 +84,10 @@ Rules:
   from the filing text, plus the page number from the nearest preceding [[PAGE n]] marker. Copy the quote character
   for character; do not paraphrase, merge sentences or fix typos. If you cannot find supporting text, do not raise the flag.
 - Include positive findings (severity "positive") where the company does well, so the assessment is balanced.
+- Extract outcomes as structured facts; do not generate flags in "Outcomes & board effectiveness" yourself: code applies the thresholds.
+- For outcomes.tsr, use the Pay versus Performance table's company and peer-group cumulative TSR per $100 for the longest period (usually the latest row covering five years). Preserve decimals exactly; identify the period, end year and peer group. Do not substitute net income, annual returns, broad market indices or pay figures. Copy the table heading and cells verbatim in the evidence quote, including both TSR figures. Use null if no comparable peer-group TSR is disclosed.
+- Extract any disclosed activist campaign, settlement or cooperation agreement into outcomes.activism, including activist identity and board changes in the description. Empty array if absent. A Schedule 13D or an activist investor's appearance in the ownership table alone is NOT a campaign: the quote must explicitly describe activism, a campaign, agreement or board intervention. Quotes must be verbatim, not allegations invented from performance.
+- Extract the last say-on-pay support percentage and vote year into outcomes.say_on_pay; null if not disclosed. Do not confuse it with an equity-plan vote or a pay-frequency vote.
 - Raise 8-16 flags in total, prioritising what matters most to a shareholder deciding how to vote.
 - Name the specific policy rule each flag relates to in policy_rule.
 - List every director nominee. Use 0 for unknown integers; never guess numbers that are not disclosed.
@@ -102,8 +112,11 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
   const { result, model } = await callClaude(f, key, onProgress, secondKey);
   await onProgress?.("Verifying citations against the filing...");
   const pagesNorm = f.pages.map(norm);
+  result.outcomes = verifyOutcomes(outcomesSchema.parse(result.outcomes), f.pages);
+  result.flags = result.flags.filter((flag: { category: string }) => flag.category !== OUTCOMES_CATEGORY);
   for (const fl of result.flags)
     [fl.verified, fl.page] = verifyQuote(fl.evidence_quote, fl.page, pagesNorm);
+  result.flags.push(...outcomesFlags(result.outcomes));
   const kp = result.key_person;
   [kp.verified, kp.page] = verifyQuote(kp.evidence_quote, kp.page, pagesNorm);
   await onProgress?.("Scoring...");
@@ -122,10 +135,18 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
     url: f.url,
     pages: f.pages.length,
     model,
+    scoring_version: SCORING_VERSION,
     seconds: Math.round((Date.now() - t0) / 1000),
-    citations_verified: result.flags.filter((x: { verified: boolean }) => x.verified).length,
-    citations_total: result.flags.length,
+    ...citationCounts(result),
   };
   result.policy = POLICY.map(([name, rule]) => ({ name, rule }));
   return result;
+}
+
+function citationCounts(result: { flags: { evidence_quote: string; page: number; verified?: boolean }[]; key_person: { evidence_quote: string; page: number; verified?: boolean }; outcomes: import("../report-types").Outcomes }) {
+  const quotes = [...result.flags, result.key_person, ...result.outcomes.activism];
+  if (result.outcomes.tsr) quotes.push(result.outcomes.tsr);
+  if (result.outcomes.say_on_pay) quotes.push(result.outcomes.say_on_pay);
+  const unique = new Map(quotes.map((item) => [`${item.page}:${norm(item.evidence_quote)}`, item]));
+  return { citations_verified: [...unique.values()].filter((item) => item.verified).length, citations_total: unique.size };
 }

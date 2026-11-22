@@ -23,7 +23,7 @@ type Row = { l: string; v: (r: Report) => number | null; show: (r: Report) => st
 
 function Compare() {
   const { data: rs = reportList() } = useQuery(allReportsQuery);
-  const cats = Object.keys(rs[0]!.score.by_category);
+  const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.by_category)))];
   const rows: Row[] = [
     { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },
     ...cats.map((c) => ({ l: c, v: (r: Report) => r.score.by_category[c] ?? null, show: (r: Report) => `${r.score.by_category[c] ?? "—"}`, higher: true })),
