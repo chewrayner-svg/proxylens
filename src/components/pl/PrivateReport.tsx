@@ -1,3 +1,9 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { GlossaryContent } from "./Glossary";
+import { glossaryScopes } from "@/lib/glossary";
+import { KeyTakeaways, ReportActions, ReportMenu, PrintDetails } from "./ReportUX";
+import { takeawayFindings } from "@/lib/report-ux";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Shell, GradeBadge } from "./Shell";
@@ -10,16 +16,20 @@ const severityStyle = {
   positive: "border-l-good",
 };
 export function PrivateReportView({ report: r }: { report: PrivateReport }) {
+  const [showAll, setShowAll] = useState(false);
+  const takeaways = takeawayFindings(r.flags);
+  const scopes = glossaryScopes(r.flags.flatMap(f => [f.title, f.explanation]));
   return (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
+        <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={r.questions[0] ?? "No founder question provided"} voteTarget="questions" isPrivate onFindings={() => setShowAll(true)} />
         <Link to="/private" className="text-sm text-brand">
           ← Private companies
         </Link>
         {r.meta.sample && (
           <p className="font-semibold text-brand">Fictional sample for demonstration</p>
         )}
-        <header className="flex flex-col gap-6 border-b pb-8 sm:flex-row">
+        <header id="summary" className="flex flex-col gap-6 border-b pb-8 sm:flex-row">
           <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" />
           <div className="min-w-0">
             <h1 className="break-words text-3xl font-semibold">{r.title}</h1>
@@ -27,7 +37,8 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
               {r.company_number ? `Company ${r.company_number} · ` : "Confidential document · "}
               {r.meta.model} · {r.meta.seconds}s
             </p>
-            <p className="mt-4 leading-relaxed">{r.summary}</p>
+            <p className="mt-4 leading-relaxed"><GlossaryContent>{r.summary}</GlossaryContent></p>
+            <ReportActions isPrivate />
             {r.ownership_chain && (
               <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                 <strong>Ownership chain:</strong>
@@ -55,6 +66,7 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
             )}
           </div>
         </header>
+        <ReportMenu sections={[["Summary", "summary"], ["Questions", "questions"], ["Findings", "findings"], ...(r.people.length ? [["People", "people"] as [string,string]] : []), ["Methodology", "methodology"]]} />
         {r.source === "companies-house" ? (
           <p className="text-sm text-muted-foreground">
             Source: Companies House public register. Contains public sector information licensed
@@ -95,19 +107,21 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
             ))}
           </div>
         </section>
-        <section>
-          <h2 className="text-xl font-semibold">Findings</h2>
+        <section id="findings">
+          <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Findings</h2><Button size="sm" variant="outline" className="print-hidden" onClick={() => setShowAll(!showAll)}>{showAll ? "Show high & medium only" : `Show all ${r.flags.length} findings`}</Button></div>
+          {!showAll && !r.flags.some(f => f.severity === "high" || f.severity === "medium") && <p className="print-hidden mt-4 text-sm text-muted-foreground">No high or medium risk findings. Expand to see low-risk findings and strengths.</p>}
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {r.flags.map((f, i) => (
               <article
                 key={i}
-                className={`space-y-3 rounded-lg border border-l-4 bg-card p-5 ${severityStyle[f.severity]}`}
+                id={`finding-${i}`}
+                className={`report-finding ${!showAll && f.severity !== "high" && f.severity !== "medium" ? "finding-collapsed" : ""} space-y-3 rounded-lg border border-l-4 bg-card p-5 ${severityStyle[f.severity]}`}
               >
                 <p className="text-xs font-semibold uppercase text-muted-foreground">
                   {f.severity === "positive" ? "Strength" : f.title === "Part of a group" ? "Group structure" : f.severity + " risk"} · {f.category}
                 </p>
-                <h3 className="font-semibold">{f.title}</h3>
-                <p className="text-sm">{f.explanation}</p>
+                <h3 className="font-semibold"><GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{f.title}</GlossaryContent></h3>
+                <p className="text-sm"><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{f.explanation}</GlossaryContent></p>
                 {f.parent_company_number && (
                   <Link to="/private/uk/$companyNumber" params={{ companyNumber: f.parent_company_number }} className="block text-sm text-brand underline">
                     View parent company report
@@ -140,7 +154,7 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
           </div>
         </section>
         {!!r.people.length && (
-          <section>
+          <section id="people">
             <h2 className="text-xl font-semibold">People and control</h2>
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
@@ -178,15 +192,15 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
             </div>
           </section>
         )}
-        <section>
+        <section id="questions">
           <h2 className="text-xl font-semibold">Questions to ask the founders</h2>
           <ol className="mt-4 list-decimal space-y-3 pl-5">
             {r.questions.map((q) => (
-              <li key={q}>{q}</li>
+              <li key={q}><GlossaryContent>{q}</GlossaryContent></li>
             ))}
           </ol>
         </section>
-        <section className="border-t pt-6">
+        <section id="methodology" className="border-t pt-6">
           <h2 className="text-xl font-semibold">Methodology</h2>
           <p className="mt-3 text-sm text-muted-foreground">
             Each area starts at 100. High −24, medium −12, low −4, strength +6; unverified negative
@@ -211,6 +225,7 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
             ))}
           </ul>
         </section>
+        <PrintDetails isPrivate source={r.source === "companies-house" ? `Companies House · company ${r.company_number ?? ""}` : "Confidential uploaded document"} date={r.meta.generated_at} />
       </div>
     </Shell>
   );

@@ -10,6 +10,10 @@ import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.func
 import { buildNetwork } from "@/lib/network.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { GlossaryContent } from "@/components/pl/Glossary";
+import { glossaryScopes } from "@/lib/glossary";
+import { KeyTakeaways, ReportActions, ReportMenu, PrintDetails } from "@/components/pl/ReportUX";
+import { takeawayFindings, voteTakeaway } from "@/lib/report-ux";
 import { LensBand } from "@/components/pl/Lens";
 import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
@@ -320,6 +324,7 @@ function AnalysisError({
 
 function ReportView({ r: source }: { r: Report }) {
   const { active } = useHousePolicy();
+  const [showAllFindings, setShowAllFindings] = useState(false);
   const upgrade = useServerFn(upgradePublicFacts);
   const qc = useQueryClient();
   const attempted = useRef<string | null>(null);
@@ -334,24 +339,27 @@ function ReportView({ r: source }: { r: Report }) {
   }, [source.facts_meta?.version, source.meta.ticker]);
   const r = evaluateReport(source, active);
   const baseline = evaluateReport(source, DEFAULT_POLICY);
+  const takeaways = takeawayFindings(r.flags);
   const { data: cohort } = useQuery(allReportsQuery);
   const scoredCohort = usePolicyReports(cohort ?? []);
   const ranks = cohort ? [...scoredCohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
   return (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
+        <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={voteTakeaway(r.proposals)} voteTarget="votes" onFindings={() => setShowAllFindings(true)} />
         <Link
           to="/"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="print-hidden inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           All reports
         </Link>
         <Header r={r} />
+        <ReportMenu sections={[["Summary", "summary"], ["How to vote", "votes"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"]]} />
         <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
         {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}
         {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
-        <Button asChild variant="outline" className="w-fit">
+        <Button asChild variant="outline" id="map-link" className="print-hidden w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>
             View relationship map
             <ExternalLink className="h-4 w-4" />
@@ -368,16 +376,17 @@ function ReportView({ r: source }: { r: Report }) {
           </Section>
         </div>
         {r.outcomes && <OutcomesView r={r} />}
-        <Section title="How to vote">
+        <Section title="How to vote" id="votes">
           {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
         </Section>
-        <Findings r={r} />
-        <Section title="Board of directors">
+        <Findings r={r} showAll={showAllFindings} onShowAll={setShowAllFindings} />
+        <Section title="Board of directors" id="board">
           <Board r={r} />
         </Section>
         <Section title="Methodology" id="methodology">
           <Methodology report={r} />
         </Section>
+        <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
     </Shell>
   );
@@ -392,7 +401,7 @@ function OutcomesView({ r }: { r: Report }) {
     <Section title="Outcomes & board effectiveness">
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-3">
-          <h3 className="font-semibold">Cumulative TSR per $100</h3>
+          <h3 className="font-semibold"><GlossaryContent>Cumulative TSR per $100</GlossaryContent></h3>
           {tsr ? <>
             <p className="text-sm text-muted-foreground">{tsr.period_years} years ending {tsr.end_year} · {tsr.peer_group}</p>
             <dl className="grid grid-cols-2 gap-3">
@@ -404,7 +413,7 @@ function OutcomesView({ r }: { r: Report }) {
           </> : <p className="text-sm text-muted-foreground">Comparable Pay versus Performance TSR not disclosed or not found.</p>}
         </Card>
         <Card className="space-y-3">
-          <h3 className="font-semibold">Last say-on-pay support</h3>
+          <h3 className="font-semibold"><GlossaryContent>Last say-on-pay support</GlossaryContent></h3>
           {pay ? <>
             <p className="text-2xl font-semibold tabular-nums">{pay.support_pct}% <span className="text-sm font-normal text-muted-foreground">· {pay.year}</span></p>
             <Quote text={pay.evidence_quote} />
@@ -445,9 +454,10 @@ function Header({ r }: { r: Report }) {
       icon: true,
     },
   ];
+  const scopes = glossaryScopes([r.meta.form, r.company_summary, ...tiles.flatMap(t => [t.l, t.s])]);
   return (
     <Card className="animate-fade-up">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+      <div id="summary" className="flex flex-col gap-6 sm:flex-row sm:items-start">
         <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-3">
@@ -457,7 +467,7 @@ function Header({ r }: { r: Report }) {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {r.meta.form} filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages
+            <GlossaryContent {...(scopes[0] ? { seen: scopes[0] } : {})}>{r.meta.form}</GlossaryContent> filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages
             {r.meta.url && (
               <>
                 {" · "}
@@ -490,18 +500,19 @@ function Header({ r }: { r: Report }) {
               <span className="text-xs"> · neutral fact; shareholder rights depend on where a company is incorporated</span>
             </p>
           )}
-          <p className="mt-4 text-[15px] leading-relaxed text-foreground/85">{r.company_summary}</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-foreground/85"><GlossaryContent {...(scopes[1] ? { seen: scopes[1] } : {})}>{r.company_summary}</GlossaryContent></p>
+          <ReportActions />
         </div>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t) => (
+        {tiles.map((t, i) => (
           <div key={t.l} className="rounded-xl bg-muted/60 p-4">
-            <div className="text-xs text-muted-foreground">{t.l}</div>
+            <div className="text-xs text-muted-foreground"><GlossaryContent {...(scopes[i * 2 + 2] ? { seen: scopes[i * 2 + 2] } : {})}>{t.l}</GlossaryContent></div>
             <div className={`mt-1 flex items-center gap-1.5 text-2xl font-semibold ${t.c ?? ""}`}>
               {t.icon && <CheckCircle2 className="h-5 w-5 text-good" />}
               {t.v}
             </div>
-            <div className="mt-0.5 truncate text-xs text-muted-foreground">{t.s}</div>
+            <div className="mt-0.5 text-xs text-muted-foreground"><GlossaryContent {...(scopes[i * 2 + 3] ? { seen: scopes[i * 2 + 3] } : {})}>{t.s}</GlossaryContent></div>
           </div>
         ))}
       </div>
@@ -518,7 +529,7 @@ function Bars({ r }: { r: Report }) {
           <li key={k}>
             <div className="mb-1.5 flex justify-between text-sm">
               <span className="font-medium">
-                {k}{" "}
+                <GlossaryContent>{k}</GlossaryContent>{" "}
                 <span className="font-normal text-muted-foreground">· {r.score.weights[k]}%</span>
               </span>
               <span className={`font-semibold tabular-nums ${toneText[t]}`}>{v}</span>
@@ -552,7 +563,7 @@ function KeyPerson({ r }: { r: Report }) {
       <p className="text-sm">
         Succession plan disclosed: <strong>{k.succession_plan_disclosed ? "Yes" : "No"}</strong>
       </p>
-      <p className="text-sm leading-relaxed text-foreground/85">{k.summary}</p>
+      <p className="text-sm leading-relaxed text-foreground/85"><GlossaryContent>{k.summary}</GlossaryContent></p>
       <Quote text={k.evidence_quote} />
       <Verified ok={k.verified} page={k.page} url={r.meta.url} />
     </Card>
@@ -560,6 +571,7 @@ function KeyPerson({ r }: { r: Report }) {
 }
 
 function Votes({ r }: { r: PolicyReport }) {
+  const scopes = glossaryScopes(r.proposals.flatMap(p => [p.title, p.rationale]));
   const pill = (g: Guidance) => (
     <span
       className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${guideStyle[g]}`}
@@ -569,7 +581,7 @@ function Votes({ r }: { r: PolicyReport }) {
   );
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-soft md:block">
+      <div className="vote-desktop hidden overflow-hidden rounded-2xl border bg-card shadow-soft md:block">
         <table className="w-full text-sm">
           <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -581,32 +593,32 @@ function Votes({ r }: { r: PolicyReport }) {
             </tr>
           </thead>
           <tbody>
-            {r.proposals.map((p) => (
+            {r.proposals.map((p, i) => (
               <tr key={p.number} className="border-t align-top">
                 <td className="px-4 py-4 font-semibold">{p.number}</td>
-                <td className="w-1/4 px-4 py-4 font-medium">{p.title}</td>
+                <td className="w-1/4 px-4 py-4 font-medium"><GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{p.title}</GlossaryContent></td>
                 <td className="px-4 py-4 text-muted-foreground">{p.board_recommendation}</td>
                 <td className="px-4 py-4">{pill(p.guidance)}</td>
                 <td className="px-4 py-4 text-foreground/80">
-                  <VoteTriggers p={p} />{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
+                  <VoteTriggers p={p} /><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{p.rationale}</GlossaryContent> <span className="text-xs text-muted-foreground">(p. {p.page})</span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="space-y-3 md:hidden">
-        {r.proposals.map((p) => (
+      <div className="vote-mobile space-y-3 md:hidden">
+        {r.proposals.map((p, i) => (
           <Card key={p.number} className="space-y-2">
             <div className="flex items-start justify-between gap-3">
               <span className="font-medium">
-                {p.number}. {p.title}
+                {p.number}. <GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{p.title}</GlossaryContent>
               </span>
               {pill(p.guidance)}
             </div>
             <p className="text-xs text-muted-foreground">Board says: {p.board_recommendation}</p>
             <div className="text-sm text-foreground/80">
-              <VoteTriggers p={p} />{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
+              <VoteTriggers p={p} /><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{p.rationale}</GlossaryContent> <span className="text-xs text-muted-foreground">(p. {p.page})</span>
             </div>
           </Card>
         ))}
@@ -619,52 +631,17 @@ function VoteTriggers({ p }: { p: PolicyReport["proposals"][number] }) {
   return <div className="mb-2 space-y-1 text-xs"><p className="font-medium">Triggered rules: {p.triggered_rules.length ? p.triggered_rules.join("; ") : "None"}</p>{p.director_votes.map(v => <p key={v.name}>{v.name}: <strong>{v.guidance}</strong>{v.triggered_rules.length ? ` — ${v.triggered_rules.join("; ")}` : ""}</p>)}<p className="pt-1 text-muted-foreground">AI rationale (context)</p></div>;
 }
 
-const FILTERS: { k: "all" | Severity; l: string }[] = [
-  { k: "all", l: "All" },
-  { k: "high", l: "High risk" },
-  { k: "medium", l: "Medium" },
-  { k: "low", l: "Low" },
-  { k: "positive", l: "Strengths" },
-];
-
-function Findings({ r }: { r: Report }) {
-  const [f, setF] = useState<"all" | Severity>("all");
-  const list = r.flags.filter((x) => f === "all" || x.severity === f);
-  return (
-    <Section
-      title="Findings"
-      aside={
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((x) => {
-            const n =
-              x.k === "all" ? r.flags.length : r.flags.filter((y) => y.severity === x.k).length;
-            return (
-              <button
-                key={x.k}
-                onClick={() => setF(x.k)}
-                aria-pressed={f === x.k}
-                className={`rounded-full border px-3 py-1 text-sm transition ${f === x.k ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted"}`}
-              >
-                {x.l} <span className="opacity-60">{n}</span>
-              </button>
-            );
-          })}
-        </div>
-      }
-    >
-      <div className="grid gap-4 md:grid-cols-2">
-        {list.map((x, i) => (
-          <FlagCard key={x.title + i} x={x} url={r.meta.url} />
-        ))}
-        {list.length === 0 && (
-          <p className="text-sm text-muted-foreground">No findings in this category.</p>
-        )}
-      </div>
-    </Section>
-  );
+function Findings({ r, showAll, onShowAll }: { r: Report; showAll: boolean; onShowAll: (value: boolean) => void }) {
+  const scopes = glossaryScopes(r.flags.flatMap(x => [x.title, x.explanation, x.policy_rule]));
+  return <Section title="Findings" id="findings" aside={<Button variant="outline" size="sm" className="print-hidden" onClick={() => onShowAll(!showAll)}>{showAll ? "Show high & medium only" : `Show all ${r.flags.length} findings`}</Button>}>
+    <div className="grid gap-4 md:grid-cols-2">
+      {r.flags.map((x, i) => <div id={`finding-${i}`} key={x.title + i} className={`report-finding ${!showAll && x.severity !== "high" && x.severity !== "medium" ? "finding-collapsed" : ""}`}><FlagCard x={x} url={r.meta.url} scopes={scopes.slice(i * 3, i * 3 + 3)} /></div>)}
+      {!showAll && !r.flags.some(x => x.severity === "high" || x.severity === "medium") && <p className="print-hidden text-sm text-muted-foreground">No high or medium risk findings. Expand to see low-risk findings and strengths.</p>}
+    </div>
+  </Section>;
 }
 
-function FlagCard({ x, url }: { x: Flag; url: string }) {
+function FlagCard({ x, url, scopes }: { x: Flag; url: string; scopes: Set<string>[] }) {
   const s = sevStyle[x.severity];
   return (
     <article
@@ -674,10 +651,10 @@ function FlagCard({ x, url }: { x: Flag; url: string }) {
         <span className={`rounded-full px-2.5 py-0.5 font-semibold ${s.pill}`}>{s.label}</span>
         <span className="text-muted-foreground">{x.category}</span>
       </div>
-      <h3 className="font-semibold leading-snug">{x.title}</h3>
-      <p className="text-sm leading-relaxed text-foreground/80">{x.explanation}</p>
+      <h3 className="font-semibold leading-snug"><GlossaryContent {...(scopes[0] ? { seen: scopes[0] } : {})}>{x.title}</GlossaryContent></h3>
+      <p className="text-sm leading-relaxed text-foreground/80"><GlossaryContent {...(scopes[1] ? { seen: scopes[1] } : {})}>{x.explanation}</GlossaryContent></p>
       <p className="text-xs text-muted-foreground">
-        <span className="font-medium text-foreground/70">Policy:</span> {x.policy_rule}
+        <span className="font-medium text-foreground/70">Policy:</span> <GlossaryContent {...(scopes[2] ? { seen: scopes[2] } : {})}>{x.policy_rule}</GlossaryContent>
       </p>
       <Quote text={x.evidence_quote} />
       <Verified ok={x.verified} page={x.page} url={url} />
@@ -686,6 +663,7 @@ function FlagCard({ x, url }: { x: Flag; url: string }) {
 }
 
 function Board({ r }: { r: Report }) {
+  const scopes = glossaryScopes([...r.board.directors.flatMap(d => [d.role, d.note]), r.pay.summary]);
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-soft">
@@ -701,10 +679,10 @@ function Board({ r }: { r: Report }) {
             </tr>
           </thead>
           <tbody>
-            {r.board.directors.map((d) => (
+            {r.board.directors.map((d, i) => (
               <tr key={d.name} className="border-t align-top">
                 <td className="whitespace-nowrap px-4 py-3 font-medium">{d.name}</td>
-                <td className="px-4 py-3 text-foreground/80">{d.role}</td>
+                <td className="px-4 py-3 text-foreground/80"><GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{d.role}</GlossaryContent></td>
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-semibold ${d.independent ? "bg-good/10 text-good" : "bg-muted text-muted-foreground"}`}
@@ -714,7 +692,7 @@ function Board({ r }: { r: Report }) {
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 tabular-nums">{d.tenure_years} yrs</td>
                 <td className="px-4 py-3 tabular-nums">{d.other_public_boards}</td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">{d.note}</td>
+                <td className="px-4 py-3 text-xs text-muted-foreground"><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{d.note}</GlossaryContent></td>
               </tr>
             ))}
           </tbody>
@@ -725,7 +703,7 @@ function Board({ r }: { r: Report }) {
           <span className="text-muted-foreground">CEO pay ({r.pay.ceo_name}):</span>{" "}
           <span className="text-lg font-semibold">{formatPay(r.pay.ceo_total_pay_usd)}</span>
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-foreground/80">{r.pay.summary}</p>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/80"><GlossaryContent {...(scopes[r.board.directors.length * 2] ? { seen: scopes[r.board.directors.length * 2] } : {})}>{r.pay.summary}</GlossaryContent></p>
       </Card>
     </div>
   );

@@ -41,3 +41,8 @@
 - Verification: eight cached filings upgraded with Haiku/key 2; 153 tests pass, build OK; editor persistence/import/export/share and TSLA/TRIP presets checked on desktop/phone. Unknown/unverified facts do not trigger rules. Not published.
 - [x] Claude key audit: all calls and Haiku fallbacks use the second key; overload/rate-limit fallback; test
 - [x] Any listed company: search, SEC source finder, UK plc via Companies House, upload fallback, map on new sources
+
+# Demo report UX (unpublished)
+- [x] Add data-derived takeaways, examples, sticky sections and focused findings to all report types.
+- [x] Add accessible glossary, lens-preserving sharing and browser-print layout.
+- [x] Run full tests and verify TSLA, MNSO and Gymshark at desktop/phone widths; 249 tests pass, clean build, touch/focus tooltips and existing fictional private report checked; about 10 minutes, unpublished.

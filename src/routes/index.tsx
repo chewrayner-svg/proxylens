@@ -98,6 +98,11 @@ function Home() {
             <p className="mt-3 text-xs text-navy-foreground/60">Covers SEC-filing companies (proxies, annual reports, 20-Fs, prospectuses and funds) and UK plcs via Companies House.</p>
             {miss && <p role="status" className="mt-2 text-sm text-grade-c">That doesn't look like a ticker. Try something like AAPL or MSFT.</p>}
           </form>
+          <div aria-label="Example reports" className="mt-4 flex max-w-2xl flex-wrap items-center gap-2 text-xs text-navy-foreground/85">
+            <span>Try:</span>
+            {[["TSLA", "Tesla"], ["AAPL", "Apple"], ["MNSO", "MINISO"], ["PS", "Pershing Square"]].filter(([ticker]) => sourceReports.some(r => r.meta.ticker === ticker)).map(([ticker, name]) => ticker && <Link key={ticker} to="/report/$ticker" params={{ ticker }} className="rounded-full border border-navy-foreground/25 px-3 py-1.5 hover:bg-navy-foreground/10">{name}</Link>)}
+            <Link to="/private/uk/$companyNumber" params={{ companyNumber: "12711328" }} className="rounded-full border border-navy-foreground/25 px-3 py-1.5 hover:bg-navy-foreground/10">Gymshark (private)</Link>
+          </div>
         </div>
       </section>
 

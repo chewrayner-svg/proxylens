@@ -38,11 +38,11 @@ function PrivatePage() {
   const search = useServerFn(searchCompanies),
     check = useServerFn(checkDocument),
     navigate = useNavigate();
-  const runSearch = async () => {
+  const runSearch = async (term = query) => {
     setSearching(true);
     setError("");
     try {
-      setResults(await search({ data: { query } }));
+      setResults(await search({ data: { query: term } }));
       setSearched(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to search the register.");
@@ -108,6 +108,11 @@ function PrivatePage() {
                 Search
               </Button>
             </form>
+            <div aria-label="Private company examples" className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Try:</span>
+              <Link to="/private/uk/$companyNumber" params={{ companyNumber: "12711328" }} className="rounded-full border px-3 py-1.5 hover:bg-muted">Gymshark Group</Link>
+              <Button variant="outline" size="sm" className="rounded-full" disabled={searching} onClick={() => { setQuery("Wilko"); void runSearch("Wilko"); }}>Wilko</Button>
+            </div>
             <div className="mt-5 divide-y">
               {results.map((r) => (
                 <Link

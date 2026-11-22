@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { LensSelect } from "@/components/pl/Lens";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export function Logo() {
   return (
@@ -30,11 +30,18 @@ export function Logo() {
 }
 
 export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = navRef.current; if (!element) return;
+    const measure = () => document.documentElement.style.setProperty('--report-nav-height', `${element.getBoundingClientRect().height}px`);
+    measure(); const observer = new ResizeObserver(measure); observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const link = "rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
   return (
     <div className="flex min-h-screen flex-col">
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md ${dark ? "border-navy-foreground/10 bg-navy/85 text-navy-foreground" : "bg-background/80"}`}
+      <header ref={navRef}
+        className={`site-nav print-hidden sticky top-0 z-40 border-b backdrop-blur-md ${dark ? "border-navy-foreground/10 bg-navy/85 text-navy-foreground" : "bg-background/80"}`}
       >
         <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Logo />
@@ -60,7 +67,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t bg-muted/40">
+      <footer className="print-hidden border-t bg-muted/40">
         <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground sm:px-6">
           <p>
             ProxyLens is a prototype built at Code the Change, Oxford. Analysis is AI-generated from
@@ -73,6 +80,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             <Link to="/privacy" className="underline-offset-4 hover:underline">
               Privacy Policy
             </Link>
+            <Link to="/glossary" className="underline-offset-4 hover:underline">Glossary</Link>
           </nav>
         </div>
       </footer>
@@ -129,7 +137,7 @@ export function Section({
   aside?: ReactNode;
 }) {
   return (
-    <section id={id} className="animate-fade-up scroll-mt-20">
+    <section id={id} className="animate-fade-up report-section">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
         {aside}

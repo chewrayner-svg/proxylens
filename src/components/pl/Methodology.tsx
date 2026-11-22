@@ -1,4 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useHousePolicy } from "@/lib/house-policy/context";
 import { RULES, DEFAULT_POLICY } from "@/lib/house-policy/policy";
 import { POLICY, SECTOR_POLICY_NAMES } from "@/lib/engine/policy";
@@ -22,10 +24,19 @@ export const SCORING_RULES = [
 
 export function Methodology({ report, defaultOpen, showConductBenchmark = true }: { report: Report; defaultOpen?: boolean; showConductBenchmark?: boolean }) {
   const { active } = useHousePolicy();
+  const [open, setOpen] = useState<string[]>(defaultOpen ? ["policy", "scoring"] : []);
+  const previousOpen = useRef(open);
+  useEffect(() => {
+    const expand = () => { previousOpen.current = open; flushSync(() => setOpen(["policy", "scoring"])); };
+    const restore = () => setOpen(previousOpen.current);
+    window.addEventListener("beforeprint", expand);
+    window.addEventListener("afterprint", restore);
+    return () => { window.removeEventListener("beforeprint", expand); window.removeEventListener("afterprint", restore); };
+  }, [open]);
   const scoringRules = [...SCORING_RULES.filter((r) => !r.startsWith("Grade bands:")), `Active grade bands: A ≥${active.grades.A}, B ≥${active.grades.B}, C ≥${active.grades.C}, D ≥${active.grades.D}, E below ${active.grades.D}.`];
   return (
     <div className="rounded-xl border bg-card shadow-soft">
-      <Accordion type="multiple" defaultValue={defaultOpen ? ["policy", "scoring"] : []} className="px-5">
+      <Accordion type="multiple" value={open} onValueChange={setOpen} className="px-5">
         <AccordionItem value="policy">
           <AccordionTrigger className="text-base">Governance policy (12 rules){active.id !== DEFAULT_POLICY.id ? ` · ${active.name}` : ""}</AccordionTrigger>
           <AccordionContent>

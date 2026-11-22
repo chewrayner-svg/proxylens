@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as PolicyRouteImport } from './routes/policy'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapRoute = MapRouteImport.update({
@@ -80,6 +86,7 @@ const PrivateUkCompanyNumberRoute = PrivateUkCompanyNumberRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/glossary': typeof GlossaryRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
   '/policy': typeof PolicyRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/glossary': typeof GlossaryRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
   '/policy': typeof PolicyRoute
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/glossary': typeof GlossaryRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
   '/policy': typeof PolicyRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/compare'
+    | '/glossary'
     | '/map'
     | '/methodology'
     | '/policy'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/compare'
+    | '/glossary'
     | '/map'
     | '/methodology'
     | '/policy'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/compare'
+    | '/glossary'
     | '/map'
     | '/methodology'
     | '/policy'
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompareRoute: typeof CompareRoute
+  GlossaryRoute: typeof GlossaryRoute
   MapRoute: typeof MapRoute
   MethodologyRoute: typeof MethodologyRoute
   PolicyRoute: typeof PolicyRoute
@@ -187,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/map': {
@@ -258,6 +278,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompareRoute: CompareRoute,
+  GlossaryRoute: GlossaryRoute,
   MapRoute: MapRoute,
   MethodologyRoute: MethodologyRoute,
   PolicyRoute: PolicyRoute,
