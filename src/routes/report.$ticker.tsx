@@ -52,8 +52,9 @@ export const Route = createFileRoute("/report/$ticker")({
         ],
       };
     }
-    const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${r.score.grade} · ProxyLens`;
-    const d = `Score ${r.score.overall}/100. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
+    const scored = evaluateReport(r, DEFAULT_POLICY);
+    const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${scored.score.grade} · ProxyLens`;
+    const d = `Score ${scored.score.overall}/100. Balanced lens. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
     return {
       meta: [
         { title: t },
