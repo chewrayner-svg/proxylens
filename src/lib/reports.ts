@@ -34,7 +34,13 @@ export const reportRowQuery = (ticker: string) =>
       if (error) throw error;
       return (data as ReportRow | null) ?? null;
     },
-    refetchInterval: (q) => (q.state.data?.status === "running" ? 2000 : false),
+    refetchInterval: (q) => {
+      const d = q.state.data;
+      if (d?.status === "running") return 2000;
+      // Keep polling while verified facts are still being added to a just-shown report.
+      const pending = (d?.report as { facts_pending_at?: string } | null | undefined)?.facts_pending_at;
+      return pending && Date.now() - Date.parse(pending) < 600000 ? 3000 : false;
+    },
   });
 
 /** All finished reports: database rows, with the bundled JSON files as fallback. */

@@ -57,3 +57,4 @@ use the editor.
 - Report UX derives takeaways from displayed findings and votes; public sharing preserves the lens, private sharing preserves only the capability URL, and print CSS reveals all findings without changing saved analysis.
 - Keep the Why page static and independent of analysis; render the competitor comparison as a table on desktop and labelled cards on mobile for readable narrow-screen content.
 - Facts versions from 2 up are scoring-compatible (missing v3 sector facts default to unverified); only financials/industrial DEF 14A reports trigger paid v3 re-extraction, and missing SEC sectors are backfilled free from the submissions JSON.
+- Fresh analyses save the main report as done with facts_pending_at, then add verified facts (same prompt over three parallel page slices, merged one row per field preferring verified non-null values) alongside the relationship map; the marker suppresses duplicate fact upgrades and drives polling.

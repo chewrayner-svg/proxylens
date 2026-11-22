@@ -85,24 +85,34 @@ export const startAnalysis = createServerFn({ method: "POST" })
     }
     try {
       const { fetchGovernanceSource } = await import("./engine/sources.server");
-      const { analyse } = await import("./engine/analyzer.server");
+      const { analyseMain, addFacts } = await import("./engine/analyzer.server");
       const filing = await fetchGovernanceSource(ticker, { ...(secUserAgent ? { agent: secUserAgent } : {}), ...(chKey ? { chKey } : {}) }, (m) => set({ message: m }));
       await set({
         message: `Reading the ${filing.form} (${filing.pages.filter(Boolean).length} relevant pages)...`,
         ...(filing.url.startsWith("https://www.sec.gov/") ? { filing_url: filing.url } : {}),
       });
-      const report = await analyse(filing, anthropicKey, (m) => set({ message: m }), secondKey);
-      await set({ status: "done", message: "Analysis complete", report, ...(filing.url.startsWith("https://www.sec.gov/") ? { filing_url: filing.url } : {}) });
-      // Persist the report first. A failed relationship extraction must never undo it.
+      const main = await analyseMain(filing, anthropicKey, (m) => set({ message: m }), secondKey);
+      // Show the main report immediately; the facts claim marker stops a duplicate facts upgrade meanwhile.
+      const early = { ...main, facts_pending_at: new Date().toISOString() };
+      await set({ status: "done", message: "Analysis complete", report: early, ...(filing.url.startsWith("https://www.sec.gov/") ? { filing_url: filing.url } : {}) });
       const { buildCompanyNetwork } = await import("./network/build.server");
-      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent ?? "", deepseekKey, false, { ...(chKey ? { chKey } : {}), filing }).catch(
-        (error: unknown) => {
-          console.error(
-            "Relationship map extraction failed after report completion",
-            error instanceof Error ? error.message : "Unknown map error",
-          );
-        },
-      );
+      // Facts and the relationship map run side by side; neither may undo the saved report.
+      await Promise.all([
+        addFacts(filing, secondKey, main)
+          .then((report) => set({ status: "done", message: "Analysis complete", report }))
+          .catch(async (error: unknown) => {
+            console.error("Fact extraction failed after report completion", error instanceof Error ? error.message : "Unknown facts error");
+            await set({ status: "done", message: "Analysis complete", report: main }).catch(() => {});
+          }),
+        buildCompanyNetwork(ticker, anthropicKey, secUserAgent ?? "", deepseekKey, false, { ...(chKey ? { chKey } : {}), filing }).catch(
+          (error: unknown) => {
+            console.error(
+              "Relationship map extraction failed after report completion",
+              error instanceof Error ? error.message : "Unknown map error",
+            );
+          },
+        ),
+      ]);
       return { status: "done" as const };
     } catch (e) {
       const message = e instanceof Error ? e.message : "The analysis failed. Please try again.";

@@ -113,7 +113,7 @@ async function callClaude(f: Filing, key: string, onProgress?: Progress, secondK
   return highIntelligenceJson(SYSTEM, user, SCHEMA, key, secondKey, MODEL, onProgress);
 }
 
-export async function analyse(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
+export async function analyseMain(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
   const t0 = Date.now();
   await onProgress?.(
     `Claude is reading ${f.pages.filter(Boolean).length} pages of the ${f.form} filed ${f.filing_date}...`,
@@ -157,13 +157,23 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
     ...citationCounts(result),
   };
   result.policy = POLICY.map(([name, rule]) => ({ name, rule }));
-  await onProgress?.("Extracting verified facts for house policies...");
-  const extracted = await extractPublicFacts(f, secondKey, result as Report);
-  Object.assign(result, extracted);
+  return result as Report;
+}
+
+/** Verified-facts step, run after the main report has been saved and shown. */
+export async function addFacts(f: Filing, secondKey: string, report: Report): Promise<Report> {
+  const extracted = await extractPublicFacts(f, secondKey, report);
+  const { facts_pending_at: _pending, ...rest } = report;
+  const result = { ...rest, ...extracted } as Report;
   // The AI supplies narrative and qualitative judgements; code decides every structural finding and vote.
-  const evaluated = evaluateReport(result as Report, DEFAULT_POLICY);
-  result.score = evaluated.score;
+  result.score = evaluateReport(result, DEFAULT_POLICY).score;
   return result;
+}
+
+export async function analyse(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
+  const main = await analyseMain(f, key, onProgress, secondKey);
+  await onProgress?.("Extracting verified facts for house policies...");
+  return addFacts(f, secondKey, main);
 }
 
 function citationCounts(result: { flags: { evidence_quote: string; page: number; verified?: boolean }[]; key_person: { evidence_quote: string; page: number; verified?: boolean }; outcomes: import("../report-types").Outcomes }) {

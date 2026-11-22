@@ -339,12 +339,14 @@ function ReportView({ r: source }: { r: Report }) {
       return;
     }
     if (source.meta.form !== "DEF 14A" || !needsFactsUpgrade(source.facts_meta, source.meta.sector)) return;
+    // A fresh analysis is still adding facts; polling picks them up without a second extraction.
+    if (source.facts_pending_at && Date.now() - Date.parse(source.facts_pending_at) < 600000) return;
     attempted.current = source.meta.ticker;
     void upgrade({ data: { ticker: source.meta.ticker } }).then(result => {
       if (result.status === "running") setFactError("Fact extraction is already running. Refresh shortly.");
       else { void qc.invalidateQueries({ queryKey: ["report-row", source.meta.ticker] }); void qc.invalidateQueries({ queryKey: ["reports-done"] }); }
     }).catch((e: unknown) => setFactError(e instanceof Error ? e.message : "Fact extraction could not complete."));
-  }, [source.facts_meta?.version, source.meta.ticker, source.meta.sector]);
+  }, [source.facts_meta?.version, source.meta.ticker, source.meta.sector, source.facts_pending_at]);
   const r = evaluateReport(source, active);
   const baseline = evaluateReport(source, DEFAULT_POLICY);
   const takeaways = takeawayFindings(r.flags);
