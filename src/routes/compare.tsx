@@ -47,9 +47,9 @@ function Compare() {
         <p className="mt-2 text-sm text-muted-foreground">Scored with: {active.name}</p>
         {mixed && <p className="mt-2 text-sm text-muted-foreground">These companies are in different sectors, so their area weights differ. <Link to="/methodology" hash="sector-profiles" className="text-brand hover:underline">See sector profiles</Link>.</p>}
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
-          <table className="w-full min-w-[480px] text-sm">
-            <thead><tr className="border-b"><th className="px-4 py-4" />{rs.map((r) => (
-              <th key={r.meta.ticker} className="px-4 py-4 text-center"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="text-xs font-normal text-muted-foreground">{r.meta.company}</span><span className="rounded-full border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]}</span></Link></th>
+          <table className="table-fixed text-sm" style={{ width: `${220 + rs.length * 150}px` }}>
+            <thead><tr className="border-b"><th className="w-[220px] px-4 py-4 text-left" />{rs.map((r) => (
+              <th key={r.meta.ticker} className="w-[150px] px-4 py-4 text-center align-top"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="line-clamp-2 text-xs font-normal text-muted-foreground">{r.meta.company}</span><span className="rounded-full border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]}</span></Link></th>
             ))}</tr></thead>
             <tbody>{rows.map((row) => {
               const vals = rs.map(row.v).filter((x): x is number => x !== null);
@@ -57,10 +57,10 @@ function Compare() {
               const tie = vals.every((x) => x === best);
               return (
                 <tr key={row.l} className="border-t">
-                  <td className="px-4 py-3 font-medium">{row.l}</td>
+                  <td className="px-4 py-3 text-left align-middle font-medium">{row.l}</td>
                   {rs.map((r) => {
                     const win = !tie && row.v(r) === best;
-                    return <td key={r.meta.ticker} className="px-4 py-3 text-center capitalize tabular-nums"><span className={`inline-block rounded-md px-2.5 py-1 ${win ? "bg-good/10 font-semibold text-good" : ""}`}>{row.show(r)}</span></td>;
+                    return <td key={r.meta.ticker} className="px-4 py-3 text-center align-middle capitalize tabular-nums"><span className={`inline-block whitespace-nowrap rounded-md px-2.5 py-1 ${win ? "bg-good/10 font-semibold text-good" : ""}`}>{row.show(r)}</span></td>;
                   })}
                 </tr>
               );
