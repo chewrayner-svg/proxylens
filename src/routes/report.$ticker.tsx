@@ -5,6 +5,7 @@ import { Loader2, Check, RotateCcw } from "lucide-react";
 import { FACTS_VERSION } from "@/lib/house-policy/facts";
 import { upgradePublicFacts } from "@/lib/house-policy.functions";
 import { startAnalysis } from "@/lib/analyze.functions";
+import { UploadAnnualReport } from "@/components/pl/UploadAnnualReport";
 import { buildNetwork } from "@/lib/network.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -282,6 +283,7 @@ function AnalysisError({
           <h1 className="text-xl font-semibold">We couldn't analyse {ticker}</h1>
         </div>
         <p className="mt-3 text-sm text-foreground/80">{message ?? "Something went wrong."}</p>
+        <UploadAnnualReport />
         <div className="mt-6 flex gap-3">
           <Button onClick={onRetry}>
             <RotateCcw className="h-4 w-4" />
@@ -349,7 +351,7 @@ function ReportView({ r: source }: { r: Report }) {
         </div>
         {r.outcomes && <OutcomesView r={r} />}
         <Section title="How to vote">
-          <Votes r={r} />
+          {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
         </Section>
         <Findings r={r} />
         <Section title="Board of directors">
@@ -437,17 +439,26 @@ function Header({ r }: { r: Report }) {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {r.meta.form} filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages ·{" "}
-            <a
-              href={r.meta.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-brand hover:underline"
-            >
-              Source filing on SEC EDGAR
-              <ExternalLink className="h-3 w-3" />
-            </a>
+            {r.meta.form} filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages
+            {r.meta.url && (
+              <>
+                {" · "}
+                <a href={r.meta.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+                  {r.meta.source_type === "uk-annual-report" ? "Filing history at Companies House" : "Source filing on SEC EDGAR"}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </>
+            )}
           </p>
+          {r.meta.source_label && (
+            <p className="mt-3 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>
+          )}
+          {r.meta.incorporation && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Incorporated in: <span className="font-medium text-foreground">{r.meta.incorporation}</span>
+              <span className="text-xs"> · neutral fact; shareholder rights depend on where a company is incorporated</span>
+            </p>
+          )}
           <p className="mt-4 text-[15px] leading-relaxed text-foreground/85">{r.company_summary}</p>
         </div>
       </div>

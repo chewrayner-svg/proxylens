@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { analysisState, missingConfiguration } from "./analysis-state";
 import { SCORING_VERSION } from "./engine/scoring";
+import { UK_ID, UPLOAD_ID } from "./engine/sources";
 
 export const startAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -32,14 +33,17 @@ export const startAnalysis = createServerFn({ method: "POST" })
     const anthropicKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const secondKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
+    const chKey = process.env["COMPANIES_HOUSE_API_KEY"] || process.env["Company_house_API"] || process.env["company_house_API"];
+    const isUk = UK_ID.test(ticker);
+    if (UPLOAD_ID.test(ticker)) return { status: "error" as const, message: "This report was created from an uploaded annual report. Upload it again to refresh." };
     const configError = missingConfiguration({
-      ...(secUserAgent ? { secUserAgent } : {}),
+      ...(secUserAgent || isUk ? { secUserAgent: secUserAgent ?? "uk" } : {}),
       ...(anthropicKey ? { anthropicKey } : {}),
     });
     const initial = {
       ticker,
       status: "running",
-      message: "Finding the filing on SEC EDGAR...",
+      message: isUk ? "Finding the annual report at Companies House..." : "Finding the best governance filing on SEC EDGAR...",
       report: null,
       filing_url: null,
     };
@@ -75,24 +79,24 @@ export const startAnalysis = createServerFn({ method: "POST" })
       if (!saved) throw new Error("This analysis was replaced by a newer run.");
       version = saved.updated_at;
     };
-    if (configError || !secUserAgent || !anthropicKey || !secondKey) {
+    if (configError || (!secUserAgent && !isUk) || (isUk && !chKey) || !anthropicKey || !secondKey) {
       const message = configError ?? "The second Anthropic key is not configured.";
       await set({ status: "error", message });
       return { status: "error" as const, message };
     }
     try {
-      const { fetchLatestProxy } = await import("./engine/edgar.server");
+      const { fetchGovernanceSource } = await import("./engine/sources.server");
       const { analyse } = await import("./engine/analyzer.server");
-      const filing = await fetchLatestProxy(ticker, secUserAgent, (m) => set({ message: m }));
+      const filing = await fetchGovernanceSource(ticker, { ...(secUserAgent ? { agent: secUserAgent } : {}), ...(chKey ? { chKey } : {}) }, (m) => set({ message: m }));
       await set({
-        message: `Reading the proxy statement (${filing.pages.length} pages)...`,
-        filing_url: filing.url,
+        message: `Reading the ${filing.form} (${filing.pages.filter(Boolean).length} relevant pages)...`,
+        ...(filing.url.startsWith("https://www.sec.gov/") ? { filing_url: filing.url } : {}),
       });
       const report = await analyse(filing, anthropicKey, (m) => set({ message: m }), secondKey);
-      await set({ status: "done", message: "Analysis complete", report, filing_url: filing.url });
+      await set({ status: "done", message: "Analysis complete", report, ...(filing.url.startsWith("https://www.sec.gov/") ? { filing_url: filing.url } : {}) });
       // Persist the report first. A failed relationship extraction must never undo it.
       const { buildCompanyNetwork } = await import("./network/build.server");
-      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent, deepseekKey).catch(
+      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent ?? "", deepseekKey, false, { ...(chKey ? { chKey } : {}), filing }).catch(
         (error: unknown) => {
           console.error(
             "Relationship map extraction failed after report completion",

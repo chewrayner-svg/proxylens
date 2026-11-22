@@ -20,8 +20,10 @@ export const buildNetwork = createServerFn({ method: "POST" })
     const key = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const agent = process.env["SEC_USER_AGENT"];
-    if (!key || !agent)
+    const chKey = process.env["COMPANIES_HOUSE_API_KEY"] || process.env["Company_house_API"] || process.env["company_house_API"];
+    if (!key || (!agent && !data.ticker.startsWith("GB")))
       throw new Error("The second Anthropic key and SEC_USER_AGENT are required for map extraction.");
+    if (data.ticker.startsWith("X-")) throw new Error("Maps for uploaded reports are built when the report is uploaded.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: report } = await supabaseAdmin
       .from("reports")
@@ -32,7 +34,7 @@ export const buildNetwork = createServerFn({ method: "POST" })
     if (!report && !["TSLA", "NVDA"].includes(data.ticker))
       throw new Error("Analyse this company’s public proxy report before building map data.");
     const { buildCompanyNetwork } = await import("./network/build.server");
-    return buildCompanyNetwork(data.ticker, key, agent, deepseekKey, data.rebuild ?? false);
+    return buildCompanyNetwork(data.ticker, key, agent ?? "", deepseekKey, data.rebuild ?? false, chKey ? { chKey } : {});
   });
 export const getNetwork = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];

@@ -77,7 +77,7 @@ export const SCHEMA = obj({
   },
 });
 
-export const SYSTEM = `You are ProxyLens, an independent corporate governance analyst. You read a company's proxy statement
+export const SYSTEM = `You are ProxyLens, an independent corporate governance analyst. You read a company's governance filing (usually a proxy statement; otherwise an annual report, 20-F, prospectus or fund report)
 and produce an evidence-based governance assessment for ordinary shareholders who are voting their own shares.
 
 Apply this published voting policy consistently:
@@ -104,16 +104,19 @@ Rules:
 type Progress = (m: string) => Promise<void>;
 
 async function callClaude(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
-  const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
+  const isProxy = !f.source_type || f.source_type === "proxy";
+  const sourceNote = isProxy ? "" : `\nSource note: this is NOT a proxy statement (${f.source_label}). Apply the same policy to whatever governance disclosures it contains. There is no shareholder ballot in this document: return proposals as an empty list. Use null/empty outcomes where the document does not disclose them. Some pages were omitted as irrelevant; page numbers still follow the [[PAGE n]] markers.\n`;
+  const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n${sourceNote}\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
   return highIntelligenceJson(SYSTEM, user, SCHEMA, key, secondKey, MODEL, onProgress);
 }
 
 export async function analyse(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
   const t0 = Date.now();
   await onProgress?.(
-    `Claude is reading ${f.pages.length} pages of the ${f.filing_date} proxy statement...`,
+    `Claude is reading ${f.pages.filter(Boolean).length} pages of the ${f.form} filed ${f.filing_date}...`,
   );
   const { result, model } = await callClaude(f, key, onProgress, secondKey);
+  if (f.source_type && f.source_type !== "proxy") result.proposals = [];
   await onProgress?.("Verifying citations against the filing...");
   const pagesNorm = f.pages.map(norm);
   result.outcomes = verifyOutcomes(outcomesSchema.parse(result.outcomes), f.pages);
@@ -140,6 +143,10 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
     pages: f.pages.length,
     model,
     scoring_version: SCORING_VERSION,
+    source_type: f.source_type ?? "proxy",
+    ...(f.source_label ? { source_label: f.source_label } : {}),
+    ...(f.incorporation ? { incorporation: f.incorporation } : {}),
+    ...(f.exchange ? { exchange: f.exchange } : {}),
     seconds: Math.round((Date.now() - t0) / 1000),
     ...citationCounts(result),
   };

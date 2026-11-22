@@ -39,3 +39,5 @@
 - [x] Re-extract every cached public filing once; verify TSLA/TRIP preset scores and votes end-to-end.
 
 - Verification: eight cached filings upgraded with Haiku/key 2; 153 tests pass, build OK; editor persistence/import/export/share and TSLA/TRIP presets checked on desktop/phone. Unknown/unverified facts do not trigger rules. Not published.
+- [x] Claude key audit: all calls and Haiku fallbacks use the second key; overload/rate-limit fallback; test
+- [x] Any listed company: search, SEC source finder, UK plc via Companies House, upload fallback, map on new sources

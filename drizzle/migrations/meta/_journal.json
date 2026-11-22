@@ -50,6 +50,13 @@
       "when": 1795351048451,
       "tag": "0006_restrict_network_mutation_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795355652860,
+      "tag": "0007_public_reports_new_sources",
+      "breakpoints": true
     }
   ]
 }

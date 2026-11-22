@@ -7,6 +7,10 @@ export type Filing = {
   filing_date: string;
   url: string;
   pages: string[];
+  source_type?: import("./sources").SourceType;
+  source_label?: string;
+  incorporation?: string;
+  exchange?: string;
 };
 
 export async function secGet(url: string, userAgent: string) {
@@ -193,4 +197,4 @@ export async function fetchLatestProxy(
 }
 
 export const textWithPageMarkers = (f: Filing) =>
-  f.pages.map((p, i) => `[[PAGE ${i + 1}]]\n${p}`).join("\n\n");
+  f.pages.flatMap((p, i) => (p ? [`[[PAGE ${i + 1}]]\n${p}`] : [])).join("\n\n");

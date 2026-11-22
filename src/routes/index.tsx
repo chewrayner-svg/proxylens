@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.functions";
 import { ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Briefcase, Landmark } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
@@ -44,8 +46,21 @@ function Home() {
   const nav = useNavigate();
   const { data: sourceReports = reportList() } = useQuery(allReportsQuery);
   const reports = usePolicyReports(sourceReports);
+  const search = useServerFn(searchPublicCompanies);
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  useEffect(() => {
+    const term = q.trim();
+    if (!term) { setHits([]); return undefined; }
+    let live = true;
+    const t = setTimeout(() => {
+      search({ data: { query: term } }).then((h) => live && setHits(h)).catch(() => live && setHits([]));
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [q, search]);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const exact = hits.find((h) => h.ticker === q.trim().toUpperCase()) ?? (hits.length === 1 ? hits[0] : undefined);
+    if (exact) { void nav({ to: "/report/$ticker", params: { ticker: exact.id } }); return; }
     const t = q.trim().toUpperCase();
     if (TICKER_RE.test(t)) nav({ to: "/report/$ticker", params: { ticker: t } });
     else setMiss(true);
@@ -61,12 +76,24 @@ function Home() {
             <div className="flex gap-2 rounded-xl bg-navy-foreground/10 p-1.5 ring-1 ring-navy-foreground/15 focus-within:ring-brand">
               <div className="flex flex-1 items-center gap-2 pl-3">
                 <Search className="h-4 w-4 text-navy-foreground/60" />
-                <input value={q} onChange={(e) => { setQ(e.target.value); setMiss(false); }} placeholder="Any US ticker, e.g. AAPL" aria-label="Ticker"
-                  className="w-full bg-transparent py-2 uppercase placeholder:normal-case placeholder:text-navy-foreground/50 focus:outline-none" />
+                <input value={q} onChange={(e) => { setQ(e.target.value); setMiss(false); }} placeholder="Ticker or company name, e.g. AAPL or Tesco" aria-label="Ticker or company name" autoComplete="off"
+                  className="w-full bg-transparent py-2 placeholder:normal-case placeholder:text-navy-foreground/50 focus:outline-none" />
               </div>
               <button className="rounded-lg bg-brand px-4 text-sm font-medium text-on-grade transition hover:opacity-90">Analyse</button>
             </div>
-            <p className="mt-3 text-xs text-navy-foreground/60">Covers US-listed companies that file proxy statements with the SEC.</p>
+            {hits.length > 0 && (
+              <ul role="listbox" aria-label="Matching companies" className="mt-2 overflow-hidden rounded-xl bg-card text-foreground shadow-elevated ring-1 ring-border">
+                {hits.map((h) => (
+                  <li key={h.id}>
+                    <Link to="/report/$ticker" params={{ ticker: h.id }} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-muted">
+                      <span className="min-w-0 truncate"><span className="font-semibold">{h.ticker}</span> <span className="text-muted-foreground">{h.name}</span></span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{h.source}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-3 text-xs text-navy-foreground/60">Covers SEC-filing companies (proxies, annual reports, 20-Fs, prospectuses and funds) and UK plcs via Companies House.</p>
             {miss && <p role="status" className="mt-2 text-sm text-grade-c">That doesn't look like a ticker. Try something like AAPL or MSFT.</p>}
           </form>
         </div>

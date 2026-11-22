@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { fetchLatestProxy, secGet, htmlToPages } from "../engine/edgar.server";
+import { secGet, htmlToPages, type Filing } from "../engine/edgar.server";
+import { fetchGovernanceSource } from "../engine/sources.server";
 import { verifyElection, supportPercent } from "./verification";
 import { extractNetwork, toSnapshot, voteFilings, extractVotes } from "./extract.server";
 import type { BuildMeta } from "./types";
@@ -11,6 +12,7 @@ export async function buildCompanyNetwork(
   agent: string,
   deepseekKey?: string,
   rebuild = false,
+  opts: { chKey?: string; filing?: Filing } = {},
 ) {
   const start = Date.now();
   const { data: row, error } = await supabaseAdmin
@@ -122,7 +124,7 @@ export async function buildCompanyNetwork(
       return { status: "done", message: "Stored election evidence rechecked." };
     }
     if (!meta?.proxy_complete) {
-      const filing = await fetchLatestProxy(ticker, agent, (m) => save("running", m));
+      const filing = opts.filing ?? (await fetchGovernanceSource(ticker, { ...(agent ? { agent } : {}), ...(opts.chKey ? { chKey: opts.chKey } : {}) }, (m) => save("running", m)));
       await save("running", "Extracting people and disclosed relationships…");
       const { extracted, model } = await extractNetwork(
         filing,
@@ -167,7 +169,7 @@ export async function buildCompanyNetwork(
         warnings: [],
       };
       try {
-        meta.vote_filings = await voteFilings(filing.cik, agent);
+        if (filing.cik && agent) meta.vote_filings = await voteFilings(filing.cik, agent);
       } catch (e) {
         meta.warnings.push(
           "Voting index unavailable: " + (e instanceof Error ? e.message : "SEC request failed"),

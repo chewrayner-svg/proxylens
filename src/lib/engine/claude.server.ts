@@ -92,6 +92,8 @@ export async function claudeJson(
           const status =
             event.error?.type === "rate_limit_error"
               ? 429
+              : event.error?.type === "overloaded_error"
+                ? 529
               : event.error?.type === "authentication_error"
                 ? 401
                 : event.error?.type === "permission_error"
@@ -114,6 +116,8 @@ export async function claudeJson(
   return { result: JSON.parse(text), model: actualModel };
 }
 
+// Auth, rate-limit and overload failures (including Anthropic's 529 overloaded) permit one Haiku retry.
+export const FALLBACK_STATUSES = [401, 403, 429, 503, 529];
 // Confidential text has no DeepSeek path. Only auth/quota errors permit a Haiku retry using the same second key.
 export async function highIntelligenceJson(
   system: string,
@@ -128,9 +132,9 @@ export async function highIntelligenceJson(
   try {
     return await claudeJson(system, user, schema, secondKey, model, onProgress);
   } catch (error) {
-    if (!(error instanceof ClaudeHttpError) || ![401, 403, 429].includes(error.status)) throw error;
+    if (!(error instanceof ClaudeHttpError) || !FALLBACK_STATUSES.includes(error.status)) throw error;
     await onProgress?.(
-      "Primary Claude model authentication or rate limit unavailable; continuing with Claude Haiku…",
+      "Primary Claude model is rate-limited or overloaded; continuing with Claude Haiku on the same key…",
     );
     return claudeJson(system, user, schema, secondKey, MODELS.highFallback, onProgress);
   }

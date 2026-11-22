@@ -52,3 +52,4 @@ use the editor.
 - Read provider credentials with literal process.env keys inside server handlers; centralized model configuration documents the aliases, but dynamic environment-name lookup is not reliably injected in preview.
 
 - Public house policies use versioned, quote-verified fact records, a shared pure client/server evaluator and browser-local validated policies; cached facts upgrades use timestamp claims on the existing report to prevent duplicate paid extraction and preserve original evidence and narratives.
+- Public governance sources are chosen by the pure ordered finder in engine/sources.ts (recent proxy, 10-K with real Part III, 20-F, prospectus, fund documents; UK plc reports via Companies House under GB-prefixed IDs; uploads under X- IDs); long documents keep blanked pages so [[PAGE n]] verification stays aligned, and the public read policy matches each ID form to its source.
