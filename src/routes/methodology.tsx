@@ -69,7 +69,7 @@ function SectorProfiles() {
           <tbody>{CATEGORIES.map((c) => <tr key={c} className="border-t"><td className="px-4 py-2">{c}</td>{SECTOR_ORDER.map((s) => <td key={s} className="px-4 py-2 text-right tabular-nums">{SECTOR_WEIGHTS[s][c]}%</td>)}</tr>)}</tbody>
         </table>
       </div>
-      <p className="text-sm text-muted-foreground">With a custom policy, sector weights adjust your own weights and are rescaled to 100%. Turn this off with “Apply sector profiles” on My policy. Areas weighted 0% aren't shown.</p>
+      <p className="text-sm text-muted-foreground">{"\n"}</p>
       {(["Risk oversight", "Safety & operations"] as const).map((area) => (
         <div key={area}>
           <h3 className="font-semibold">{area} rules {area === "Risk oversight" ? "(financials)" : "(industrial & manufacturing)"}</h3>
