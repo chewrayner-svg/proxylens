@@ -18,3 +18,4 @@ export const POLICY: [string, string][] = [
   ["Outcomes: say-on-pay support", "Use the last disclosed say-on-pay vote: support below 80% is medium; below 70% is high."],
 ];
 export const policyText = () => POLICY.map(([n, r]) => `- ${n}: ${r}`).join("\n");
+export const SECTOR_POLICY_NAMES = ["Risk oversight (financials)", "Safety & operations (industrial)"];

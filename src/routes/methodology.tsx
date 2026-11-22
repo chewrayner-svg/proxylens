@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
 import { reportList } from "@/lib/reports";
-import { POLICY } from "@/lib/engine/policy";
+import { POLICY, SECTOR_POLICY_NAMES } from "@/lib/engine/policy";
 import { WEIGHTS, SCORING_VERSION, CATEGORIES, SECTOR_WEIGHTS } from "@/lib/engine/scoring";
 import { SECTOR_LABELS, SIC_MAPPING, type Sector } from "@/lib/engine/sector";
 import { RULES } from "@/lib/house-policy/policy";
@@ -59,6 +59,9 @@ function SectorProfiles() {
         {(Object.keys(SIC_MAPPING) as (keyof typeof SIC_MAPPING)[]).map((s) => <div key={s} className="rounded-lg bg-muted/50 p-4"><dt className="font-medium">{SECTOR_LABELS[s]}</dt><dd className="mt-1 text-muted-foreground">SIC {SIC_MAPPING[s]}</dd></div>)}
       </dl>
       <p className="text-sm text-muted-foreground">Everything else, or an unknown code, uses <strong className="text-foreground">General</strong>.</p>
+      <dl className="grid gap-3 text-sm sm:grid-cols-2">
+        {POLICY.filter(([name]) => SECTOR_POLICY_NAMES.includes(name)).map(([name, rule]) => <div key={name} className="rounded-lg bg-muted/50 p-4"><dt className="font-medium">{name}</dt><dd className="mt-1 text-muted-foreground">{rule}</dd></div>)}
+      </dl>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[560px] text-sm">
           <thead><tr className="border-b"><th className="px-4 py-3 text-left font-medium">Area</th>{SECTOR_ORDER.map((s) => <th key={s} className="px-4 py-3 text-right font-medium">{SECTOR_LABELS[s]}</th>)}</tr></thead>

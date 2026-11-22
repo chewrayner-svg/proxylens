@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useHousePolicy } from "@/lib/house-policy/context";
-import { RULES } from "@/lib/house-policy/policy";
+import { RULES, DEFAULT_POLICY } from "@/lib/house-policy/policy";
+import { POLICY, SECTOR_POLICY_NAMES } from "@/lib/engine/policy";
 import { PENALTY_POINTS as P, STRUCTURAL_PENALTIES as SP } from "@/lib/engine/scoring";
 import { asSector, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Report } from "@/lib/report-types";
@@ -25,8 +26,9 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
     <div className="rounded-xl border bg-card shadow-soft">
       <Accordion type="multiple" defaultValue={defaultOpen ? ["policy", "scoring"] : []} className="px-5">
         <AccordionItem value="policy">
-          <AccordionTrigger className="text-base">Governance policy ({RULES.length} rules) · {active.name}</AccordionTrigger>
+          <AccordionTrigger className="text-base">Governance policy (12 rules){active.id !== DEFAULT_POLICY.id ? ` · ${active.name}` : ""}</AccordionTrigger>
           <AccordionContent>
+            {active.id !== DEFAULT_POLICY.id && JSON.stringify(active.rules) !== JSON.stringify(DEFAULT_POLICY.rules) && <p className="mb-3 text-sm text-muted-foreground">Your policy changes some thresholds — see My policy.</p>}
             <dl className="grid gap-4 sm:grid-cols-2">
               {showConductBenchmark && (
                 <div className="rounded-lg bg-muted/50 p-4">
@@ -38,11 +40,12 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
                   </dd>
                 </div>
               )}
-              {RULES.map((definition) => {
-                const rule = active.rules[definition.id];
-                if (!rule) return null;
-                return <div key={definition.id} className="rounded-lg bg-muted/50 p-4"><dt className="font-medium">{definition.name}</dt><dd className="mt-1 text-sm text-muted-foreground">{rule.enabled ? `On · ${rule.preserve_ai_severity ? "default severity tiers" : rule.severity} severity` : "Off"}{Object.entries(rule.thresholds).map(([k,v]) => <span key={k} className="block">{k.replace(/_/g," ")}: {v}</span>)}</dd></div>;
-              })}
+              {POLICY.filter(([name]) => !SECTOR_POLICY_NAMES.includes(name)).map(([name, rule]) => (
+                <div key={name} className="rounded-lg bg-muted/50 p-4">
+                  <dt className="font-medium">{name}</dt>
+                  <dd className="mt-1 text-sm text-muted-foreground">{rule}</dd>
+                </div>
+              ))}
             </dl>
           </AccordionContent>
         </AccordionItem>
