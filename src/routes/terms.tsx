@@ -5,7 +5,10 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms & Conditions — ProxyLens" },
-      { name: "description", content: "The terms that govern use of ProxyLens, a prototype governance-analysis tool." },
+      {
+        name: "description",
+        content: "The terms that govern use of ProxyLens, a prototype governance-analysis tool.",
+      },
       { property: "og:title", content: "Terms & Conditions — ProxyLens" },
       { property: "og:description", content: "The terms that govern use of ProxyLens." },
       { property: "og:type", content: "article" },
@@ -20,7 +23,7 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "1. About ProxyLens",
     body: [
-      "ProxyLens is a prototype built at the Code the Change hackathon in Oxford. It analyses the corporate governance of public companies using public filings — currently from the US Securities and Exchange Commission's EDGAR system, and in future from UK Companies House — together with AI.",
+      "ProxyLens is a prototype built at the Code the Change hackathon in Oxford. It analyses governance using public SEC EDGAR filings, Companies House public register data, and documents users choose to upload, together with deterministic checks and AI.",
     ],
   },
   {
@@ -33,7 +36,7 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "3. Data sources",
     body: [
-      "ProxyLens uses public filings from the US Securities and Exchange Commission (via EDGAR) and from UK Companies House, in each case under the terms those bodies set for their data. Companies House data is Crown copyright and is used under the Open Government Licence.",
+      "ProxyLens uses public filings from the US Securities and Exchange Commission (via EDGAR) and Companies House public register data under their respective terms. Companies House data contains public sector information licensed under the Open Government Licence v3.0 and may include Crown copyright material. Register data may be incomplete or inaccurate; company links do not imply wrongdoing.",
       "ProxyLens is not affiliated with, sponsored by, or endorsed by the SEC or Companies House.",
     ],
   },
@@ -41,12 +44,13 @@ const sections: { title: string; body: string[] }[] = [
     title: "4. Acceptable use",
     body: [
       "You must not scrape the service, overload it, or otherwise misuse it, and you must not use it to harass or target individuals named in filings.",
+      "Only upload documents you are authorised to share with Anthropic (Claude). Uploaded documents are processed by Claude, never DeepSeek. ProxyLens does not store uploaded files or extracted source text after analysis; only the generated report, including supporting excerpts, is retained under an unguessable private link. Anyone with the link can read it, so keep it confidential. Anthropic's own processing and retention terms apply. DeepSeek is used only to summarise public Companies House data; no uploaded documents or user personal data are sent to it.",
     ],
   },
   {
     title: "5. No warranty",
     body: [
-      "ProxyLens is provided \"as is\", without any warranty. To the extent permitted by law, we are not liable for any loss arising from reliance on the analysis.",
+      'ProxyLens is provided "as is", without any warranty. To the extent permitted by law, we are not liable for any loss arising from reliance on the analysis.',
     ],
   },
   {
@@ -57,15 +61,11 @@ const sections: { title: string; body: string[] }[] = [
   },
   {
     title: "7. Governing law",
-    body: [
-      "These terms are governed by the laws of England and Wales.",
-    ],
+    body: ["These terms are governed by the laws of England and Wales."],
   },
   {
     title: "8. Contact",
-    body: [
-      "Contact: [add contact email]",
-    ],
+    body: ["Contact: [add contact email]"],
   },
 ];
 
@@ -80,7 +80,9 @@ function TermsPage() {
             <section key={s.title} className="animate-fade-up">
               <h2 className="text-xl font-semibold tracking-tight">{s.title}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-2 leading-relaxed text-muted-foreground">{p}</p>
+                <p key={i} className="mt-2 leading-relaxed text-muted-foreground">
+                  {p}
+                </p>
               ))}
             </section>
           ))}

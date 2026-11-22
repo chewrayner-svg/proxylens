@@ -5,7 +5,11 @@ export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy Policy — ProxyLens" },
-      { name: "description", content: "How ProxyLens handles data: no accounts, no advertising trackers, and what little is processed." },
+      {
+        name: "description",
+        content:
+          "How ProxyLens handles data: no accounts, no advertising trackers, and what little is processed.",
+      },
       { property: "og:title", content: "Privacy Policy — ProxyLens" },
       { property: "og:description", content: "How ProxyLens handles data." },
       { property: "og:type", content: "article" },
@@ -19,14 +23,13 @@ export const Route = createFileRoute("/privacy")({
 const sections: { title: string; body: string[] }[] = [
   {
     title: "1. Summary",
-    body: [
-      "ProxyLens has no user accounts and does not ask for your personal information.",
-    ],
+    body: ["ProxyLens has no user accounts and does not ask for your personal information."],
   },
   {
     title: "2. What we process",
     body: [
       "The ticker or company searches you enter are stored together with the resulting public-company report, so that results can be reused by all users.",
+      "Companies House scans are cached for seven days. Uploaded PDF, DOCX and TXT files are read in your browser; extracted text is sent to Anthropic (Claude) for analysis and is not retained by ProxyLens. Only the generated report, which includes cited excerpts, is kept under a random private link. Anyone with that link can read it; these reports are not publicly listed.",
       "Standard technical logs (such as IP address and browser type) may be kept by our hosting provider for security and reliability.",
     ],
   },
@@ -47,20 +50,21 @@ const sections: { title: string; body: string[] }[] = [
   {
     title: "5. Third parties",
     body: [
-      "We use Anthropic for AI analysis of public filing text — no user personal data is sent to Anthropic. Our hosting and database provider is Lovable Cloud.",
+      "We use Anthropic (Claude) to analyse public filings and the text extracted from documents you choose to upload. Uploaded text may contain confidential or personal information. ProxyLens does not store the uploaded file or extracted source text after analysis; Anthropic's own processing and retention terms apply.",
+      "DeepSeek is used only to summarise structured public Companies House data and computed findings. No user personal data or uploaded documents are sent to DeepSeek. If a public summary cannot be completed by DeepSeek, Claude may produce it instead. Our hosting and database provider is Lovable Cloud.",
       "We don't sell data and we don't use advertising trackers.",
     ],
   },
   {
     title: "6. Cookies",
     body: [
-      "ProxyLens uses only what is strictly necessary for the site to work. There are no advertising or analytics cookies — the visitor analytics described above runs without cookies.",
+      "ProxyLens uses only what is strictly necessary for the site to work, including a temporary browser-session marker that prevents repeated reloads after a failed page download. There are no advertising or analytics cookies — the visitor analytics described above runs without cookies.",
     ],
   },
   {
     title: "7. Retention",
     body: [
-      "Generated reports are kept until they are refreshed with a newer filing or deleted. Logs follow the hosting provider's retention.",
+      "Public reports are kept until refreshed or deleted. Companies House reports are re-fetched after seven days when requested. Confidential document reports are retained under their private links until deleted, including the quoted excerpts needed to explain findings. The original uploaded file and extracted text are not retained by ProxyLens. Logs follow the hosting provider's retention.",
     ],
   },
   {
@@ -71,9 +75,7 @@ const sections: { title: string; body: string[] }[] = [
   },
   {
     title: "9. Contact",
-    body: [
-      "Contact: [add contact email]",
-    ],
+    body: ["Contact: [add contact email]"],
   },
 ];
 
@@ -88,7 +90,9 @@ function PrivacyPage() {
             <section key={s.title} className="animate-fade-up">
               <h2 className="text-xl font-semibold tracking-tight">{s.title}</h2>
               {s.body.map((p, i) => (
-                <p key={i} className="mt-2 leading-relaxed text-muted-foreground">{p}</p>
+                <p key={i} className="mt-2 leading-relaxed text-muted-foreground">
+                  {p}
+                </p>
               ))}
             </section>
           ))}

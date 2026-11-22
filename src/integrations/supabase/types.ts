@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      document_reports: {
+        Row: {
+          created_at: string
+          id: string
+          report: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          report: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          report?: Json
+        }
+        Relationships: []
+      }
+      private_reports: {
+        Row: {
+          company_number: string
+          created_at: string
+          report: Json
+          updated_at: string
+        }
+        Insert: {
+          company_number: string
+          created_at?: string
+          report: Json
+          updated_at?: string
+        }
+        Update: {
+          company_number?: string
+          created_at?: string
+          report?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      register_request_budget: {
+        Row: {
+          id: number
+          requested_at: string[]
+        }
+        Insert: {
+          id?: number
+          requested_at?: string[]
+        }
+        Update: {
+          id?: number
+          requested_at?: string[]
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           created_at: string
@@ -49,7 +103,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_register_request: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

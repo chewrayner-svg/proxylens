@@ -8,6 +8,27 @@
       "when": 1795345016020,
       "tag": "0000_create_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795348498636,
+      "tag": "0001_private_company_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795348840134,
+      "tag": "0002_companies_house_request_budget",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795348982417,
+      "tag": "0003_lock_confidential_report_api_grants",
+      "breakpoints": true
     }
   ]
 }

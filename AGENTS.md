@@ -36,3 +36,7 @@ use the editor.
 - src/lib/engine/{policy,scoring,edgar,analyzer} are faithful ports of the Python reference engine; scoring.test.ts asserts the port reproduces the bundled TSLA/NVDA scores exactly — keep it passing.
 - Bundled reports in src/data/*.json are the fallback; database 'done' rows override them.
 - Recover stale split-module import errors in the root error boundary and shared browser error/rejection listeners with one reload per minute per tab; this replaces mismatched deployment modules without creating reload loops or retrying unrelated application errors.
+- Keep provider-native model choices in engine/models.ts and use the shared streamed Claude helper, with provider schema limits validated again in application code.
+- Extract confidential files in the browser and pass only transient text to Claude; store generated document reports in a service-only table and authorize reads by exact random capability ID, never through a list endpoint.
+- Compute Companies House flags and scores deterministically; persist public reports for seven days and claim every register request against a shared sliding-window database budget.
+- Keep private report routes unnested from the tool page using trailing-underscore route filenames, so a report never renders inside the upload screen.

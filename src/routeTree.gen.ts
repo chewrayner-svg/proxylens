@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as MethodologyRouteImport } from './routes/methodology'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PrivateRouteImport } from './routes/private'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ReportTickerRouteImport } from './routes/report.$ticker'
+import { Route as PrivateDocIdRouteImport } from './routes/private_.doc.$id'
+import { Route as PrivateUkCompanyNumberRouteImport } from './routes/private_.uk.$companyNumber'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +39,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivateRoute = PrivateRouteImport.update({
+  id: '/private',
+  path: '/private',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -46,22 +54,38 @@ const ReportTickerRoute = ReportTickerRouteImport.update({
   path: '/report/$ticker',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivateDocIdRoute = PrivateDocIdRouteImport.update({
+  id: '/private_/doc/$id',
+  path: '/private/doc/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateUkCompanyNumberRoute = PrivateUkCompanyNumberRouteImport.update({
+  id: '/private_/uk/$companyNumber',
+  path: '/private/uk/$companyNumber',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
+  '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/private/doc/$id': typeof PrivateDocIdRoute
+  '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
+  '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/private/doc/$id': typeof PrivateDocIdRoute
+  '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,8 +93,11 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/methodology': typeof MethodologyRoute
   '/privacy': typeof PrivacyRoute
+  '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/private_/doc/$id': typeof PrivateDocIdRoute
+  '/private_/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -79,24 +106,33 @@ export interface FileRouteTypes {
     | '/compare'
     | '/methodology'
     | '/privacy'
+    | '/private'
     | '/terms'
     | '/report/$ticker'
+    | '/private/doc/$id'
+    | '/private/uk/$companyNumber'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/compare'
     | '/methodology'
     | '/privacy'
+    | '/private'
     | '/terms'
     | '/report/$ticker'
+    | '/private/doc/$id'
+    | '/private/uk/$companyNumber'
   id:
     | '__root__'
     | '/'
     | '/compare'
     | '/methodology'
     | '/privacy'
+    | '/private'
     | '/terms'
     | '/report/$ticker'
+    | '/private_/doc/$id'
+    | '/private_/uk/$companyNumber'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,8 +140,11 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   MethodologyRoute: typeof MethodologyRoute
   PrivacyRoute: typeof PrivacyRoute
+  PrivateRoute: typeof PrivateRoute
   TermsRoute: typeof TermsRoute
   ReportTickerRoute: typeof ReportTickerRoute
+  PrivateDocIdRoute: typeof PrivateDocIdRoute
+  PrivateUkCompanyNumberRoute: typeof PrivateUkCompanyNumberRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -138,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/private': {
+      id: '/private'
+      path: '/private'
+      fullPath: '/private'
+      preLoaderRoute: typeof PrivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -152,6 +198,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportTickerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/private_/doc/$id': {
+      id: '/private_/doc/$id'
+      path: '/private/doc/$id'
+      fullPath: '/private/doc/$id'
+      preLoaderRoute: typeof PrivateDocIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/private_/uk/$companyNumber': {
+      id: '/private_/uk/$companyNumber'
+      path: '/private/uk/$companyNumber'
+      fullPath: '/private/uk/$companyNumber'
+      preLoaderRoute: typeof PrivateUkCompanyNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -160,8 +220,11 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   MethodologyRoute: MethodologyRoute,
   PrivacyRoute: PrivacyRoute,
+  PrivateRoute: PrivateRoute,
   TermsRoute: TermsRoute,
   ReportTickerRoute: ReportTickerRoute,
+  PrivateDocIdRoute: PrivateDocIdRoute,
+  PrivateUkCompanyNumberRoute: PrivateUkCompanyNumberRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
