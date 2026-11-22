@@ -128,6 +128,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const recover = (error: unknown) => {
+      try {
+        recoverModuleLoad(error, window.sessionStorage, () => window.location.reload());
+      } catch {
+        // Keep the page usable when browser storage is unavailable.
+      }
+    };
+    const onError = (event: ErrorEvent) => recover(event.error ?? event.message);
+    const onRejection = (event: PromiseRejectionEvent) => recover(event.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

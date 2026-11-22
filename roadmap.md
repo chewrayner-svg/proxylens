@@ -1,4 +1,5 @@
 # AAPL analysis repair
+- [x] Sweep all pages and shared browser error paths: checked every page, missing-page screens, ticker search, and simulated browser errors/rejections; reviewed server fallback and database timestamp trigger without changing reports or settings.
 - [x] Recover stale preview module imports with a guarded reload (4 recovery tests passed); home and report navigation verified in Chromium, Firefox, and WebKit without runtime errors.
 - [x] Correct secret naming and request-time configuration.
 - [x] Make retries visible, reset failed reports, and prevent concurrent runs.
