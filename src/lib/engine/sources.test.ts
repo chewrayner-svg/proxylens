@@ -1,6 +1,8 @@
-import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import mnso from "./fixtures/mnso-submissions.json";
+import { isThinDocument, limitedReportPlan, parseOwnership, sourceLabel as label2, governanceCandidates as gc2, incorporation as inc2, type Submissions as Subs2 } from "./sources";
+import { describe, it, expect } from "vitest";
 import { incorporation, governanceCandidates, partIIIHasGovernance, selectGovernancePages, uploadId, type Submissions } from "./sources";
 
 const subs = (rows: [string, string][], extra: Partial<Submissions> = {}): Submissions => ({
@@ -54,5 +56,41 @@ describe("Anthropic key usage", () => {
     walk("src");
     const offenders = files.filter((f) => /\b(anthropic_api_key|ANTHROPIC_API_KEY)\b/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
+  });
+});
+
+
+describe("no dead ends", () => {
+  it("MNSO (Cayman 20-F filer with many 6-Ks) uses its latest 20-F", () => {
+    const c = gc2(mnso as Subs2, new Date("2026-11-22"));
+    expect(c[0]?.form).toBe("20-F");
+    expect(c[0]?.source_type).toBe("foreign-20f");
+    expect(c[0]?.filing_date).toBe("2026-04-24");
+    expect(inc2(mnso as Subs2)).toBe("Cayman Islands");
+  });
+  const mk = (forms: string[]): Subs2 => ({ filings: { recent: { form: forms, accessionNumber: forms.map((_, i) => `0000-${i}`), primaryDocument: forms.map((_, i) => `d${i}.htm`), filingDate: forms.map(() => "2026-06-01") } } });
+  it("skips exhibit-only amendments when the full report exists", () => {
+    expect(gc2(mk(["20-F/A", "20-F"]), new Date("2026-11-22")).map((c) => c.form)).toEqual(["20-F", "20-F/A"]);
+    expect(isThinDocument(["Exhibit 99.1 consent of auditor"])).toBe(true);
+  });
+  it("tries 40-F for Canadian issuers after 20-F and before prospectuses", () => {
+    expect(gc2(mk(["424B4", "40-F", "6-K"]), new Date("2026-11-22")).map((c) => c.form)).toEqual(["40-F", "424B4"]);
+    expect(label2("foreign-40f", "40-F", "2026-03-01")).toContain("Canadian issuer");
+  });
+  it("plans a limited report when no governance filing exists", () => {
+    const s = mk(["8-K", "4", "SC 13G", "10-Q", "3"]);
+    expect(gc2(s)).toEqual([]);
+    const plan = limitedReportPlan(s);
+    expect(plan.insiders.map((x) => x.form)).toEqual(["4", "3"]);
+    expect(plan.holders.map((x) => x.form)).toEqual(["SC 13G"]);
+    expect(plan.risk?.form).toBe("10-Q");
+    expect(label2("limited", "SEC company profile, Forms 3/4", "2026-11-22")).toBe("Limited report: no governance filing found; based on SEC company profile, Forms 3/4");
+  });
+  it("reads insider name and title from Form 4 XML", () => {
+    expect(parseOwnership("<reportingOwner><rptOwnerName>Doe Jane</rptOwnerName><isDirector>1</isDirector><officerTitle>Chief Financial Officer</officerTitle></reportingOwner>")).toEqual({ name: "Doe Jane", title: "Director, Chief Financial Officer" });
+  });
+  it("the old 'No DEF 14A proxy statement found' error exists nowhere in the app", () => {
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) && !p.endsWith("sources.test.ts") ? [p] : []; });
+    for (const f of walk("src")) expect(readFileSync(f, "utf8")).not.toContain("No DEF 14A proxy statement found");
   });
 });

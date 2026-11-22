@@ -1,6 +1,6 @@
 import { parseSic } from "./sector";
 import { secGet, htmlToPages, type Filing } from "./edgar.server";
-import { rechunkPages, governanceCandidates, partIIIHasGovernance, incorporation, selectGovernancePages, sourceLabel, UK_ID, type Submissions } from "./sources";
+import { isThinDocument, limitedReportPlan, parseOwnership, riskFactorPages, rechunkPages, governanceCandidates, partIIIHasGovernance, incorporation, selectGovernancePages, sourceLabel, UK_ID, type Submissions } from "./sources";
 
 type Step = (m: string) => Promise<void>;
 let tickerCache: { at: number; rows: { cik: number; name: string; ticker: string; exchange: string | null }[] } | null = null;
@@ -19,12 +19,12 @@ export async function fetchSecSource(ticker: string, agent: string, onStep?: Ste
   const cik = String(row.cik).padStart(10, "0");
   const subs = (await (await secGet(`https://data.sec.gov/submissions/CIK${cik}.json`, agent)).json()) as Submissions;
   const candidates = governanceCandidates(subs);
-  if (!candidates.length) throw new Error(`No governance filing (proxy, annual report, 20-F, prospectus or fund report) was found for ${row.name}. You can upload the annual report instead.`);
   for (const c of candidates) {
     const url = `https://www.sec.gov/Archives/edgar/data/${row.cik}/${c.accession.replace(/-/g, "")}/${c.document}`;
     await onStep?.(`Found ${row.name}'s ${c.form} filed ${c.filing_date}. Downloading…`);
     const pages = rechunkPages(htmlToPages(await (await secGet(url, agent)).text()));
     if (c.needsPartIII && !partIIIHasGovernance(pages.join("\n"))) continue;
+    if (isThinDocument(pages)) continue;
     const selected = selectGovernancePages(pages, c.source_type);
     return {
       company: row.name, ticker: ticker.toUpperCase(), cik, form: c.form, filing_date: c.filing_date, url, pages: selected,
@@ -33,7 +33,59 @@ export async function fetchSecSource(ticker: string, agent: string, onStep?: Ste
       sic: parseSic(subs.sic), sic_description: subs.sicDescription ?? "",
     };
   }
-  throw new Error(`${row.name}'s annual report refers to a proxy statement that is not yet filed. You can upload the annual report instead.`);
+  return buildLimitedFiling(row, cik, subs, ticker, agent, onStep);
+}
+
+/** Last resort: a lower-confidence report from what SEC does hold (profile, insiders, 5% holders, risk factors). */
+async function buildLimitedFiling(row: { cik: number; name: string; exchange: string | null }, cik: string, subs: Submissions, ticker: string, agent: string, onStep?: Step): Promise<Filing> {
+  await onStep?.(`No governance filing found for ${row.name}. Building a limited report from its other SEC filings…`);
+  const plan = limitedReportPlan(subs);
+  const archive = (acc: string, doc: string) => `https://www.sec.gov/Archives/edgar/data/${row.cik}/${acc.replace(/-/g, "")}/${doc}`;
+  const forms = new Set<string>(["SEC company profile"]);
+  const pages: string[] = [[
+    "SEC COMPANY PROFILE",
+    `Company name: ${subs.name ?? row.name}`,
+    `Exchange: ${row.exchange ?? "not listed in SEC data"}`,
+    `State or country of incorporation: ${incorporation(subs) || "not stated"}`,
+    `Filer category: ${subs.category ?? "not stated"}`,
+    `Industry: ${subs.sicDescription ?? "not stated"}${subs.sic ? ` (SIC ${subs.sic})` : ""}`,
+  ].join("\n")];
+  const insiders = new Map<string, string>();
+  for (const f of plan.insiders) {
+    try {
+      const xml = await (await secGet(archive(f.accession, f.document.replace(/^xsl[^/]+\//, "")), agent)).text();
+      const o = parseOwnership(xml);
+      if (o && !insiders.has(o.name)) insiders.set(o.name, `${o.title} (Form ${f.form} filed ${f.filing_date})`);
+    } catch { /* one unreadable insider form must not block the report */ }
+  }
+  if (insiders.size) { forms.add("Forms 3/4"); pages.push(["INSIDERS REPORTED ON SEC FORMS 3 AND 4", ...[...insiders].map(([n, t]) => `${n}: ${t}`)].join("\n")); }
+  const holders: string[] = [];
+  for (const f of plan.holders) {
+    try {
+      const text = htmlToPages(await (await secGet(archive(f.accession, f.document), agent)).text()).join("\n").replace(/\s+/g, " ").slice(0, 1500);
+      holders.push(`${f.form} filed ${f.filing_date}: ${text}`);
+    } catch { /* skip */ }
+  }
+  if (holders.length) { forms.add("Schedules 13D/13G"); pages.push(["5% OR GREATER HOLDERS (SCHEDULE 13D/13G FILINGS)", ...holders].join("\n\n")); }
+  // Report reads are only public for SEC archive URLs, so cite the latest filing used (or the latest filing at all).
+  const r0 = plan.insiders[0] ?? plan.holders[0] ?? { accession: subs.filings.recent.accessionNumber[0] ?? "", document: subs.filings.recent.primaryDocument[0] ?? "" };
+  if (!r0.accession) throw new Error(`SEC holds no filings for ${row.name}. You can upload the annual report instead.`);
+  let url = archive(r0.accession, r0.document);
+  if (plan.risk) {
+    try {
+      const riskUrl = archive(plan.risk.accession, plan.risk.document);
+      const rf = riskFactorPages(rechunkPages(htmlToPages(await (await secGet(riskUrl, agent)).text())));
+      if (rf.length) { forms.add(`${plan.risk.form} risk factors`); pages.push(...rf); url = riskUrl; }
+    } catch { /* skip */ }
+  }
+  const basis = [...forms].join(", ");
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    company: row.name, ticker: ticker.toUpperCase(), cik, form: "Limited SEC data", filing_date: plan.risk?.filing_date ?? today, url, pages,
+    source_type: "limited", source_label: sourceLabel("limited", basis, today),
+    incorporation: incorporation(subs), exchange: row.exchange ?? "",
+    sic: parseSic(subs.sic), sic_description: subs.sicDescription ?? "",
+  };
 }
 
 const CH = "https://api.company-information.service.gov.uk";

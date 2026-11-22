@@ -1,8 +1,9 @@
 // Pure governance-source selection and section extraction (shared by server code and tests).
-export type SourceType = "proxy" | "annual-report-10k" | "foreign-20f" | "prospectus" | "fund" | "uk-annual-report" | "upload";
+export type SourceType = "proxy" | "annual-report-10k" | "foreign-20f" | "prospectus" | "fund" | "uk-annual-report" | "upload" | "foreign-40f" | "limited";
 export type Submissions = {
   name?: string;
   entityType?: string;
+  category?: string;
   sic?: string | number;
   sicDescription?: string;
   stateOfIncorporation?: string;
@@ -34,8 +35,13 @@ export function governanceCandidates(s: Submissions, today = new Date()): Candid
     add(proxy, "proxy");
     return out;
   }
-  add(first(["10-K", "10-K/A"]), "annual-report-10k", true);
-  add(first(["20-F", "20-F/A"]), "foreign-20f");
+  // Originals first: amendments are often exhibit-only, so they are tried only after the full annual report.
+  add(first(["10-K"]), "annual-report-10k", true);
+  add(first(["10-K/A"]), "annual-report-10k", true);
+  add(first(["20-F"]), "foreign-20f");
+  add(first(["40-F"]), "foreign-40f");
+  add(first(["20-F/A"]), "foreign-20f");
+  add(first(["40-F/A"]), "foreign-40f");
   add(first(["424B4", "S-1/A", "S-1", "F-1/A", "F-1"]), "prospectus");
   add(proxy, "proxy");
   return out;
@@ -62,6 +68,8 @@ const HEADINGS: Record<SourceType, RegExp[]> = {
   prospectus: [/^management\b/i, /^executive (officer )?compensation/i, /^director compensation/i, /^certain relationships/i, /^principal (stockholders|shareholders)/i, /^description of (capital stock|share capital)/i, /^corporate governance/i, /^related[- ]party/i],
   fund: [/^management of the (fund|company)/i, /^(board of )?(trustees|directors)\b/i, /^investment (adviser|advisor|management agreement)/i, /^conflicts of interest/i, /^(summary of )?fees and expenses/i, /^management\b/i, /^control persons/i, /^principal (stockholders|shareholders)/i, /^certain relationships/i],
   "uk-annual-report": [/board of directors/i, /corporate governance/i, /directors'? remuneration/i, /remuneration (committee|report|policy)/i, /nomination(s)? committee/i, /audit committee/i, /related part(y|ies)/i, /directors'? report/i],
+  "foreign-40f": [/^directors and (executive )?officers/i, /^executive compensation/i, /^corporate governance/i, /^audit committee/i, /^principal (shareholders|holders)/i, /^interest of management/i, /^board of directors/i, /^statement of (executive|corporate governance)/i],
+  limited: [],
   upload: [/board of directors/i, /corporate governance/i, /remuneration/i, /related part(y|ies)/i, /directors'? report/i, /management/i, /major shareholders/i],
 };
 const KEY_PHRASES = /(summary compensation table|independent (non-executive )?director|beneficial(ly)? own|related[- ]party transaction|board of (directors|trustees)|remuneration committee|chief executive officer|advisory agreement|management fee)/i;
@@ -72,7 +80,7 @@ const KEY_PHRASES = /(summary compensation table|independent (non-executive )?di
  */
 export function selectGovernancePages(pages: string[], type: SourceType, maxChars = 600_000): string[] {
   const total = pages.reduce((n, p) => n + p.length, 0);
-  if (type === "proxy" || (pages.length <= 80 && total <= maxChars)) return pages;
+  if (type === "proxy" || type === "limited" || (pages.length <= 80 && total <= maxChars)) return pages;
   const heads = HEADINGS[type];
   const isHeadingPage = (p: string) => p.split("\n").some((l) => l.length < 140 && heads.some((h) => h.test(l.trim())));
   const keep = new Set<number>();
@@ -106,6 +114,8 @@ export function sourceLabel(type: SourceType | undefined, form: string, date: st
     case "prospectus": return `No proxy statement yet: analysis based on the IPO prospectus (${form}) filed ${date}`;
     case "fund": return `Registered fund: analysis based on the fund's ${form} filed ${date}`;
     case "uk-annual-report": return `Annual report filed at Companies House ${date}`;
+    case "foreign-40f": return `Canadian issuer: analysis based on Form ${form} filed ${date}`;
+    case "limited": return `Limited report: no governance filing found; based on ${form}`;
     case "upload": return `Analysis based on an annual report uploaded by a user on ${date}; not fetched from an official register`;
     default: return "";
   }
@@ -128,3 +138,33 @@ export function rechunkPages(pages: string[], size = 4000): string[] {
   }
   return out;
 }
+
+const INSIDER_FORMS = new Set(["3", "4", "3/A", "4/A"]);
+const HOLDER_FORMS = new Set(["SC 13D", "SC 13G", "SC 13D/A", "SC 13G/A", "SCHEDULE 13D", "SCHEDULE 13G", "SCHEDULE 13D/A", "SCHEDULE 13G/A"]);
+const RISK_FORMS = ["10-K", "20-F", "40-F", "10-Q", "10-K/A", "20-F/A"];
+/** Filings used for a limited report when no governance document exists. */
+export function limitedReportPlan(s: Submissions) {
+  const r = s.filings.recent;
+  const rows = r.form.map((form, i) => ({ form, filing_date: r.filingDate[i] ?? "", accession: r.accessionNumber[i] ?? "", document: r.primaryDocument[i] ?? "" })).filter((x) => x.accession && x.document);
+  return {
+    insiders: rows.filter((x) => INSIDER_FORMS.has(x.form)).slice(0, 12),
+    holders: rows.filter((x) => HOLDER_FORMS.has(x.form)).slice(0, 8),
+    risk: rows.find((x) => RISK_FORMS.includes(x.form)) ?? null,
+  };
+}
+/** Owner name and title from a Form 3/4 XML document. */
+export function parseOwnership(xml: string) {
+  const tag = (t: string) => xml.match(new RegExp(`<${t}>\\s*(?:<value>)?([^<]*)`, "i"))?.[1]?.trim() ?? "";
+  const name = tag("rptOwnerName");
+  if (!name) return null;
+  const roles = [tag("isDirector").match(/^(1|true)$/i) && "Director", tag("officerTitle"), tag("isTenPercentOwner").match(/^(1|true)$/i) && "10% owner", tag("otherText")].filter(Boolean);
+  return { name, title: roles.join(", ") || "Reporting person" };
+}
+/** Pages that carry the risk-factor section of an annual or quarterly report. */
+export function riskFactorPages(pages: string[], max = 15) {
+  const start = pages.findIndex((p, i) => i > 2 && /^\s*(item\s*1a\.?\s*)?risk factors\s*$/im.test(p));
+  return start < 0 ? [] : pages.slice(start, start + max);
+}
+
+/** Too little text to assess governance (e.g. an exhibit-only amendment): try the next candidate. */
+export const isThinDocument = (pages: string[]) => pages.reduce((n, p) => n + p.length, 0) < 30_000;

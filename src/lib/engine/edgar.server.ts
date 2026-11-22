@@ -58,7 +58,7 @@ export async function latestProxyUrl(cik: string, userAgent: string) {
   };
   const rec = j.filings.recent;
   const i = rec.form.findIndex((f) => f === "DEF 14A");
-  if (i < 0) throw new Error("No DEF 14A proxy statement found for this company");
+  if (i < 0) throw new Error("This company has no proxy statement; ProxyLens will use its other SEC filings.");
   const accession = rec.accessionNumber[i],
     date = rec.filingDate[i],
     document = rec.primaryDocument[i];

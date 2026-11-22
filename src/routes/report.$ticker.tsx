@@ -6,6 +6,7 @@ import { FACTS_VERSION } from "@/lib/house-policy/facts";
 import { upgradePublicFacts } from "@/lib/house-policy.functions";
 import { startAnalysis } from "@/lib/analyze.functions";
 import { UploadAnnualReport } from "@/components/pl/UploadAnnualReport";
+import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.functions";
 import { buildNetwork } from "@/lib/network.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -266,6 +267,20 @@ function AnalysisProgress({ ticker, message }: { ticker: string; message: string
   );
 }
 
+function UkMatches({ query }: { query: string }) {
+  const search = useServerFn(searchPublicCompanies);
+  const [hits, setHits] = useState<SearchHit[] | null>(null);
+  useEffect(() => { search({ data: { query } }).then((h) => setHits(h.filter((x) => x.id.startsWith("GB")))).catch(() => setHits([])); }, [query]);
+  if (!hits) return <p className="mt-4 text-sm text-muted-foreground">Searching Companies House for UK plcs…</p>;
+  if (!hits.length) return <p className="mt-4 text-sm text-muted-foreground">No matching UK plc at Companies House.</p>;
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-medium">UK plcs at Companies House</p>
+      <ul className="mt-2 divide-y rounded-lg border">{hits.map((h) => <li key={h.id}><Link to="/report/$ticker" params={{ ticker: h.id }} className="flex justify-between gap-3 px-3 py-2 text-sm hover:bg-muted"><span>{h.name}</span><span className="text-xs text-muted-foreground">{h.source}</span></Link></li>)}</ul>
+    </div>
+  );
+}
+
 function AnalysisError({
   ticker,
   message,
@@ -283,6 +298,7 @@ function AnalysisError({
           <h1 className="text-xl font-semibold">We couldn't analyse {ticker}</h1>
         </div>
         <p className="mt-3 text-sm text-foreground/80">{message ?? "Something went wrong."}</p>
+        {message?.startsWith("Unknown ticker") && <UkMatches query={ticker} />}
         <UploadAnnualReport />
         <div className="mt-6 flex gap-3">
           <Button onClick={onRetry}>
@@ -452,6 +468,13 @@ function Header({ r }: { r: Report }) {
           </p>
           {r.meta.source_label && (
             <p className="mt-3 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>
+          )}
+          {r.meta.source_type === "limited" && (
+            <div className="mt-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+              <span className="mr-2 rounded-full bg-warn/20 px-2 py-0.5 text-xs font-semibold">Lower confidence</span>
+              Board, pay and voting details are not available from these filings. Upload the annual report below for a full analysis.
+              <UploadAnnualReport />
+            </div>
           )}
           <p className="mt-3">
             <Link to="/methodology" hash="sector-profiles" className="inline-flex flex-wrap items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">
