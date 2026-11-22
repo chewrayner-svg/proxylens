@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { analysisState, missingConfiguration } from "./analysis-state";
-import { SCORING_VERSION } from "./engine/scoring";
 import { UK_ID, UPLOAD_ID } from "./engine/sources";
 
 export const startAnalysis = createServerFn({ method: "POST" })
@@ -25,8 +24,8 @@ export const startAnalysis = createServerFn({ method: "POST" })
       .eq("ticker", ticker)
       .maybeSingle();
     if (readError) throw new Error("Unable to read the analysis status. Please try again.");
-    const cachedReport = row?.report as { meta?: { scoring_version?: number } } | null;
-    const state = row?.status === "done" && cachedReport?.meta?.scoring_version !== SCORING_VERSION ? "restart" : analysisState(row);
+    // Cache hit: a finished report is never re-analysed automatically, whatever its version.
+    const state = row?.status === "done" ? "done" : analysisState(row);
     if (state !== "restart") return { status: state };
     // Secrets are injected at request time, including in the published deployment.
     const secUserAgent = process.env["SEC_USER_AGENT"];

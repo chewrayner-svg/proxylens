@@ -28,7 +28,7 @@ function response(stop = "end_turn", model = "claude-haiku-5-5") {
   );
 }
 describe("Haiku protocol", () => {
-  it("uses Haiku high effort schema streaming and no fallbacks", async () => {
+  it("uses Haiku medium effort schema streaming and no fallbacks", async () => {
     const fetcher = vi.fn().mockResolvedValue(response());
     vi.stubGlobal("fetch", fetcher);
     const r = await claudeJson("policy", "document", {}, "test-key", MODELS.highFallback);
@@ -36,7 +36,7 @@ describe("Haiku protocol", () => {
     const request = fetcher.mock.calls[0]?.[1] as RequestInit;
     const body = JSON.parse(String(request.body));
     expect(body.model).toBe("claude-haiku-5-5");
-    expect(body.output_config.effort).toBe("high");
+    expect(body.output_config.effort).toBe("medium");
     expect(body.output_config.format.type).toBe("json_schema");
     expect(body.stream).toBe(true);
     expect(body).not.toHaveProperty("fallbacks");
@@ -58,17 +58,17 @@ describe("Haiku protocol", () => {
   });
 });
 
-describe("Sonnet second-key routing", () => {
-  it("routes both high-intelligence tasks to Sonnet and retains its actual model", async () => {
-    expect(MODELS.proxy).toBe("claude-sonnet-5-5");
-    expect(MODELS.confidentialDocument).toBe("claude-sonnet-5-5");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response("end_turn", "claude-sonnet-5-5")));
+describe("Haiku second-key routing", () => {
+  it("routes both main tasks to Haiku and retains its actual model", async () => {
+    expect(MODELS.proxy).toBe("claude-haiku-5-5");
+    expect(MODELS.confidentialDocument).toBe("claude-haiku-5-5");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response("end_turn", "claude-haiku-5-5")));
     expect(
       (await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy))
         .model,
-    ).toBe("claude-sonnet-5-5");
+    ).toBe("claude-haiku-5-5");
   });
-  it("does not fallback on Sonnet max_tokens", async () => {
+  it("does not retry on max_tokens", async () => {
     const f = vi.fn().mockResolvedValue(response("max_tokens"));
     vi.stubGlobal("fetch", f);
     await expect(
@@ -92,36 +92,22 @@ describe("Sonnet second-key routing", () => {
     ).toBe("claude-haiku-5-5");
     expect(f).toHaveBeenCalledTimes(2);
   });
-  it("uses Sonnet high effort streaming JSON schema with refusal fallback", async () => {
+  it("uses Haiku medium effort streaming JSON schema without server-side fallbacks", async () => {
     const fetcher = vi.fn().mockResolvedValue(response());
     vi.stubGlobal("fetch", fetcher);
     await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     const request = fetcher.mock.calls[0]?.[1] as RequestInit;
     const body = JSON.parse(String(request.body));
-    expect(request.headers).toMatchObject({
-      "x-api-key": "second-test",
-      "anthropic-beta": "server-side-fallback-2026-07-01",
-    });
-    expect(body).toMatchObject({
-      model: "claude-sonnet-5-5",
-      stream: true,
-      fallbacks: "default",
-      output_config: { effort: "high", format: { type: "json_schema" } },
-    });
-  });
-  it("retries unsupported fallback once without header or body field", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(
-        Response.json({ error: { message: "unsupported fallback" } }, { status: 400 }),
-      )
-      .mockResolvedValueOnce(response());
-    vi.stubGlobal("fetch", fetcher);
-    await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy);
-    expect(fetcher).toHaveBeenCalledTimes(2);
-    const request = fetcher.mock.calls[1]?.[1] as RequestInit;
+    expect(request.headers).toMatchObject({ "x-api-key": "second-test" });
     expect(request.headers).not.toHaveProperty("anthropic-beta");
-    expect(JSON.parse(String(request.body))).not.toHaveProperty("fallbacks");
+    expect(body).not.toHaveProperty("fallbacks");
+    expect(body).not.toHaveProperty("speed");
+    expect(body).toMatchObject({
+      model: "claude-haiku-5-5",
+      stream: true,
+      output_config: { effort: "medium", format: { type: "json_schema" } },
+    });
   });
   for (const status of [401, 403, 429])
     it(`falls back to second-key Haiku on ${status}`, async () => {

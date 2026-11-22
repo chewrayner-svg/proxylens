@@ -3,9 +3,9 @@ import { analyseDocument } from "./document.server";
 const claude = vi.hoisted(() => vi.fn());
 vi.mock("../engine/claude.server", () => ({ highIntelligenceJson: claude }));
 describe("confidential document routing", () => {
-  it("only calls Sonnet with key 2 and corrects citation pages deterministically", async () => {
+  it("only calls Haiku with key 2 and corrects citation pages deterministically", async () => {
     claude.mockResolvedValue({
-      model: "claude-sonnet-5-5",
+      model: "claude-haiku-5-5",
       result: {
         summary: "Test agreement.",
         questions: ["a", "b", "c", "d", "e"],
@@ -29,10 +29,10 @@ describe("confidential document routing", () => {
       false,
       "test-second",
     );
-    expect(claude.mock.calls[0]?.[5]).toBe("claude-sonnet-5-5");
+    expect(claude.mock.calls[0]?.[5]).toBe("claude-haiku-5-5");
     expect(claude.mock.calls[0]?.[4]).toBe("test-second");
     expect(report.flags[0]?.page).toBe(2);
     expect(report.meta.citations_verified).toBe(1);
-    expect(report.meta.model).toBe("claude-sonnet-5-5");
+    expect(report.meta.model).toBe("claude-haiku-5-5");
   });
 });

@@ -1,4 +1,4 @@
-import { MODELS, MODEL_ROUTING } from "./models";
+import { MODELS } from "./models";
 export class ClaudeHttpError extends Error {
   constructor(
     public readonly status: number,
@@ -16,14 +16,14 @@ export async function claudeJson(
   model: string,
   onProgress?: (message: string) => Promise<void>,
 ) {
-  const request = async (fallback: boolean) =>
+  // Haiku does not support server-side fallbacks or fast mode; neither is sent.
+  const request = async () =>
     fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": key,
         "anthropic-version": "2023-06-01",
         "content-type": "application/json",
-        ...(fallback ? { "anthropic-beta": MODEL_ROUTING.opusFallbackBeta } : {}),
       },
       body: JSON.stringify({
         model,
@@ -32,15 +32,9 @@ export async function claudeJson(
         system,
         output_config: { effort: MODELS.claudeEffort, format: { type: "json_schema", schema } },
         messages: [{ role: "user", content: user }],
-        ...(fallback ? { fallbacks: "default" } : {}),
       }),
     });
-  const useFallback = model === MODELS.proxy || model === MODELS.confidentialDocument;
-  let response = await request(useFallback);
-  if (useFallback && response.status === 400) {
-    const body = await response.clone().text();
-    if (/fallback/i.test(body)) response = await request(false);
-  }
+  const response = await request();
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as {
       error?: { message?: string };

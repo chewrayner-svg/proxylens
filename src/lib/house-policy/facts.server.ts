@@ -17,12 +17,23 @@ const COMPANY_FIELDS = ['ceo_is_chair','lead_independent_director','dual_class_o
 const TRANSACTION_FIELDS = ['description','amount_usd','independent_directors_approved'];
 export function reconstructFacts(input: unknown) {
   const wire = z.object({directors:z.array(z.string()),transaction_ids:z.array(z.string()),facts:z.array(z.object({field:z.string(),subject:z.string(),value_json:z.string(),evidence_quote:z.string(),page:z.number().int().nonnegative()})),resolutions:factsSchema.shape.resolutions}).parse(input);
-  const fields = (names: string[], subject: string) => Object.fromEntries(names.map(field=>{
+  type Shape = Record<string, z.ZodTypeAny>;
+  const company = factsSchema.shape as unknown as Shape;
+  const director = factsSchema.shape.directors.element.shape as unknown as Shape;
+  const transaction = factsSchema.shape.related_party_transactions.element.shape as unknown as Shape;
+  // A malformed or wrongly typed model value becomes an unverified empty fact instead of failing the whole report.
+  const decode = (shape: Shape, field: string, json: string): unknown => {
+    let value: unknown;
+    try { value = JSON.parse(json); } catch { return null; }
+    const check = shape[field]?.safeParse({ value, evidence_quote: '', page: 0 });
+    return check?.success ? value : null;
+  };
+  const fields = (names: string[], subject: string, shape: Shape) => Object.fromEntries(names.map(field=>{
     const matches = wire.facts.filter(r=>r.field===field && r.subject===subject);
     const row = matches.length===1 ? matches[0] : undefined;
-    return [field,row ? { value: JSON.parse(row.value_json) as unknown,evidence_quote:row.evidence_quote,page:row.page } : {value:null,evidence_quote:'',page:0}];
+    return [field,row ? { value: decode(shape, field, row.value_json),evidence_quote:row.evidence_quote,page:row.page } : {value:null,evidence_quote:'',page:0}];
   }));
-  return factsSchema.parse({ ...fields(COMPANY_FIELDS,''),directors:[...new Set(wire.directors)].map(name=>({name,...fields(DIRECTOR_FIELDS,name)})),related_party_transactions:[...new Set(wire.transaction_ids)].map(id=>fields(TRANSACTION_FIELDS,id)),resolutions:wire.resolutions });
+  return factsSchema.parse({ ...fields(COMPANY_FIELDS,'',company),directors:[...new Set(wire.directors)].map(name=>({name,...fields(DIRECTOR_FIELDS,name,director)})),related_party_transactions:[...new Set(wire.transaction_ids)].map(id=>fields(TRANSACTION_FIELDS,id,transaction)),resolutions:wire.resolutions });
 }
 const SYSTEM = `You extract factual corporate governance data from a public governance filing (proxy statement, annual report, 20-F, prospectus or fund report), not a risk assessment. Do not apply a voting policy or assign risk severity.
 Each fact MUST have a short exact verbatim quote and the nearest [[PAGE n]] number. Copy whitespace-separated table cells without rewriting words. Include enough source text to substantiate the value. Never infer false from silence. Use value_json:"null", evidence_quote:"", page:0 when unknown. Never invent facts to fill the schema. Explicit statements of non-disclosure may support a false disclosure flag; absence alone cannot.
