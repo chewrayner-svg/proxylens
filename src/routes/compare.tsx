@@ -4,7 +4,7 @@ import { reportList, againstCount, allReportsQuery } from "@/lib/reports";
 import { useQuery } from "@tanstack/react-query";
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
 import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
-import { LensChip } from "@/components/pl/Lens";
+import { LensChip, LensSelect } from "@/components/pl/Lens";
 import type { Report } from "@/lib/report-types";
 
 export const Route = createFileRoute("/compare")({
@@ -45,7 +45,7 @@ function Compare() {
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-2 text-muted-foreground">The better value in each row is highlighted.</p>
-        <p className="mt-2 text-sm text-muted-foreground">Voting lens: <LensChip policy={active} /></p>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">Voting lens: <LensChip policy={active} /><LensSelect className="w-[220px]" /></div>
         {mixed && <p className="mt-2 text-sm text-muted-foreground">These companies are in different sectors, so their area weights differ. <Link to="/methodology" hash="sector-profiles" className="text-brand hover:underline">See sector profiles</Link>.</p>}
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
           <table className="table-fixed text-sm" style={{ width: `${220 + rs.length * 150}px` }}>

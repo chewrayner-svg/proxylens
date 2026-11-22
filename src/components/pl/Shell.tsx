@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { LensSelect } from "@/components/pl/Lens";
 import { useEffect, useRef, type ReactNode } from "react";
 
 export function Logo() {
@@ -63,7 +62,6 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             </Link>
             <Link to="/policy" className={link} activeProps={{ className: "font-medium" }}>My lens</Link>
             <Link to="/why" className={link} activeProps={{ className: "font-medium" }}>Why ProxyLens</Link>
-            <LensSelect className="max-w-[230px]" />
           </nav>
         </div>
       </header>
