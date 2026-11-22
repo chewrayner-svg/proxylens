@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { z } from "zod";
+const permissionError = z.object({ code: z.literal("42501") });
 // Live public-access regression. Invalid empty writes cannot create a fixture row.
 function config() {
   const url = process.env["SUPABASE_URL"];
@@ -28,7 +30,7 @@ describe("public network access", () => {
         body: "{}",
       });
       expect([401, 403]).toContain(response.status);
-      expect((await response.json()).code).toBe("42501");
+      expect(permissionError.parse(await response.json()).code).toBe("42501");
     });
   }
   it("refuses public snapshot replacement", async () => {
@@ -39,6 +41,6 @@ describe("public network access", () => {
       body: JSON.stringify({ payload: { ticker: "ZZDENIED", people: [], orgs: [], edges: [] } }),
     });
     expect([401, 403]).toContain(response.status);
-    expect((await response.json()).code).toBe("42501");
+    expect(permissionError.parse(await response.json()).code).toBe("42501");
   });
 });
