@@ -112,7 +112,7 @@ describe("private company rules", () => {
     const d = data();
     d.officers = [{ name: "Rowan, Alex", officer_role: "director" }];
     d.pscs = [
-      { name: "Mr Alex Rowan", natures_of_control: ["ownership-of-shares-50-to-75-percent"] },
+      { name: "Mr Alex Rowan", kind: "individual-person-with-significant-control", natures_of_control: ["ownership-of-shares-50-to-75-percent"] },
     ];
     expect(has(d, "Sole director is majority controller")?.severity).toBe("high");
   });
@@ -134,7 +134,7 @@ describe("private company rules", () => {
   });
   it("flags 75–100 percent voting control", () => {
     const d = data();
-    d.pscs = [{ name: "Alex", natures_of_control: ["voting-rights-75-to-100-percent"] }];
+    d.pscs = [{ name: "Alex", kind: "individual-person-with-significant-control", natures_of_control: ["voting-rights-75-to-100-percent"] }];
     expect(has(d, "Concentrated control")?.severity).toBe("high");
   });
   it("flags control filings in the last three years only", () => {
@@ -143,7 +143,7 @@ describe("private company rules", () => {
       { type: "PSC01", date: "2024-01-01" },
       { type: "PSC01", date: "2020-01-01" },
     ];
-    expect(has(d, "Recent control changes")?.explanation).toContain("1 PSC-related");
+    expect(has(d, "Recent control changes")?.explanation).toContain("1 new-PSC notifications");
   });
   it("counts appointments and resignations relative to board size", () => {
     const d = data();
@@ -193,5 +193,54 @@ describe("private company rules", () => {
       },
     ];
     expect(has(d, "Alex: multiple appointments")?.severity).toBe("medium");
+  });
+  it("does not flag corporate parent ownership as high concentration", () => {
+    const d = data();
+    d.pscs = [{ name: "Parent Ltd", kind: "corporate-entity-person-with-significant-control",
+      identification: { registration_number: "12711328", country_registered: "England" },
+      natures_of_control: ["ownership-of-shares-75-to-100-percent"] }];
+    expect(has(d, "Concentrated control")).toBeUndefined();
+    expect(has(d, "Part of a group")?.severity).toBe("low");
+    expect(has(d, "Part of a group")?.parent_company_number).toBe("12711328");
+  });
+  it("resolves two parent levels to the individual controlling the top company", () => {
+    const d = data();
+    const corporate = (name: string, number: string) => ({ name,
+      kind: "corporate-entity-person-with-significant-control",
+      identification: { registration_number: number, country_registered: "United Kingdom" },
+      natures_of_control: ["ownership-of-shares-75-to-100-percent"] });
+    d.pscs = [corporate("Parent", "12711328")];
+    d.ownership = [
+      { profile: d.profile, pscs: d.pscs },
+      { profile: { ...d.profile, company_name: "Parent", company_number: "12711328" }, pscs: [corporate("Top", "87654321")] },
+      { profile: { ...d.profile, company_name: "Top", company_number: "87654321" }, pscs: [{ name: "Alex", kind: "individual-person-with-significant-control", natures_of_control: ["voting-rights-75-to-100-percent"] }] },
+    ];
+    expect(has(d, "Concentrated control")?.severity).toBe("high");
+    expect(has(d, "Concentrated control")?.evidence_url).toBe("https://find-and-update.company-information.service.gov.uk/company/87654321/persons-with-significant-control");
+    expect(companyChecks(d, now).ownership_chain.map(n => n.name)).toEqual(["Test", "Parent", "Top", "Alex"]);
+  });
+  it("flags a single individual in the 50–75% band medium", () => {
+    const d = data();
+    d.pscs = [{ name: "Alex", kind: "individual-person-with-significant-control", natures_of_control: ["ownership-of-shares-50-to-75-percent"] }];
+    expect(has(d, "Concentrated control")?.severity).toBe("medium");
+  });
+  it("flags protected super-secure ownership medium without inferring control", () => {
+    const d = data();
+    d.pscs = [{ kind: "super-secure-person-with-significant-control" }];
+    expect(has(d, "Ownership not fully disclosed")?.severity).toBe("medium");
+    expect(has(d, "Concentrated control")).toBeUndefined();
+  });
+  it("flags exempt ownership medium", () => {
+    const d = data();
+    d.pscs = [{ statement: "psc-exempt-as-trading-on-regulated-market" }];
+    expect(has(d, "Ownership not fully disclosed")?.severity).toBe("medium");
+  });
+  it("excludes routine PSC detail changes and counts corporate notifications and cessations", () => {
+    const d = data();
+    d.filings = ["PSC02", "PSC08", "PSC04", "PSC05", "PSC06"].map(type => ({ type, date: "2025-01-01" }));
+    const flag = has(d, "Recent control changes");
+    expect(flag?.explanation).toContain("1 new-PSC notifications (PSC01–PSC03) and 1 PSC cessations");
+    d.filings = [{ type: "PSC05", date: "2025-01-01" }];
+    expect(has(d, "Recent control changes")).toBeUndefined();
   });
 });

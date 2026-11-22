@@ -50,6 +50,7 @@ export const scanCompany = createServerFn({ method: "POST" })
           .string()
           .toUpperCase()
           .regex(/^[A-Z0-9]{8}$/),
+        refresh: z.boolean().optional(),
       })
       .parse(d),
   )
@@ -61,7 +62,7 @@ export const scanCompany = createServerFn({ method: "POST" })
       .eq("company_number", data.number)
       .maybeSingle();
     if (error) throw new Error("Unable to read the register report cache.");
-    if (cached && isFresh(cached.updated_at)) return cached.report as unknown as PrivateReport;
+    if (!data.refresh && cached && isFresh(cached.updated_at)) return cached.report as unknown as PrivateReport;
     const { companyKey, claudeKey, deepseekKey } = credentials();
     if (!companyKey) throw new Error("COMPANIES_HOUSE_API_KEY is not configured.");
     if (!claudeKey) throw new Error("The second Anthropic key is not configured.");
@@ -81,6 +82,7 @@ export const scanCompany = createServerFn({ method: "POST" })
       flags: checks.flags,
       score: checks.score,
       people: checks.people,
+      ownership_chain: checks.ownership_chain,
       meta: {
         model: summary.model,
         seconds: Math.round((Date.now() - start) / 1000),

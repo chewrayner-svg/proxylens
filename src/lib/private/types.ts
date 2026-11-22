@@ -9,6 +9,7 @@ export const privateFlagSchema = z.object({
   page: z.number().int().min(1),
   verified: z.boolean().optional(),
   evidence_url: z.string().optional(),
+  parent_company_number: z.string().optional(),
 });
 export type PrivateFlag = z.infer<typeof privateFlagSchema>;
 export type PrivateScore = {
@@ -37,6 +38,7 @@ export type PrivateReport = {
   flags: PrivateFlag[];
   score: PrivateScore;
   people: PrivatePerson[];
+  ownership_chain?: { name: string; company_number?: string; kind?: string; evidence_url?: string; control?: string[] }[];
   meta: {
     model: string;
     seconds: number;

@@ -1,6 +1,9 @@
 export type CHItem = {
   [key: string]: unknown;
   name?: string;
+  kind?: string;
+  identification?: { registration_number?: string; country_registered?: string; place_registered?: string; legal_authority?: string };
+  statement?: string;
   title?: string;
   appointed_on?: string;
   resigned_on?: string;
@@ -31,7 +34,9 @@ export type CHData = {
   charges: CHItem[];
   appointments: { name: string; items: CHItem[] }[];
   limitations: string[];
+  ownership?: { profile: CHProfile; pscs: CHItem[] }[];
 };
+import { corporateParentNumber, controllingCorporatePsc } from "./ownership";
 import { MAX_DIRECTORS } from "./types";
 const BASE = "https://api.company-information.service.gov.uk";
 export async function chGet(path: string, key: string) {
@@ -49,7 +54,7 @@ export async function chGet(path: string, key: string) {
     redirect: "manual",
   });
   if (!r.ok) {
-    if (r.status === 404 && path.endsWith("/charges")) return { items: [] };
+    if (r.status === 404 && (path.endsWith("/charges") || path.includes("/persons-with-significant-control-statements"))) return { items: [] };
     throw new Error(
       `Companies House (${r.status}): ${r.status === 401 ? "The saved API key was not accepted." : r.status === 429 ? "Rate limit reached. Please wait five minutes before trying again." : "Unable to read the public register."}`,
     );
@@ -107,6 +112,8 @@ export async function fetchCompany(number: string, key: string): Promise<CHData>
     );
   if (officers.truncated || pscs.truncated || charges.truncated)
     limitations.push("A register list exceeded 1,000 entries; related checks are incomplete.");
+  // At most three parent levels and thirteen extra budgeted register requests.
+  const ownership = await fetchOwnership(profile, pscs.items, key, limitations);
   return {
     profile,
     officers: officers.items,
@@ -115,5 +122,49 @@ export async function fetchCompany(number: string, key: string): Promise<CHData>
     charges: charges.items,
     appointments,
     limitations,
+    ownership,
   };
+}
+
+export async function fetchOwnership(profile: CHProfile, pscs: CHItem[], key: string, limitations: string[]) {
+  const ownership: NonNullable<CHData["ownership"]> = [{ profile, pscs: [...pscs] }];
+  let requests = 0;
+  const get = async (path: string) => {
+    if (requests >= 13) throw new Error("Ownership request cap reached.");
+    requests++;
+    return chGet(path, key);
+  };
+  const visited = new Set([profile.company_number]);
+  try {
+    for (let depth = 0; depth <= 3; depth++) {
+      const level = ownership[ownership.length - 1];
+      if (!level) break;
+      const statements = await get(`/company/${level.profile.company_number}/persons-with-significant-control-statements?items_per_page=100`);
+      level.pscs.push(...(statements.items ?? []));
+      if ((statements.total_results ?? 0) > 100) limitations.push("Ownership statements limited to 100 entries.");
+      const parent = controllingCorporatePsc(level.pscs);
+      if (!parent) break;
+      if (!parent.identification?.registration_number && parent.links?.self) {
+        const detail = await get(parent.links.self);
+        if (detail.identification) parent.identification = detail.identification;
+      }
+      const number = corporateParentNumber(parent);
+      if (!number) {
+        limitations.push(`The UK registration number for ${parent.name ?? "the corporate controller"} could not be established; ownership beyond it was not checked.`);
+        break;
+      }
+      if (depth === 3 || visited.has(number)) {
+        limitations.push(depth === 3 ? "Ownership tracing stops after three parent levels; ultimate individual control may remain unresolved." : "A circular ownership reference prevented further tracing.");
+        break;
+      }
+      visited.add(number);
+      const parentProfile = await get(`/company/${number}`) as CHProfile;
+      const parentPscs = await get(`/company/${number}/persons-with-significant-control?items_per_page=100`);
+      if ((parentPscs.total_results ?? 0) > 100) limitations.push(`PSC list for ${number} is incomplete (first 100 entries checked).`);
+      ownership.push({ profile: parentProfile, pscs: parentPscs.items ?? [] });
+    }
+  } catch (error) {
+    limitations.push(`Ownership tracing incomplete: ${error instanceof Error ? error.message : "register unavailable"}`);
+  }
+  return ownership;
 }

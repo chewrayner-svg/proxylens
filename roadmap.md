@@ -22,3 +22,7 @@
 - [x] Route main reports and confidential checks to Opus with key 2 and auth/rate-limit Haiku fallback.
 - [x] Route public map and elections to DeepSeek with context/error/schema fallback; update model labels and privacy.
 - [x] Fresh MSFT: Opus/key 2, 107s, 15/15 citations. Fictional document: Opus/key 2, 45s, 16/16. Tesla map: DeepSeek, 28.5s, 66/112 quotes versus Haiku 37/37; elections DeepSeek 5/5. 94 tests passed; no publication requested.
+# Companies House ownership correction
+- [x] Classify PSCs, resolve bounded parent chains, and correct control/change rules with regression tests.
+- [x] Show ownership evidence and parent-report links.
+- [x] Fresh-scan 08130873 (5.3s) and 12711328 (4.5s): both A/93, no high findings; Topco's individual PSC is in the 25–50% band. Saved reports, parent navigation, and phone layout verified; not published.

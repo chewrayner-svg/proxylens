@@ -2,6 +2,7 @@ import type { CHData, CHItem } from "./companies-house.server";
 import type { PrivateFlag, PrivatePerson } from "./types";
 import { UK_WEIGHTS } from "./types";
 import { privateScore } from "./scoring";
+import { pscKind, controlBand, controllingCorporatePsc, corporateParentNumber, controlChangeType } from "./ownership";
 const director = (p: CHItem) =>
   ["director", "corporate-director", "nominee-director"].includes(p.officer_role ?? "");
 const sameName = (a: string, b: string) =>
@@ -39,7 +40,7 @@ export function companyChecks(data: CHData, now = Date.now()) {
       evidence_quote: explanation,
       page: 1,
       verified: true,
-      evidence_url: root + path,
+      evidence_url: path.startsWith("https://") ? path : root + path,
     });
   if (p.company_status !== "active")
     add(
@@ -104,7 +105,7 @@ export function companyChecks(data: CHData, now = Date.now()) {
   if (
     active.length === 1 &&
     sole &&
-    activePsc.some((c) => majority(c) && sameName(c.name ?? "", sole.name ?? ""))
+    activePsc.some((c) => pscKind(c) === "individual" && majority(c) && sameName(c.name ?? "", sole.name ?? ""))
   )
     add(
       "Key person",
@@ -121,32 +122,53 @@ export function companyChecks(data: CHData, now = Date.now()) {
       `${active.length} directors are currently active.`,
       "/officers",
     );
-  const dominant = activePsc.filter((c) =>
-    c.natures_of_control?.some((n) =>
-      /ownership-of-shares-75-to-100-percent|voting-rights-75-to-100-percent/.test(n),
-    ),
-  );
-  if (dominant.length === 1)
-    add(
-      "Control",
-      "high",
-      "Concentrated control",
-      `${dominant[0]?.name ?? "One controller"} has a registered 75–100% shareholding or voting-rights band.`,
-      "/persons-with-significant-control",
-    );
+  const ownership = data.ownership ?? [{ profile: p, pscs }];
+  const ownership_chain: { name: string; company_number?: string; kind?: string; evidence_url?: string; control?: string[] }[] = [];
+  for (const level of ownership) {
+    ownership_chain.push({ name: level.profile.company_name, company_number: level.profile.company_number });
+    const parent = controllingCorporatePsc(level.pscs);
+    const parentNumber = parent ? corporateParentNumber(parent) : undefined;
+    const evidence = `https://find-and-update.company-information.service.gov.uk/company/${level.profile.company_number}/persons-with-significant-control`;
+    if (parent) {
+      add("Control", "low", "Part of a group",
+        `Owned by ${parent.name ?? "a corporate entity"}${parentNumber ? ` (${parentNumber})` : ""}. Control sits with the parent company; see the parent's report. Evidence: ${level.profile.company_name} (${level.profile.company_number}).`, evidence);
+      const groupFlag = flags[flags.length - 1];
+      if (groupFlag && parentNumber) groupFlag.parent_company_number = parentNumber;
+    }
+    const undisclosed = level.pscs.filter(c => !c.ceased_on &&
+      (["super-secure", "exempt"].includes(pscKind(c)) || /not-identified|not-confirmed|steps-to-find|restrictions-notice/.test(c.statement ?? "")));
+    if (undisclosed.length) add("Control", "medium", "Ownership not fully disclosed",
+      `${level.profile.company_name} (${level.profile.company_number}) has protected, exempt or unresolved PSC entries. The public register does not fully disclose ownership; this does not imply wrongdoing.`, evidence);
+  }
+  const top = ownership[ownership.length - 1];
+  if (top) {
+    const topPscs = top.pscs.filter(c => !c.ceased_on && !c.statement);
+    for (const c of topPscs) {
+      const number = corporateParentNumber(c);
+      ownership_chain.push({ name: c.name ?? (pscKind(c) === "super-secure" ? "Protected controller" : "Unnamed controller"), kind: pscKind(c), control: c.natures_of_control ?? [], evidence_url: `https://find-and-update.company-information.service.gov.uk/company/${top.profile.company_number}/persons-with-significant-control`, ...(number ? { company_number: number } : {}) });
+    }
+    const individuals = topPscs.filter(c => pscKind(c) === "individual" && controlBand(c) > 0);
+    const single = individuals[0];
+    if (!controllingCorporatePsc(top.pscs) && individuals.length === 1 && single) {
+      const band = controlBand(single);
+      add("Control", band === 75 ? "high" : "medium", "Concentrated control",
+        `${single.name ?? "One individual"} has a registered ${band === 75 ? "75–100%" : "50–75%"} shareholding or voting-rights band at ${top.profile.company_name} (${top.profile.company_number}). Evidence comes from this company's PSC register; this is not a calculated indirect shareholding in the subsidiary.`,
+        `https://find-and-update.company-information.service.gov.uk/company/${top.profile.company_number}/persons-with-significant-control`);
+    }
+  }
   const since3 = new Date(now);
   since3.setUTCFullYear(since3.getUTCFullYear() - 3);
   const since5 = new Date(now);
   since5.setUTCFullYear(since5.getUTCFullYear() - 5);
   const recent = (date?: string) =>
     date ? Date.parse(date) >= since3.getTime() && Date.parse(date) <= now : false;
-  const changes = filings.filter((f) => /^PSC(0[1-9]|[1-9])/.test(f.type ?? "") && recent(f.date));
+  const changes = filings.filter((f) => controlChangeType(f.type ?? "") && recent(f.date));
   if (changes.length)
     add(
       "Control",
       "medium",
       "Recent control changes",
-      `${changes.length} PSC-related filings in the last three years; these may include updates as well as changes of control.`,
+      `${changes.filter(f => controlChangeType(f.type ?? "") === "notification").length} new-PSC notifications (PSC01–PSC03) and ${changes.filter(f => controlChangeType(f.type ?? "") === "cessation").length} PSC cessations (PSC07–PSC09) filed in the last three years. Routine changes of details (PSC04–PSC06) are excluded; these filings record changes to registered controllers, not necessarily a transfer of shares.`,
       "/filing-history",
     );
   const allDirs = officers.filter(director);
@@ -239,9 +261,9 @@ export function companyChecks(data: CHData, now = Date.now()) {
   for (const c of activePsc)
     people.push({
       name: c.name ?? "Unnamed controller",
-      role: "Person with significant control",
+      role: `PSC — ${pscKind(c)}`,
       appointed: c.date ?? "Not stated",
       control: c.natures_of_control ?? [],
     });
-  return { flags, people, score: privateScore(flags, UK_WEIGHTS) };
+  return { flags, people, ownership_chain, score: privateScore(flags, UK_WEIGHTS) };
 }

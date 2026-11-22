@@ -28,6 +28,25 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
               {r.meta.model} · {r.meta.seconds}s
             </p>
             <p className="mt-4 leading-relaxed">{r.summary}</p>
+            {r.ownership_chain && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <strong>Ownership chain:</strong>
+                {r.ownership_chain.map((node, index) => (
+                  <span key={`${node.name}-${index}`} className="inline-flex flex-wrap items-center gap-2">
+                    {index > 0 && <span aria-hidden="true">→</span>}
+                    {node.company_number ? (
+                      <Link to="/private/uk/$companyNumber" params={{ companyNumber: node.company_number }} className="text-brand underline">
+                        {node.name} ({node.company_number})
+                      </Link>
+                    ) : node.evidence_url ? (
+                      <a href={node.evidence_url} target="_blank" rel="noreferrer" className="text-brand underline" title={node.control?.join(", ")}>
+                        {node.name}{node.kind ? ` (${node.kind})` : ""}
+                      </a>
+                    ) : <span>{node.name}{node.kind ? ` (${node.kind})` : ""}</span>}
+                  </span>
+                ))}
+              </div>
+            )}
             {r.source === "document" && (
               <p className="mt-3 inline-flex items-center gap-2 text-sm text-good">
                 <ShieldCheck className="h-4 w-4" />
@@ -85,10 +104,15 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
                 className={`space-y-3 rounded-lg border border-l-4 bg-card p-5 ${severityStyle[f.severity]}`}
               >
                 <p className="text-xs font-semibold uppercase text-muted-foreground">
-                  {f.severity === "positive" ? "Strength" : f.severity + " risk"} · {f.category}
+                  {f.severity === "positive" ? "Strength" : f.title === "Part of a group" ? "Group structure" : f.severity + " risk"} · {f.category}
                 </p>
                 <h3 className="font-semibold">{f.title}</h3>
                 <p className="text-sm">{f.explanation}</p>
+                {f.parent_company_number && (
+                  <Link to="/private/uk/$companyNumber" params={{ companyNumber: f.parent_company_number }} className="block text-sm text-brand underline">
+                    View parent company report
+                  </Link>
+                )}
                 <p className="text-xs text-muted-foreground">Policy: {f.policy_rule}</p>
                 {r.source === "document" && (
                   <>
