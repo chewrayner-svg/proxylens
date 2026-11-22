@@ -80,7 +80,7 @@ function SectorProfiles() {
         <h3 className="font-semibold">Financials exception</h3>
         <p className="mt-2 text-sm text-muted-foreground">Routine loans to bank insiders on normal market terms are not treated as conflicts.</p>
       </div>
-      <p className="text-xs text-muted-foreground">All sector rules use verified facts only. Missing data is never a strength and never a penalty.</p>
+      <p className="text-xs text-muted-foreground">{"\n"}</p>
     </section>
   );
 }
