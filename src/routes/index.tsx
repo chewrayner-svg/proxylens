@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.functions";
-import { ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Briefcase, Landmark } from "lucide-react";
+import { ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Briefcase, Landmark, Network, Building2, SlidersHorizontal } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
 import { reportList, formatDate, highCount, allReportsQuery, TICKER_RE } from "@/lib/reports";
@@ -13,10 +13,10 @@ import { asSector, sectorPercentile } from "@/lib/engine/sector";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ProxyLens — The governance analyst you can't afford to hire" },
-      { name: "description", content: "Analyst-grade, citation-verified governance research and voting guidance for any US-listed company, for individual investors and small funds." },
-      { property: "og:title", content: "ProxyLens — The governance analyst you can't afford to hire" },
-      { property: "og:description", content: "Transparent, verified proxy voting guidance for investors without a stewardship team." },
+      { title: "ProxyLens — Institutional-grade governance research, for everyone." },
+      { name: "description", content: "Institutional-grade governance research, for everyone. Board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing." },
+      { property: "og:title", content: "ProxyLens — Institutional-grade governance research, for everyone." },
+      { property: "og:description", content: "Transparent, verified governance research and voting guidance for independent investors, small funds and family offices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -25,26 +25,28 @@ export const Route = createFileRoute("/")({
 });
 
 const STEPS = [
-  { icon: FileSearch, t: "Fetch the proxy", d: "We pull the latest proxy statement straight from SEC EDGAR." },
-  { icon: Sparkles, t: "AI reads it against a policy", d: "Every section is checked against a published governance policy." },
-  { icon: ShieldCheck, t: "Every quote verified", d: "Each cited quote is matched verbatim against the filing." },
-  { icon: Gauge, t: "Transparent score & guidance", d: "A rules-based score and a clear vote on every resolution." },
+  { icon: FileSearch, t: "We read the filing", d: "Proxy statements, annual reports, 20-Fs, prospectuses, fund filings and Companies House records." },
+  { icon: Sparkles, t: "We check it against a published policy", d: "Or your own lens: Balanced, Founder-friendly or Strict stewardship." },
+  { icon: ShieldCheck, t: "We verify every claim", d: "Each finding quotes the filing word for word, and we check the quote is really there." },
+  { icon: Gauge, t: "You get the answer first", d: "A grade, key takeaways, how to vote, and the evidence behind each." },
 ];
 const WHO = [
-  { icon: User, t: "Individual investors", d: "Vote your shares with confidence, free." },
-  { icon: Briefcase, t: "Small funds, wealth managers and family offices", d: "Analyst-grade governance research without the analyst." },
-  { icon: Landmark, t: "Small pension schemes, charities and endowments", d: "Meet stewardship duties without an in-house team." },
+  { icon: User, t: "Independent investors", d: "Understand the companies you own and vote with confidence." },
+  { icon: Briefcase, t: "Small funds and family offices", d: "Analyst-grade governance research without the analyst." },
+  { icon: Landmark, t: "Angels and small VC/PE funds", d: "Spot red flags in private companies and data rooms before you invest." },
 ];
-const COMPARE = [
-  { k: "Governance analyst", v: "salaried hire" },
-  { k: "Proxy adviser", v: "institutional contract" },
-  { k: "ProxyLens", v: "minutes per company, every claim verified", hi: true },
+const SEE = [
+  { icon: Gauge, t: "Grades and key takeaways", d: "Biggest risk, biggest strength and how to vote.", to: "/report/TSLA" },
+  { icon: Network, t: "Relationship map", d: "Board interlocks, family ties and related-party conflicts.", to: "/map" },
+  { icon: Building2, t: "Private companies", d: "Ownership chains, filing discipline and founder dependency.", to: "/private" },
+  { icon: SlidersHorizontal, t: "Your own lens", d: "Set the rules your fund votes by.", to: "/policy" },
 ];
 
 function Home() {
   const [q, setQ] = useState("");
   const [miss, setMiss] = useState(false);
   const nav = useNavigate();
+  const searchRef = useRef<HTMLInputElement>(null);
   const { data: sourceReports = reportList() } = useQuery(allReportsQuery);
   const reports = usePolicyReports(sourceReports);
   const { active } = useHousePolicy();
@@ -67,18 +69,24 @@ function Home() {
     if (TICKER_RE.test(t)) nav({ to: "/report/$ticker", params: { ticker: t } });
     else setMiss(true);
   };
+  const focusSearch = () => {
+    const el = searchRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.focus({ preventScroll: true });
+  };
   return (
     <Shell dark>
       <section className="hero-glow text-navy-foreground">
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-          <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Governance research for everyone</p>
-          <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">The governance analyst you can't afford to hire.</h1>
-          <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">Big funds pay stewardship teams and proxy advisers. Individual investors, small funds and family offices get nothing. ProxyLens reads any US-listed company's proxy statement, flags governance risks against a published policy, and tells you how to vote on every resolution, with every claim linked to a verified quote from the filing.</p>
+          <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Governance research for independent investors</p>
+          <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for everyone.</h1>
+          <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">Big funds pay stewardship teams and proxy advisers to scrutinise the companies they own. ProxyLens gives independent investors, small funds and family offices the same depth of analysis in minutes: board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing.</p>
           <form onSubmit={submit} className="animate-fade-up mt-8 max-w-lg">
             <div className="flex gap-2 rounded-xl bg-navy-foreground/10 p-1.5 ring-1 ring-navy-foreground/15 focus-within:ring-brand">
               <div className="flex flex-1 items-center gap-2 pl-3">
                 <Search className="h-4 w-4 text-navy-foreground/60" />
-                <input value={q} onChange={(e) => { setQ(e.target.value); setMiss(false); }} placeholder="Ticker or company name, e.g. AAPL or Tesco" aria-label="Ticker or company name" autoComplete="off"
+                <input ref={searchRef} value={q} onChange={(e) => { setQ(e.target.value); setMiss(false); }} placeholder="Search any listed company or UK private company" aria-label="Search any listed company or UK private company" autoComplete="off"
                   className="w-full bg-transparent py-2 placeholder:normal-case placeholder:text-navy-foreground/50 focus:outline-none" />
               </div>
               <button className="rounded-lg bg-brand px-4 text-sm font-medium text-on-grade transition hover:opacity-90">Analyse</button>
@@ -150,17 +158,30 @@ function Home() {
 
         <section className="rounded-3xl bg-navy p-8 text-navy-foreground sm:p-10">
           <h2 className="text-2xl font-semibold tracking-tight">Who it's for</h2>
-          <p className="mt-2 max-w-2xl text-sm text-navy-foreground/70">Large asset managers have stewardship teams and pay proxy advisers to analyse governance. Everyone else votes blindly or not at all. ProxyLens gives you the same depth of analysis, transparent and verified, for a fraction of the cost.</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {WHO.map((w) => (
               <div key={w.t} className="rounded-2xl bg-navy-foreground/5 p-5 ring-1 ring-navy-foreground/10"><w.icon className="h-6 w-6 text-brand" /><h3 className="mt-3 font-semibold">{w.t}</h3><p className="mt-1 text-sm text-navy-foreground/70">{w.d}</p></div>
             ))}
           </div>
-          <div className="mt-6 grid gap-2 text-sm sm:grid-cols-3">
-            {COMPARE.map((c) => (
-              <div key={c.k} className={`rounded-xl px-4 py-3 ${c.hi ? "bg-brand/20 ring-1 ring-brand/50" : "bg-navy-foreground/5"}`}><span className="font-semibold">{c.k}:</span> <span className="text-navy-foreground/75">{c.v}</span></div>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold tracking-tight">What you can see</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SEE.map((s) => (
+              <Link key={s.t} to={s.to} className="group rounded-2xl border bg-card p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elevated">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand"><s.icon className="h-5 w-5" /></span>
+                <h3 className="mt-4 font-semibold">{s.t}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
+              </Link>
             ))}
           </div>
+          <p className="mt-8 text-sm text-muted-foreground">Transparent by design: published rules, verified quotes, no black box. Not investment advice.</p>
+        </section>
+
+        <section className="rounded-3xl bg-navy p-8 text-center text-navy-foreground sm:p-10">
+          <h2 className="text-2xl font-semibold tracking-tight">See it on a company you own</h2>
+          <button onClick={focusSearch} className="mt-6 rounded-xl bg-brand px-6 py-3 text-sm font-medium text-on-grade transition hover:opacity-90">Analyse a company in two minutes</button>
         </section>
       </div>
     </Shell>
