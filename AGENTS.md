@@ -39,4 +39,5 @@ use the editor.
 - Keep provider-native model choices in engine/models.ts and use the shared streamed Claude helper, with provider schema limits validated again in application code.
 - Extract confidential files in the browser and pass only transient text to Claude; store generated document reports in a service-only table and authorize reads by exact random capability ID, never through a list endpoint.
 - Compute Companies House flags and scores deterministically; persist public reports for seven days and claim every register request against a shared sliding-window database budget.
+- Public report read policies must match the record's company identity and public source; only empty SEC running/error records may expose progress, so unrelated report payloads stay hidden.
 - Keep private report routes unnested from the tool page using trailing-underscore route filenames, so a report never renders inside the upload screen.

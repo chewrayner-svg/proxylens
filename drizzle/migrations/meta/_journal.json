@@ -29,6 +29,13 @@
       "when": 1795348982417,
       "tag": "0003_lock_confidential_report_api_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795349452758,
+      "tag": "0004_scope_public_report_reads_to_verified_sources",
+      "breakpoints": true
     }
   ]
 }
