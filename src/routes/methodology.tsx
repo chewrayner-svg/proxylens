@@ -77,7 +77,7 @@ function SectorProfiles() {
         </div>
       ))}
       <div>
-        <h3 className="font-semibold">Financials exception</h3>
+        <h3 className="font-semibold">{"\n"}</h3>
         <p className="mt-2 text-sm text-muted-foreground">{"\n"}</p>
       </div>
       <p className="text-xs text-muted-foreground">{"\n"}</p>
