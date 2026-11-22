@@ -1,27 +1,21 @@
 // Port of app/edgar.py for the Worker runtime (no BeautifulSoup: regex-based equivalent).
 export type Filing = { company: string; ticker: string; cik: string; form: string; filing_date: string; url: string; pages: string[] };
 
-const headers = () => {
-  const ua = process.env["SEC_USER_AGENT"];
-  if (!ua) throw new Error("SEC_USER_AGENT is not configured.");
-  return { "User-Agent": ua, "Accept-Encoding": "gzip, deflate" };
-};
-
-async function secGet(url: string) {
-  const r = await fetch(url, { headers: headers() });
+async function secGet(url: string, userAgent: string) {
+  const r = await fetch(url, { headers: { "User-Agent": userAgent, "Accept-Encoding": "gzip, deflate" } });
   if (!r.ok) throw new Error(`SEC EDGAR returned ${r.status} for ${new URL(url).pathname}`);
   return r;
 }
 
-export async function lookup(ticker: string): Promise<{ cik: string; company: string }> {
-  const map = (await (await secGet("https://www.sec.gov/files/company_tickers.json")).json()) as Record<string, { cik_str: number; ticker: string; title: string }>;
+export async function lookup(ticker: string, userAgent: string): Promise<{ cik: string; company: string }> {
+  const map = (await (await secGet("https://www.sec.gov/files/company_tickers.json", userAgent)).json()) as Record<string, { cik_str: number; ticker: string; title: string }>;
   const row = Object.values(map).find((r) => r.ticker.toUpperCase() === ticker.toUpperCase().trim());
   if (!row) throw new Error(`Unknown ticker: ${ticker}. ProxyLens covers US-listed companies that file with the SEC.`);
   return { cik: String(row.cik_str).padStart(10, "0"), company: row.title };
 }
 
-export async function latestProxyUrl(cik: string) {
-  const j = (await (await secGet(`https://data.sec.gov/submissions/CIK${cik}.json`)).json()) as {
+export async function latestProxyUrl(cik: string, userAgent: string) {
+  const j = (await (await secGet(`https://data.sec.gov/submissions/CIK${cik}.json`, userAgent)).json()) as {
     filings: { recent: { form: string[]; accessionNumber: string[]; primaryDocument: string[]; filingDate: string[] } };
   };
   const rec = j.filings.recent;
@@ -83,11 +77,11 @@ export function htmlToPages(html: string): string[] {
   return pages;
 }
 
-export async function fetchLatestProxy(ticker: string, onStep?: (m: string) => Promise<void>): Promise<Filing> {
-  const { cik, company } = await lookup(ticker);
-  const p = await latestProxyUrl(cik);
+export async function fetchLatestProxy(ticker: string, userAgent: string, onStep?: (m: string) => Promise<void>): Promise<Filing> {
+  const { cik, company } = await lookup(ticker, userAgent);
+  const p = await latestProxyUrl(cik, userAgent);
   await onStep?.(`Found ${company}'s ${p.form} filed ${p.filing_date}. Downloading…`);
-  const html = await (await secGet(p.url)).text();
+  const html = await (await secGet(p.url, userAgent)).text();
   return { company, ticker: ticker.toUpperCase(), cik, ...p, pages: htmlToPages(html) };
 }
 

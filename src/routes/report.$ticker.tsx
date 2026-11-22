@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Check, RotateCcw } from "lucide-react";
 import { startAnalysis } from "@/lib/analyze.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
@@ -19,7 +22,7 @@ export const Route = createFileRoute("/report/$ticker")({
     const r = loaderData ? getReport(loaderData.ticker) : undefined;
     if (!r) {
       const t = loaderData ? `${loaderData.ticker} governance analysis — ProxyLens` : "Report unavailable — ProxyLens";
-      return { meta: [{ title: t }, { name: "description", content: "Independent, citation-verified proxy voting guidance." }, { property: "og:title", content: t }, { property: "og:description", content: "Independent, citation-verified proxy voting guidance." }] };
+      return { meta: [{ title: t }, { name: "description", content: "Independent, citation-verified proxy voting guidance." }, { property: "og:title", content: t }, { property: "og:description", content: "Independent, citation-verified proxy voting guidance." }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" }] };
     }
     const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${r.score.grade} · ProxyLens`;
     const d = `Score ${r.score.overall}/100. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
@@ -60,12 +63,19 @@ function ReportPage() {
   const fallback = getReport(ticker);
   const qc = useQueryClient();
   const row = useQuery(reportRowQuery(ticker));
+  const run = useServerFn(startAnalysis);
+  const [starting, setStarting] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
   const started = useRef(false);
   const kick = () => {
+    if (starting) return;
     started.current = true;
-    startAnalysis({ data: { ticker } })
-      .catch(() => undefined)
-      .finally(() => qc.invalidateQueries({ queryKey: ["report-row", ticker] }));
+    setStarting(true);
+    setRequestError(null);
+    run({ data: { ticker } })
+      .then((result) => { if (result.status === "error") setRequestError(result.message); })
+      .catch((error: unknown) => setRequestError(error instanceof Error ? error.message : "Unable to start analysis. Please try again."))
+      .finally(async () => { await qc.invalidateQueries({ queryKey: ["report-row", ticker] }); setStarting(false); });
     setTimeout(() => qc.invalidateQueries({ queryKey: ["report-row", ticker] }), 1200);
   };
   const needsStart = !fallback && row.isSuccess && row.data === null;
@@ -73,7 +83,11 @@ function ReportPage() {
 
   const report = row.data?.status === "done" && row.data.report ? row.data.report : fallback;
   if (report) return <ReportView r={report} />;
+  if (requestError) return <Shell><AnalysisError ticker={ticker} message={requestError} onRetry={kick} /></Shell>;
+  if (row.isError) return <Shell><AnalysisError ticker={ticker} message="Unable to read analysis progress. Please try again." onRetry={() => { void row.refetch(); }} /></Shell>;
+  if (starting) return <Shell><AnalysisProgress ticker={ticker} message={row.data?.status === "running" ? row.data.message ?? "Starting analysis..." : "Starting a fresh analysis..."} /></Shell>;
   if (row.data?.status === "error") return <Shell><AnalysisError ticker={ticker} message={row.data.message} onRetry={kick} /></Shell>;
+  if (row.data?.status === "running" && analysisState(row.data) === "restart") return <Shell><AnalysisError ticker={ticker} message="The previous run stopped before completing. You can start a fresh analysis." onRetry={kick} /></Shell>;
   return <Shell><AnalysisProgress ticker={ticker} message={row.data?.message ?? "Starting analysis..."} /></Shell>;
 }
 
@@ -116,7 +130,7 @@ function AnalysisError({ ticker, message, onRetry }: { ticker: string; message: 
         <div className="flex items-center gap-2 text-bad"><AlertTriangle className="h-5 w-5" /><h1 className="text-xl font-semibold">We couldn't analyse {ticker}</h1></div>
         <p className="mt-3 text-sm text-foreground/80">{message ?? "Something went wrong."}</p>
         <div className="mt-6 flex gap-3">
-          <button onClick={onRetry} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"><RotateCcw className="h-4 w-4" />Try again</button>
+          <Button onClick={onRetry}><RotateCcw className="h-4 w-4" />Try again</Button>
           <Link to="/" className="inline-flex items-center rounded-lg border px-4 py-2 text-sm hover:bg-muted">Back to reports</Link>
         </div>
       </Card>

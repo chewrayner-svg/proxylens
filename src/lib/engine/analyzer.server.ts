@@ -41,9 +41,7 @@ Rules:
 
 type Progress = (m: string) => Promise<void>;
 
-async function stream(body: Record<string, unknown>, withFallback: boolean, onProgress?: Progress) {
-  const key = process.env["ANTHROPIC_API_KEY"];
-  if (!key) throw new Error("ANTHROPIC_API_KEY is not configured.");
+async function stream(body: Record<string, unknown>, key: string, withFallback: boolean, onProgress?: Progress) {
   const h: Record<string, string> = { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" };
   const b = { ...body, stream: true } as Record<string, unknown>;
   if (withFallback) { h["anthropic-beta"] = "server-side-fallback-2026-07-01"; b["fallbacks"] = "default"; }
@@ -54,7 +52,8 @@ async function stream(body: Record<string, unknown>, withFallback: boolean, onPr
     err.status = res.status; err.body = t;
     throw err;
   }
-  const reader = res.body!.getReader();
+  if (!res.body) throw new Error("Anthropic returned an empty response.");
+  const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = "", text = "", stop: string | null = null, lastReport = 0;
   for (;;) {
@@ -77,7 +76,7 @@ async function stream(body: Record<string, unknown>, withFallback: boolean, onPr
   return { text, stop };
 }
 
-async function callClaude(f: Filing, onProgress?: Progress) {
+async function callClaude(f: Filing, key: string, onProgress?: Progress) {
   const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
   const body = {
     model: MODEL, max_tokens: 64000, system: SYSTEM,
@@ -85,21 +84,21 @@ async function callClaude(f: Filing, onProgress?: Progress) {
     messages: [{ role: "user", content: user }],
   };
   let msg;
-  try { msg = await stream(body, true, onProgress); }
+  try { msg = await stream(body, key, true, onProgress); }
   catch (e) {
     const err = e as { status?: number; body?: string };
     if (err.status !== 400 || !(err.body ?? "").toLowerCase().includes("fallback")) throw e;
-    msg = await stream(body, false, onProgress);
+    msg = await stream(body, key, false, onProgress);
   }
   if (msg.stop === "refusal") throw new Error("The model declined to analyse this filing.");
   if (msg.stop === "max_tokens") throw new Error("The analysis was cut off (max_tokens). Try again.");
   return JSON.parse(msg.text);
 }
 
-export async function analyse(f: Filing, onProgress?: Progress) {
+export async function analyse(f: Filing, key: string, onProgress?: Progress) {
   const t0 = Date.now();
   await onProgress?.(`Claude is reading ${f.pages.length} pages of the ${f.filing_date} proxy statement...`);
-  const result = await callClaude(f, onProgress);
+  const result = await callClaude(f, key, onProgress);
   await onProgress?.("Verifying citations against the filing...");
   const pagesNorm = f.pages.map(norm);
   for (const fl of result.flags) [fl.verified, fl.page] = verifyQuote(fl.evidence_quote, fl.page, pagesNorm);

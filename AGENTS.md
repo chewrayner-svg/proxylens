@@ -31,6 +31,7 @@ use the editor.
 
 ## ProxyLens
 - Live analysis runs in the `startAnalysis` server function (src/lib/analyze.functions.ts) with the engine in src/lib/engine/ — a TanStack server function, not a Supabase Edge Function, because this stack forbids new Edge Functions.
-- The analysis job is awaited inside the start request (the browser fires it and polls the `reports` table); rows stuck in 'running' >10 min are treated as abandoned and restartable.
+- Analysis remains request-bound until a durable execution service is connected; never use EdgeRuntime.waitUntil as a durability guarantee. Compare-and-swap report timestamps prevent duplicate claims and stale writers; ten minutes without progress permits an explicit restart.
+- Read analysis credentials inside the server-function handler and pass them to the engine; accept the saved lowercase Anthropic key as an alias so published request-time injection works without renaming secrets.
 - src/lib/engine/{policy,scoring,edgar,analyzer} are faithful ports of the Python reference engine; scoring.test.ts asserts the port reproduces the bundled TSLA/NVDA scores exactly — keep it passing.
 - Bundled reports in src/data/*.json are the fallback; database 'done' rows override them.

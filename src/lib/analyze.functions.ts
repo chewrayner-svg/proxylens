@@ -1,38 +1,51 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
-const STALE_MS = 10 * 60 * 1000; // a 'running' row older than this is assumed abandoned and may be restarted
+import { analysisState, missingConfiguration } from "./analysis-state";
 
 export const startAnalysis = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/) }).parse(d))
   .handler(async ({ data }) => {
     const { ticker } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("reports").select("status, updated_at").eq("ticker", ticker).maybeSingle();
-    if (row?.status === "done") return { status: "done" as const };
-    if (row?.status === "running" && Date.now() - new Date(row.updated_at).getTime() < STALE_MS) return { status: "running" as const };
-
+    const { data: row, error: readError } = await supabaseAdmin.from("reports").select("status, updated_at").eq("ticker", ticker).maybeSingle();
+    if (readError) throw new Error("Unable to read the analysis status. Please try again.");
+    const state = analysisState(row);
+    if (state !== "restart") return { status: state };
+    // Secrets are injected at request time, including in the published deployment.
+    const secUserAgent = process.env["SEC_USER_AGENT"];
+    const anthropicKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const configError = missingConfiguration({ ...(secUserAgent ? { secUserAgent } : {}), ...(anthropicKey ? { anthropicKey } : {}) });
+    const initial = { ticker, status: "running", message: "Finding the filing on SEC EDGAR...", report: null, filing_url: null };
+    // Compare-and-swap prevents two users/retries from starting the same paid analysis.
+    const claim = row
+      ? await supabaseAdmin.from("reports").update(initial).eq("ticker", ticker).eq("updated_at", row.updated_at).select("updated_at").maybeSingle()
+      : await supabaseAdmin.from("reports").insert(initial).select("updated_at").maybeSingle();
+    if (claim.error?.code === "23505" || (!claim.error && !claim.data)) return { status: "running" as const };
+    if (claim.error || !claim.data) throw new Error("Unable to start the analysis. Please try again.");
+    let version = claim.data.updated_at;
     const set = async (patch: { status?: string; message: string; report?: unknown; filing_url?: string }) => {
-      await supabaseAdmin.from("reports").upsert({ ticker, status: "running", ...patch } as never);
+      const { data: saved, error } = await supabaseAdmin.from("reports").update({ status: "running", ...patch } as never)
+        .eq("ticker", ticker).eq("updated_at", version).select("updated_at").maybeSingle();
+      if (error) throw new Error("Unable to save analysis progress. Please try again.");
+      if (!saved) throw new Error("This analysis was replaced by a newer run.");
+      version = saved.updated_at;
     };
-    await set({ message: "Finding the filing on SEC EDGAR..." });
-
-    const job = (async () => {
-      try {
-        const { fetchLatestProxy } = await import("./engine/edgar.server");
-        const { analyse } = await import("./engine/analyzer.server");
-        const filing = await fetchLatestProxy(ticker, (m) => set({ message: m }));
-        await set({ message: `Reading the proxy statement (${filing.pages.length} pages)...`, filing_url: filing.url });
-        const report = await analyse(filing, (m) => set({ message: m }));
-        await set({ status: "done", message: "Analysis complete", report, filing_url: filing.url });
-      } catch (e) {
-        await set({ status: "error", message: e instanceof Error ? e.message : String(e) });
-      }
-    })();
-    // Keep the worker alive for the background job where the runtime supports it; otherwise
-    // the caller's open request keeps it running (the browser does not wait on this response).
-    const g = globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } };
-    if (g.EdgeRuntime?.waitUntil) { g.EdgeRuntime.waitUntil(job); return { status: "running" as const }; }
-    await job;
-    return { status: "finished" as const };
+    if (configError || !secUserAgent || !anthropicKey) {
+      const message = configError ?? "Analysis configuration is missing.";
+      await set({ status: "error", message });
+      return { status: "error" as const, message };
+    }
+    try {
+      const { fetchLatestProxy } = await import("./engine/edgar.server");
+      const { analyse } = await import("./engine/analyzer.server");
+      const filing = await fetchLatestProxy(ticker, secUserAgent, (m) => set({ message: m }));
+      await set({ message: `Reading the proxy statement (${filing.pages.length} pages)...`, filing_url: filing.url });
+      const report = await analyse(filing, anthropicKey, (m) => set({ message: m }));
+      await set({ status: "done", message: "Analysis complete", report, filing_url: filing.url });
+      return { status: "done" as const };
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "The analysis failed. Please try again.";
+      await set({ status: "error", message });
+      return { status: "error" as const, message };
+    }
   });
