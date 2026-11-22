@@ -78,7 +78,7 @@ function SectorProfiles() {
       ))}
       <div>
         <h3 className="font-semibold">Financials exception</h3>
-        <p className="mt-2 text-sm text-muted-foreground">Routine loans to bank insiders on normal market terms are not treated as conflicts.</p>
+        <p className="mt-2 text-sm text-muted-foreground">{"\n"}</p>
       </div>
       <p className="text-xs text-muted-foreground">{"\n"}</p>
     </section>
