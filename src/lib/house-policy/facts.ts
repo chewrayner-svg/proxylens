@@ -55,3 +55,18 @@ export function factCitationCounts(facts: PublicFacts) {
   walk(facts);
   return { total: citations.length, verified: citations.filter(c => c.verified).length };
 }
+/** Facts from version 2 onward share every rule input except the v3 sector facts, which default to unverified. */
+export const MIN_COMPATIBLE_FACTS_VERSION = 2;
+export const V3_ONLY_FACTS = ['board_committees', 'incentive_metrics', 'risk_expert_named', 'cro_reports_to_board', 'incentive_risk_adjustment', 'regulatory_enforcement_action', 'major_safety_or_environmental_event'] as const;
+export function factsCompatible(meta: { version: number } | undefined) { return !meta || meta.version >= MIN_COMPATIBLE_FACTS_VERSION; }
+export function withV3Defaults(facts: PublicFacts): PublicFacts {
+  const out = { ...facts } as Record<string, unknown>;
+  for (const k of V3_ONLY_FACTS) if (!out[k]) out[k] = { value: null, evidence_quote: '', page: 0, verified: false };
+  return out as PublicFacts;
+}
+/** Only financials/industrial sector rules need v3 facts, so only they justify a paid re-extraction. */
+export function needsFactsUpgrade(meta: { version: number } | undefined, sector: string | undefined) {
+  if (meta?.version === FACTS_VERSION) return false;
+  if (!meta || meta.version < MIN_COMPATIBLE_FACTS_VERSION) return true;
+  return sector === 'financials' || sector === 'industrial';
+}

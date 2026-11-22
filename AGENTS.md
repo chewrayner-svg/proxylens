@@ -56,3 +56,4 @@ use the editor.
 - Sector profiles derive from the SEC SIC code (engine/sector.ts); effective weights are computed at display time from the policy weights plus the sector delta so custom policies and sector emphasis compose, and zero-weight areas are neither scored nor shown.
 - Report UX derives takeaways from displayed findings and votes; public sharing preserves the lens, private sharing preserves only the capability URL, and print CSS reveals all findings without changing saved analysis.
 - Keep the Why page static and independent of analysis; render the competitor comparison as a table on desktop and labelled cards on mobile for readable narrow-screen content.
+- Facts versions from 2 up are scoring-compatible (missing v3 sector facts default to unverified); only financials/industrial DEF 14A reports trigger paid v3 re-extraction, and missing SEC sectors are backfilled free from the submissions JSON.

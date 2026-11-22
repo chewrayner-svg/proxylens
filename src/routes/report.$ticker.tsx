@@ -2,8 +2,8 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Check, RotateCcw } from "lucide-react";
-import { FACTS_VERSION } from "@/lib/house-policy/facts";
-import { upgradePublicFacts } from "@/lib/house-policy.functions";
+import { needsFactsUpgrade } from "@/lib/house-policy/facts";
+import { upgradePublicFacts, backfillSector } from "@/lib/house-policy.functions";
 import { startAnalysis } from "@/lib/analyze.functions";
 import { UploadAnnualReport } from "@/components/pl/UploadAnnualReport";
 import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.functions";
@@ -326,17 +326,24 @@ function ReportView({ r: source }: { r: Report }) {
   const { active } = useHousePolicy();
   const [showAllFindings, setShowAllFindings] = useState(false);
   const upgrade = useServerFn(upgradePublicFacts);
+  const backfill = useServerFn(backfillSector);
   const qc = useQueryClient();
   const attempted = useRef<string | null>(null);
   const [factError, setFactError] = useState<string | null>(null);
   useEffect(() => {
-    if (source.facts_meta?.version === FACTS_VERSION || attempted.current === source.meta.ticker) return;
+    if (attempted.current === source.meta.ticker) return;
+    if (!source.meta.sector && source.meta.url?.startsWith("https://www.sec.gov/")) {
+      attempted.current = source.meta.ticker;
+      void backfill({ data: { ticker: source.meta.ticker } }).then((res) => { if (res.status === "done") { attempted.current = null; void qc.invalidateQueries({ queryKey: ["report-row", source.meta.ticker] }); void qc.invalidateQueries({ queryKey: ["reports-done"] }); } }).catch(() => {});
+      return;
+    }
+    if (source.meta.form !== "DEF 14A" || !needsFactsUpgrade(source.facts_meta, source.meta.sector)) return;
     attempted.current = source.meta.ticker;
     void upgrade({ data: { ticker: source.meta.ticker } }).then(result => {
       if (result.status === "running") setFactError("Fact extraction is already running. Refresh shortly.");
       else { void qc.invalidateQueries({ queryKey: ["report-row", source.meta.ticker] }); void qc.invalidateQueries({ queryKey: ["reports-done"] }); }
     }).catch((e: unknown) => setFactError(e instanceof Error ? e.message : "Fact extraction could not complete."));
-  }, [source.facts_meta?.version, source.meta.ticker]);
+  }, [source.facts_meta?.version, source.meta.ticker, source.meta.sector]);
   const r = evaluateReport(source, active);
   const baseline = evaluateReport(source, DEFAULT_POLICY);
   const takeaways = takeawayFindings(r.flags);

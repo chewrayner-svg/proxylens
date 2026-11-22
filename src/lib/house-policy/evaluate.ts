@@ -2,7 +2,7 @@ import type { Flag, Proposal, Report, Severity } from '../report-types';
 import { CATEGORIES, pyRound, PENALTY_POINTS, STRUCTURAL_PENALTIES as SP, RISK_CATEGORY, SAFETY_CATEGORY } from '../engine/scoring';
 import { asSector, effectiveWeights, type Sector } from '../engine/sector';
 import { DEFAULT_POLICY, RULES, type HousePolicy } from './policy';
-import { verifiedValue as value, type EvidenceFact, FACTS_VERSION } from './facts';
+import { verifiedValue as value, type EvidenceFact, factsCompatible, withV3Defaults } from './facts';
 export type PolicyFlag = Flag & { rule_id: string; director_name?: string; penalty?: number };
 export type PolicyProposal = Proposal & { triggered_rules: string[]; director_votes: { name: string; guidance: 'For' | 'Against'; triggered_rules: string[] }[] };
 export type PolicyReport = Omit<Report, "flags" | "proposals"> & { flags: PolicyFlag[]; proposals: PolicyProposal[]; scored_with: string; policy_changes: string[]; facts_ready: boolean; score: Report['score'] & { sector: Sector; sector_profile_applied: boolean } };
@@ -25,7 +25,7 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
   const sector = asSector(report.meta.sector);
   const sector_profile_applied = policy.sector_profiles !== false;
   const weights = policyWeights(policy, sector);
-  const facts = report.facts_meta && report.facts_meta.version !== FACTS_VERSION ? undefined : report.facts;
+  const facts = report.facts && factsCompatible(report.facts_meta) ? withV3Defaults(report.facts) : undefined;
   if (!facts) return { ...report, score: { ...report.score, sector, sector_profile_applied }, flags: report.flags.map(f => ({ ...f, rule_id: '' })), proposals: report.proposals.map(p => ({ ...p, triggered_rules: [], director_votes: [] })), scored_with: 'ProxyLens default (facts pending)', policy_changes: [], facts_ready: false };
   const flags: PolicyFlag[] = [];
   const tsr = value(facts.tsr);
