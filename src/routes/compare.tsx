@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
-import { reportList, againstCount } from "@/lib/reports";
+import { reportList, againstCount, allReportsQuery } from "@/lib/reports";
+import { useQuery } from "@tanstack/react-query";
 import type { Report } from "@/lib/report-types";
 
 export const Route = createFileRoute("/compare")({
@@ -21,7 +22,7 @@ const lvl = { low: 1, medium: 2, high: 3 } as const;
 type Row = { l: string; v: (r: Report) => number | null; show: (r: Report) => string; higher: boolean };
 
 function Compare() {
-  const rs = reportList();
+  const { data: rs = reportList() } = useQuery(allReportsQuery);
   const cats = Object.keys(rs[0]!.score.by_category);
   const rows: Row[] = [
     { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },

@@ -1,26 +1,32 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Check, RotateCcw } from "lucide-react";
+import { startAnalysis } from "@/lib/analyze.functions";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
-import { getReport, formatDate, formatPay, scoreTone } from "@/lib/reports";
+import { getReport, formatDate, formatPay, scoreTone, reportRowQuery } from "@/lib/reports";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
-    const r = getReport(params.ticker);
-    if (!r) throw notFound();
-    return { ticker: r.meta.ticker };
+    const t = params.ticker.trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t)) throw notFound();
+    return { ticker: t };
   },
   head: ({ loaderData }) => {
     const r = loaderData ? getReport(loaderData.ticker) : undefined;
-    if (!r) return { meta: [{ title: "Report unavailable — ProxyLens" }, { name: "robots", content: "noindex" }] };
+    if (!r) {
+      const t = loaderData ? `${loaderData.ticker} governance analysis — ProxyLens` : "Report unavailable — ProxyLens";
+      return { meta: [{ title: t }, { name: "description", content: "Independent, citation-verified proxy voting guidance." }, { property: "og:title", content: t }, { property: "og:description", content: "Independent, citation-verified proxy voting guidance." }] };
+    }
     const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${r.score.grade} · ProxyLens`;
     const d = `Score ${r.score.overall}/100. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
     return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" }] };
   },
   notFoundComponent: () => (
-    <Shell><div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-2xl font-semibold">No demo report for this ticker</h1><p className="mt-2 text-muted-foreground">Live analysis runs on our analysis engine. Demo reports available: TSLA, NVDA.</p><Link to="/" className="mt-6 inline-block text-brand">Back to reports</Link></div></Shell>
+    <Shell><div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-2xl font-semibold">That doesn't look like a ticker</h1><p className="mt-2 text-muted-foreground">Enter a US stock ticker such as AAPL or MSFT.</p><Link to="/" className="mt-6 inline-block text-brand">Back to reports</Link></div></Shell>
   ),
   component: ReportPage,
 });
@@ -51,7 +57,74 @@ function Verified({ ok, page, url }: { ok: boolean; page: number; url: string })
 
 function ReportPage() {
   const { ticker } = Route.useLoaderData();
-  const r = getReport(ticker)!;
+  const fallback = getReport(ticker);
+  const qc = useQueryClient();
+  const row = useQuery(reportRowQuery(ticker));
+  const started = useRef(false);
+  const kick = () => {
+    started.current = true;
+    startAnalysis({ data: { ticker } })
+      .catch(() => undefined)
+      .finally(() => qc.invalidateQueries({ queryKey: ["report-row", ticker] }));
+    setTimeout(() => qc.invalidateQueries({ queryKey: ["report-row", ticker] }), 1200);
+  };
+  const needsStart = !fallback && row.isSuccess && row.data === null;
+  useEffect(() => { if (needsStart && !started.current) kick(); }, [needsStart]);
+
+  const report = row.data?.status === "done" && row.data.report ? row.data.report : fallback;
+  if (report) return <ReportView r={report} />;
+  if (row.data?.status === "error") return <Shell><AnalysisError ticker={ticker} message={row.data.message} onRetry={kick} /></Shell>;
+  return <Shell><AnalysisProgress ticker={ticker} message={row.data?.message ?? "Starting analysis..."} /></Shell>;
+}
+
+const STEPS = ["Finding the filing on SEC EDGAR", "Reading the proxy statement", "Verifying citations", "Scoring"];
+function stepOf(msg: string) {
+  const m = msg.toLowerCase();
+  if (m.startsWith("scoring")) return 3;
+  if (m.includes("verifying")) return 2;
+  if (m.includes("reading") || m.includes("writing assessment")) return 1;
+  return 0;
+}
+
+function AnalysisProgress({ ticker, message }: { ticker: string; message: string }) {
+  const cur = stepOf(message);
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 sm:py-24">
+      <Card className="animate-fade-up">
+        <div className="flex items-center gap-3"><Loader2 className="h-5 w-5 animate-spin text-brand" /><h1 className="text-xl font-semibold">Analysing {ticker}</h1></div>
+        <ol className="mt-6 space-y-4">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex items-center gap-3">
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i < cur ? "bg-good text-on-grade" : i === cur ? "bg-brand/15 text-brand ring-2 ring-brand/40" : "bg-muted text-muted-foreground"}`}>
+                {i < cur ? <Check className="h-4 w-4" /> : i + 1}
+              </span>
+              <span className={i <= cur ? "font-medium" : "text-muted-foreground"}>{s}</span>
+            </li>
+          ))}
+        </ol>
+        <p role="status" aria-live="polite" className="mt-6 rounded-lg bg-muted/60 px-4 py-3 text-sm text-foreground/80">{message}</p>
+        <p className="mt-4 text-xs text-muted-foreground">First-time analysis takes 2–4 minutes; after that it's instant for everyone.</p>
+      </Card>
+    </div>
+  );
+}
+
+function AnalysisError({ ticker, message, onRetry }: { ticker: string; message: string | null; onRetry: () => void }) {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-16 sm:py-24">
+      <Card className="border-bad/30">
+        <div className="flex items-center gap-2 text-bad"><AlertTriangle className="h-5 w-5" /><h1 className="text-xl font-semibold">We couldn't analyse {ticker}</h1></div>
+        <p className="mt-3 text-sm text-foreground/80">{message ?? "Something went wrong."}</p>
+        <div className="mt-6 flex gap-3">
+          <button onClick={onRetry} className="inline-flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background hover:opacity-90"><RotateCcw className="h-4 w-4" />Try again</button>
+          <Link to="/" className="inline-flex items-center rounded-lg border px-4 py-2 text-sm hover:bg-muted">Back to reports</Link>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function ReportView({ r }: { r: Report }) {
   return (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">

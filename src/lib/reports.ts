@@ -20,3 +20,34 @@ export function formatDate(iso: string) {
 export const scoreTone = (v: number) => (v >= 80 ? "good" : v >= 60 ? "warn" : "bad");
 export const highCount = (r: Report) => r.flags.filter((f) => f.severity === "high").length;
 export const againstCount = (r: Report) => r.proposals.filter((p) => p.guidance === "Against").length;
+
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export type ReportRow = { ticker: string; status: "running" | "done" | "error"; message: string | null; report: Report | null; updated_at: string };
+
+export const reportRowQuery = (ticker: string) =>
+  queryOptions({
+    queryKey: ["report-row", ticker],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("reports").select("ticker,status,message,report,updated_at").eq("ticker", ticker).maybeSingle();
+      if (error) throw error;
+      return (data as ReportRow | null) ?? null;
+    },
+    refetchInterval: (q) => (q.state.data?.status === "running" ? 2000 : false),
+  });
+
+/** All finished reports: database rows, with the bundled JSON files as fallback. */
+export const allReportsQuery = queryOptions({
+  queryKey: ["reports-done"],
+  queryFn: async () => {
+    const merged: Record<string, Report> = { ...REPORTS };
+    try {
+      const { data } = await supabase.from("reports").select("ticker,report").eq("status", "done");
+      for (const r of data ?? []) if (r.report) merged[r.ticker] = r.report as unknown as Report;
+    } catch { /* fall back to bundled reports */ }
+    return Object.values(merged).sort((a, b) => a.meta.company.localeCompare(b.meta.company));
+  },
+});
+
+export const TICKER_RE = /^[A-Z][A-Z0-9.\-]{0,9}$/;
