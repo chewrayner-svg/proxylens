@@ -9,12 +9,12 @@ export const SCORING_RULES = [
   "Overall is a weighted average of area scores using the area weights.",
 ];
 
-export function Methodology({ report, defaultOpen, showConductBenchmark = false }: { report: Report; defaultOpen?: boolean; showConductBenchmark?: boolean }) {
+export function Methodology({ report, defaultOpen, showConductBenchmark = true }: { report: Report; defaultOpen?: boolean; showConductBenchmark?: boolean }) {
   return (
     <div className="rounded-xl border bg-card shadow-soft">
       <Accordion type="multiple" defaultValue={defaultOpen ? ["policy", "scoring"] : []} className="px-5">
         <AccordionItem value="policy">
-          <AccordionTrigger className="text-base">Governance policy ({report.policy.length} rules)</AccordionTrigger>
+          <AccordionTrigger className="text-base">Governance policy ({report.policy.length} rules{showConductBenchmark ? " + benchmark" : ""})</AccordionTrigger>
           <AccordionContent>
             <dl className="grid gap-4 sm:grid-cols-2">
               {showConductBenchmark && (
