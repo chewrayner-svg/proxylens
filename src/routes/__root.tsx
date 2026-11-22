@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { recoverModuleLoad } from "../lib/module-recovery";
 
 function NotFoundComponent() {
   return (
@@ -39,6 +40,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
+    try {
+      if (recoverModuleLoad(error, window.sessionStorage, () => window.location.reload())) return;
+    } catch {
+      // Browsers may deny access to sessionStorage; retain manual recovery.
+    }
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 

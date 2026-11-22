@@ -1,4 +1,5 @@
 # AAPL analysis repair
+- [x] Recover stale preview module imports with a guarded reload (4 recovery tests passed); home and report navigation verified in Chromium, Firefox, and WebKit without runtime errors.
 - [x] Correct secret naming and request-time configuration.
 - [x] Make retries visible, reset failed reports, and prevent concurrent runs.
 - [x] Test retry and citation/scoring regressions (12 tests; fresh browser retry saved a new error).

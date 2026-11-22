@@ -35,3 +35,4 @@ use the editor.
 - Read analysis credentials inside the server-function handler and pass them to the engine; accept the saved lowercase Anthropic key as an alias so published request-time injection works without renaming secrets.
 - src/lib/engine/{policy,scoring,edgar,analyzer} are faithful ports of the Python reference engine; scoring.test.ts asserts the port reproduces the bundled TSLA/NVDA scores exactly — keep it passing.
 - Bundled reports in src/data/*.json are the fallback; database 'done' rows override them.
+- Recover stale split-module import errors in the root error boundary with one reload per minute per tab; this replaces mismatched deployment modules without creating reload loops or retrying unrelated application errors.
