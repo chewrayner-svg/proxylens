@@ -2,6 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { isModuleLoadError, recoverModuleLoad } from "./module-recovery";
 
 describe("stale module recovery", () => {
+  it("recovers missing preview module factories once per minute", () => {
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    const reload = vi.fn();
+    const error = new Error("No factory registered for module src/lib/house-policy/context.tsx");
+    expect(recoverModuleLoad(error, storage, reload, 100_000)).toBe(true);
+    expect(recoverModuleLoad(error, storage, reload, 100_001)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
   it("recognizes the reported missing export", () => {
     expect(isModuleLoadError(new SyntaxError("Importing binding name 'P' is not found."))).toBe(true);
   });
