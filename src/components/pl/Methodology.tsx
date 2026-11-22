@@ -58,7 +58,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               {Object.entries(report.score.weights).filter(([, v]) => v > 0).map(([k, v]) => <span key={k} className="rounded-full border px-2.5 py-1">{k} {v}%</span>)}
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">Analysed by {report.meta.model}{report.facts_meta ? ` · Facts extracted by ${report.facts_meta.model} · ${report.facts_meta.citations_verified}/${report.facts_meta.citations_total} fact quotes verified` : ""}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{"\n"}</p>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
