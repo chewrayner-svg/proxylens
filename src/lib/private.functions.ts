@@ -10,6 +10,7 @@ function credentials() {
       process.env["Company_house_API"] ||
       process.env["company_house_API"],
     claudeKey: process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"],
+    secondKey: process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"],
     deepseekKey: process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"],
   };
 }
@@ -89,13 +90,11 @@ export const scanCompany = createServerFn({ method: "POST" })
         limitations: register.limitations,
       },
     };
-    const saved = await supabaseAdmin
-      .from("private_reports")
-      .upsert({
-        company_number: data.number,
-        report: report as never,
-        updated_at: new Date().toISOString(),
-      });
+    const saved = await supabaseAdmin.from("private_reports").upsert({
+      company_number: data.number,
+      report: report as never,
+      updated_at: new Date().toISOString(),
+    });
     if (saved.error) throw new Error("Unable to save the register report.");
     return report;
   });
@@ -116,10 +115,12 @@ export const checkDocument = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const { claudeKey } = credentials();
+    const claudeKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const secondKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
+    if (!secondKey) throw new Error("The second Anthropic key is not configured.");
     if (!claudeKey) throw new Error("ANTHROPIC_API_KEY is not configured.");
     const { analyseDocument } = await import("./private/document.server");
-    const report = await analyseDocument(data.pages, data.title, claudeKey, data.sample);
+    const report = await analyseDocument(data.pages, data.title, claudeKey, data.sample, secondKey);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const id = crypto.randomUUID();
     const { error } = await supabaseAdmin

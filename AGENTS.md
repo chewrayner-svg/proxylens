@@ -42,6 +42,9 @@ use the editor.
 - Public report read policies must match the record's company identity and public source; only empty SEC running/error records may expose progress, so unrelated report payloads stay hidden.
 - Keep private report routes unnested from the tool page using trailing-underscore route filenames, so a report never renders inside the upload screen.
 - Keep browser document extraction in an ordinary-named module imported from upload handlers; SSR import protection rejects `.client.*` filenames even behind dynamic imports.
-- Network extraction uses the shared Haiku helper, exact normalised-name IDs, verified-current-edge conflict rules, and public SEC-only storage; never fuzzy-match entities or use unverified edges in flags.
+- Network extraction uses the public-only DeepSeek helper with schema/context/error Haiku fallback, exact normalised-name IDs, verified-current-edge conflict rules, and public SEC-only storage; never fuzzy-match entities or use unverified edges in flags.
 - Network builds save atomic proxy snapshots and one election filing per invocation, with timestamp claims and resumable progress; request-bound calls are not a durable job service.
 - Load the force-graph renderer lazily behind ClientOnly and read its palette from CSS tokens so browser-only canvas dependencies never enter SSR.
+
+- Model IDs, secret-name routing and provider options live in engine/models.ts; high-intelligence Claude retries only auth/rate-limit errors on the original key, and confidential analysis never imports public extraction.
+- Read provider credentials with literal process.env keys inside server handlers; centralized model configuration documents the aliases, but dynamic environment-name lookup is not reliably injected in preview.

@@ -3,7 +3,7 @@ import { POLICY, policyText } from "./policy";
 import { CATEGORIES, SEVERITIES, score, norm, verifyQuote } from "./scoring";
 import { textWithPageMarkers, type Filing } from "./edgar.server";
 import { MODELS } from "./models";
-import { claudeJson } from "./claude.server";
+import { highIntelligenceJson } from "./claude.server";
 
 export const MODEL = MODELS.proxy;
 const _str = { type: "string" },
@@ -89,17 +89,17 @@ Rules:
 
 type Progress = (m: string) => Promise<void>;
 
-async function callClaude(f: Filing, key: string, onProgress?: Progress) {
+async function callClaude(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
   const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
-  return claudeJson(SYSTEM, user, SCHEMA, key, MODEL, onProgress);
+  return highIntelligenceJson(SYSTEM, user, SCHEMA, key, secondKey, MODEL, onProgress);
 }
 
-export async function analyse(f: Filing, key: string, onProgress?: Progress) {
+export async function analyse(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
   const t0 = Date.now();
   await onProgress?.(
     `Claude is reading ${f.pages.length} pages of the ${f.filing_date} proxy statement...`,
   );
-  const { result, model } = await callClaude(f, key, onProgress);
+  const { result, model } = await callClaude(f, key, onProgress, secondKey);
   await onProgress?.("Verifying citations against the filing...");
   const pagesNorm = f.pages.map(norm);
   for (const fl of result.flags)
@@ -110,7 +110,7 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress) {
   const sev: Record<string, number> = Object.fromEntries(SEVERITIES.map((s, i) => [s, i]));
   result.flags.sort(
     (a: { severity: string; category: string }, b: { severity: string; category: string }) =>
-      sev[a.severity]! - sev[b.severity]! ||
+      (sev[a.severity] ?? 0) - (sev[b.severity] ?? 0) ||
       (a.category < b.category ? -1 : a.category > b.category ? 1 : 0),
   );
   result.score = score(result);

@@ -125,13 +125,13 @@ function MapPage() {
     setFocus(id);
     setQuery("");
   };
-  async function run(ticker: string) {
+  async function run(ticker: string, rebuild = false) {
     if (building) return;
     setBuilding(ticker);
     setError("");
     try {
       for (let i = 0; i < 40; i++) {
-        const r = await build({ data: { ticker } });
+        const r = await build({ data: { ticker, rebuild: rebuild && i === 0 } });
         setProgress(r.message);
         await qc.invalidateQueries({ queryKey: options.queryKey });
         if (r.status === "error") {
@@ -542,18 +542,15 @@ function MapPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={
-                      !!building ||
-                      (b?.status === "done" && !(meta && meta.votes_total > meta.votes_verified))
-                    }
+                    disabled={!!building || b?.status === "running"}
                     aria-label={`Build map data for ${t}`}
-                    onClick={() => void run(t)}
+                    onClick={() => void run(t, b?.status === "done")}
                   >
                     {building === t ? <Loader2 className="animate-spin" /> : <Hammer />}
                     {b?.status === "done"
                       ? meta && meta.votes_total > meta.votes_verified
-                        ? "Recheck vote evidence"
-                        : "Built"
+                        ? "Rebuild map data"
+                        : "Rebuild map data"
                       : b?.status === "partial"
                         ? "Continue build"
                         : "Build map data"}
@@ -577,7 +574,18 @@ function MapPage() {
           <h2 className="text-lg font-semibold">Methodology &amp; limits</h2>
           <div className="mt-3 grid gap-4 text-sm leading-relaxed text-muted-foreground md:grid-cols-2">
             <p>
-              Relationships come from current SEC DEF 14A biographies, beneficial ownership and
+              Extraction models used:{" "}
+              {[
+                ...new Set(
+                  network.builds
+                    .filter((b) => selected.includes(b.ticker))
+                    .flatMap((b) => {
+                      const m = b.metadata as BuildMeta;
+                      return [m.model, ...Object.values(m.vote_models ?? {})].filter(Boolean);
+                    }),
+                ),
+              ].join(", ") || "None yet"}
+              . Relationships come from current SEC DEF 14A biographies, beneficial ownership and
               related-party disclosures. Every quote is matched against filing text; unverified
               items remain visible but are excluded from all conflict flags. Past affiliations do
               not count as current board seats.

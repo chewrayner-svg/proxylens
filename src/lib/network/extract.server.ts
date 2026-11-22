@@ -1,4 +1,4 @@
-import { claudeJson } from "../engine/claude.server";
+import { publicExtractionJson } from "../engine/public-extraction.server";
 import { MODELS } from "../engine/models";
 import { secGet, htmlToPages, textWithPageMarkers } from "../engine/edgar.server";
 import type { Filing } from "../engine/edgar.server";
@@ -11,12 +11,15 @@ export async function extractNetwork(
   filing: Filing,
   key: string,
   progress: (s: string) => Promise<void>,
+  deepseekKey?: string,
 ) {
-  const response = await claudeJson(
+  const response = await publicExtractionJson(
     `Extract only publicly disclosed relationships from this SEC DEF 14A. Include every current director nominee and named executive officer. Do not infer undisclosed ties. Include current AND past boards, employers, funds from biographies. Every evidence_quote must be verbatim, 10–40 words, with page from the nearest [[PAGE n]] marker. Person evidence supports identity; role_evidence must separately support EACH role (including CEO, board chair, committee membership). Do not label all directors as compensation committee members. Affiliations must name the organisation and role in the quoted context. Mark past affiliations current:false. tenure_since_year=0 when unknown. independent reflects only disclosed independence. Family relationships may include employees explicitly disclosed. Related-party items must name the disclosed person, counterparty, amount_usd=0 if unknown, and description; do not infer control merely from a founder or director title. major_holders includes only beneficial owners of 5%+ with a disclosed numerical percentage; no unknown percentages or guesses. Output the provided JSON schema.`,
     textWithPageMarkers(filing),
+    extractionSchema,
     providerSchema(extractionSchema),
     key,
+    deepseekKey,
     MODELS.network,
     progress,
   );
@@ -225,13 +228,16 @@ export async function extractVotes(
   key: string,
   agent: string,
   progress: (s: string) => Promise<void>,
+  deepseekKey?: string,
 ) {
   const pages = htmlToPages(await (await secGet(filing.url, agent)).text());
-  const response = await claudeJson(
+  const response = await publicExtractionJson(
     `Extract director ELECTION results only from Item 5.07. Year is ${filing.year}, the election year (not the proxy's fiscal year). Copy director names exactly as shown in the voting table. Return one row per elected nominee. Copy votes_for, votes_against, abstentions, broker_non_votes precisely as integer counts. If only withheld votes are reported, or a required count is unavailable, OMIT that row rather than inventing an against/zero count. A literal dash denoting zero may be read as zero but will still be independently checked. Do not extract proposals other than director elections. evidence_quote is a verbatim excerpt including the name and voting numbers (table line breaks are allowed). page comes from [[PAGE n]]. Never describe these as board-meeting votes.`,
     pages.map((p, i) => `[[PAGE ${i + 1}]]\n${p}`).join("\n\n"),
+    electionSchema,
     providerSchema(electionSchema),
     key,
+    deepseekKey,
     MODELS.shareholderVotes,
     progress,
   );

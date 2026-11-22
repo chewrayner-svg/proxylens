@@ -118,6 +118,7 @@ export type BuildMeta = {
   vote_filings: { url: string; date: string; year: number }[];
   vote_completed: string[];
   vote_errors: Record<string, string>;
+  vote_models?: Record<string, string>;
   votes_verified: number;
   votes_total: number;
   warnings: string[];

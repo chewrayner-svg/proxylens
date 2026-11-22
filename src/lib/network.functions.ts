@@ -7,6 +7,7 @@ export const buildNetwork = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
+        rebuild: z.boolean().optional(),
         ticker: z
           .string()
           .trim()
@@ -17,6 +18,7 @@ export const buildNetwork = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const key = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const agent = process.env["SEC_USER_AGENT"];
     if (!key || !agent)
       throw new Error("ANTHROPIC_API_KEY and SEC_USER_AGENT are required for map extraction.");
@@ -30,7 +32,7 @@ export const buildNetwork = createServerFn({ method: "POST" })
     if (!report && !["TSLA", "NVDA"].includes(data.ticker))
       throw new Error("Analyse this company’s public proxy report before building map data.");
     const { buildCompanyNetwork } = await import("./network/build.server");
-    return buildCompanyNetwork(data.ticker, key, agent);
+    return buildCompanyNetwork(data.ticker, key, agent, deepseekKey, data.rebuild ?? false);
   });
 export const getNetwork = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];

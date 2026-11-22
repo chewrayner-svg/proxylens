@@ -1,4 +1,12 @@
-import { MODELS } from "./models";
+import { MODELS, MODEL_ROUTING } from "./models";
+export class ClaudeHttpError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 
 export async function claudeJson(
   system: string,
@@ -8,27 +16,37 @@ export async function claudeJson(
   model: string,
   onProgress?: (message: string) => Promise<void>,
 ) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": key,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: 64000,
-      stream: true,
-      system,
-      output_config: { effort: MODELS.claudeEffort, format: { type: "json_schema", schema } },
-      messages: [{ role: "user", content: user }],
-    }),
-  });
+  const request = async (fallback: boolean) =>
+    fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+        ...(fallback ? { "anthropic-beta": MODEL_ROUTING.opusFallbackBeta } : {}),
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 64000,
+        stream: true,
+        system,
+        output_config: { effort: MODELS.claudeEffort, format: { type: "json_schema", schema } },
+        messages: [{ role: "user", content: user }],
+        ...(fallback ? { fallbacks: "default" } : {}),
+      }),
+    });
+  const useFallback = model === MODELS.proxy || model === MODELS.confidentialDocument;
+  let response = await request(useFallback);
+  if (useFallback && response.status === 400) {
+    const body = await response.clone().text();
+    if (/fallback/i.test(body)) response = await request(false);
+  }
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as {
       error?: { message?: string };
     } | null;
-    throw new Error(
+    throw new ClaudeHttpError(
+      response.status,
       `Anthropic (${response.status}): ${body?.error?.message ?? "Unable to analyse this document."}`,
     );
   }
@@ -70,8 +88,20 @@ export async function claudeJson(
         }
         if (event.type === "message_delta" && event.delta?.stop_reason)
           stop = event.delta.stop_reason;
-        if (event.type === "error")
-          throw new Error(`Anthropic: ${event.error?.message ?? "Analysis stream failed."}`);
+        if (event.type === "error") {
+          const status =
+            event.error?.type === "rate_limit_error"
+              ? 429
+              : event.error?.type === "authentication_error"
+                ? 401
+                : event.error?.type === "permission_error"
+                  ? 403
+                  : 500;
+          throw new ClaudeHttpError(
+            status,
+            `Anthropic: ${event.error?.message ?? "Analysis stream failed."}`,
+          );
+        }
         if (event.type === "message_stop") completed = true;
       }
       boundary = buffer.indexOf("\n\n");
@@ -82,4 +112,26 @@ export async function claudeJson(
   if (!completed)
     throw new Error("The analysis stream ended before completion. Please start a fresh request.");
   return { result: JSON.parse(text), model: actualModel };
+}
+
+// Confidential text has no DeepSeek path. Only auth/quota errors permit the original-key retry.
+export async function highIntelligenceJson(
+  system: string,
+  user: string,
+  schema: unknown,
+  originalKey: string,
+  secondKey: string,
+  model: string,
+  onProgress?: (message: string) => Promise<void>,
+) {
+  if (!secondKey) throw new Error("The second Anthropic key is not configured.");
+  try {
+    return await claudeJson(system, user, schema, secondKey, model, onProgress);
+  } catch (error) {
+    if (!(error instanceof ClaudeHttpError) || ![401, 403, 429].includes(error.status)) throw error;
+    await onProgress?.(
+      "Opus authentication or rate limit unavailable; continuing with Claude Haiku…",
+    );
+    return claudeJson(system, user, schema, originalKey, MODELS.highFallback, onProgress);
+  }
 }

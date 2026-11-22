@@ -51,7 +51,7 @@ const sections: { title: string; body: string[] }[] = [
     title: "5. Third parties",
     body: [
       "We use Anthropic (Claude) to analyse public filings and the text extracted from documents you choose to upload. Uploaded text may contain confidential or personal information. ProxyLens does not store the uploaded file or extracted source text after analysis; Anthropic's own processing and retention terms apply.",
-      "DeepSeek is used only to summarise structured public Companies House data and computed findings. No user personal data or uploaded documents are sent to DeepSeek. If a public summary cannot be completed by DeepSeek, Claude may produce it instead. Our hosting and database provider is Lovable Cloud.",
+      "DeepSeek summarises public Companies House data and extracts relationships and shareholder election results from public SEC filings. This public text can include disclosed names and roles. No uploaded documents or private user information are sent to DeepSeek. Claude may perform these public tasks when DeepSeek is unavailable, the filing exceeds our input budget, or the response is invalid. Our hosting and database provider is Lovable Cloud.",
       "We don't sell data and we don't use advertising trackers.",
     ],
   },

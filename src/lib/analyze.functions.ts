@@ -28,6 +28,8 @@ export const startAnalysis = createServerFn({ method: "POST" })
     // Secrets are injected at request time, including in the published deployment.
     const secUserAgent = process.env["SEC_USER_AGENT"];
     const anthropicKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const secondKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
+    const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const configError = missingConfiguration({
       ...(secUserAgent ? { secUserAgent } : {}),
       ...(anthropicKey ? { anthropicKey } : {}),
@@ -71,8 +73,8 @@ export const startAnalysis = createServerFn({ method: "POST" })
       if (!saved) throw new Error("This analysis was replaced by a newer run.");
       version = saved.updated_at;
     };
-    if (configError || !secUserAgent || !anthropicKey) {
-      const message = configError ?? "Analysis configuration is missing.";
+    if (configError || !secUserAgent || !anthropicKey || !secondKey) {
+      const message = configError ?? "The second Anthropic key is not configured.";
       await set({ status: "error", message });
       return { status: "error" as const, message };
     }
@@ -84,16 +86,18 @@ export const startAnalysis = createServerFn({ method: "POST" })
         message: `Reading the proxy statement (${filing.pages.length} pages)...`,
         filing_url: filing.url,
       });
-      const report = await analyse(filing, anthropicKey, (m) => set({ message: m }));
+      const report = await analyse(filing, anthropicKey, (m) => set({ message: m }), secondKey);
       await set({ status: "done", message: "Analysis complete", report, filing_url: filing.url });
       // Persist the report first. A failed relationship extraction must never undo it.
       const { buildCompanyNetwork } = await import("./network/build.server");
-      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent).catch((error: unknown) => {
-        console.error(
-          "Relationship map extraction failed after report completion",
-          error instanceof Error ? error.message : "Unknown map error",
-        );
-      });
+      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent, deepseekKey).catch(
+        (error: unknown) => {
+          console.error(
+            "Relationship map extraction failed after report completion",
+            error instanceof Error ? error.message : "Unknown map error",
+          );
+        },
+      );
       return { status: "done" as const };
     } catch (e) {
       const message = e instanceof Error ? e.message : "The analysis failed. Please try again.";

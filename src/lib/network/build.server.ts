@@ -5,7 +5,13 @@ import { extractNetwork, toSnapshot, voteFilings, extractVotes } from "./extract
 import type { BuildMeta } from "./types";
 import type { Json } from "@/integrations/supabase/types";
 // Each invocation saves the proxy and at most one 8-K. Continuations resume durable checkpoints.
-export async function buildCompanyNetwork(ticker: string, key: string, agent: string) {
+export async function buildCompanyNetwork(
+  ticker: string,
+  key: string,
+  agent: string,
+  deepseekKey?: string,
+  rebuild = false,
+) {
   const start = Date.now();
   const { data: row, error } = await supabaseAdmin
     .from("network_builds")
@@ -14,14 +20,14 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     .maybeSingle();
   if (error) throw new Error("Unable to read map build progress.");
   const { data: pendingVotes } =
-    row?.status === "done"
+    row?.status === "done" && !rebuild
       ? await supabaseAdmin
           .from("director_votes")
           .select("*")
           .eq("ticker", ticker)
           .eq("verified", false)
       : { data: null };
-  if (row?.status === "done" && !pendingVotes?.length)
+  if (row?.status === "done" && !rebuild && !pendingVotes?.length)
     return { status: "done", message: "Map data is already built." };
   if (row?.status === "running" && Date.now() - Date.parse(row.updated_at) < 600000)
     return { status: "busy", message: row.message ?? "A map build is already running." };
@@ -45,6 +51,7 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
   if (claim.error || !claim.data) throw new Error("Unable to start map extraction.");
   let version = claim.data.updated_at;
   let meta: BuildMeta | null =
+    !rebuild &&
     row?.metadata &&
     typeof row.metadata === "object" &&
     !Array.isArray(row.metadata) &&
@@ -69,7 +76,7 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     version = saved.updated_at;
   };
   try {
-    if (row?.status === "done" && meta && pendingVotes?.length) {
+    if (row?.status === "done" && !rebuild && meta && pendingVotes?.length) {
       const { data: people } = await supabaseAdmin.from("network_people").select("id,name");
       for (const url of [...new Set(pendingVotes.map((v) => v.filing_url))]) {
         await save("running", "Rechecking stored election counts against the SEC filing…");
@@ -117,7 +124,12 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     if (!meta?.proxy_complete) {
       const filing = await fetchLatestProxy(ticker, agent, (m) => save("running", m));
       await save("running", "Extracting people and disclosed relationships…");
-      const { extracted, model } = await extractNetwork(filing, key, (m) => save("running", m));
+      const { extracted, model } = await extractNetwork(
+        filing,
+        key,
+        (m) => save("running", m),
+        deepseekKey,
+      );
       const { data: reports } = await supabaseAdmin
         .from("reports")
         .select("ticker,report")
@@ -187,7 +199,14 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     if (next) {
       await save("running", `Reading ${next.year} shareholder election results…`);
       try {
-        const result = await extractVotes(next, ticker, key, agent, (m) => save("running", m));
+        const result = await extractVotes(
+          next,
+          ticker,
+          key,
+          agent,
+          (m) => save("running", m),
+          deepseekKey,
+        );
         for (const person of result.people) {
           const { error } = await supabaseAdmin
             .from("network_people")
@@ -198,6 +217,7 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
           const { error } = await supabaseAdmin.from("director_votes").upsert(result.votes);
           if (error) throw new Error("Unable to save election results.");
         }
+        meta.vote_models = { ...meta.vote_models, [next.url]: result.model };
         meta.votes_total += result.votes.length;
         meta.votes_verified += result.votes.filter((v) => v.verified).length;
         if (!result.votes.length)

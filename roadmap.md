@@ -18,3 +18,7 @@
 - [x] Add public network storage and interactive /map with report links and automatic builds.
 - [x] Build all four: 296/299 relationship quotes verified; TSLA 5/5, AAPL 24/24, NVDA 33/35 election rows verified; TRIP withheld-only coverage has no for/against chart. Search, panels, chart presence, filters, links and phone layout checked; 80 tests passed.
 - [x] Publish and confirm public /private; /map deployed, final evidence-rule corrections requested for republish.
+# Model routing update
+- [x] Route main reports and confidential checks to Opus with key 2 and auth/rate-limit Haiku fallback.
+- [x] Route public map and elections to DeepSeek with context/error/schema fallback; update model labels and privacy.
+- [x] Fresh MSFT: Opus/key 2, 107s, 15/15 citations. Fictional document: Opus/key 2, 45s, 16/16. Tesla map: DeepSeek, 28.5s, 66/112 quotes versus Haiku 37/37; elections DeepSeek 5/5. 94 tests passed; no publication requested.
