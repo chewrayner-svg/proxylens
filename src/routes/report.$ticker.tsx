@@ -1,0 +1,211 @@
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
+import { Methodology } from "@/components/pl/Methodology";
+import { getReport, formatDate, formatPay, scoreTone } from "@/lib/reports";
+import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
+
+export const Route = createFileRoute("/report/$ticker")({
+  loader: ({ params }) => {
+    const r = getReport(params.ticker);
+    if (!r) throw notFound();
+    return { ticker: r.meta.ticker };
+  },
+  head: ({ loaderData }) => {
+    const r = loaderData ? getReport(loaderData.ticker) : undefined;
+    if (!r) return { meta: [{ title: "Report unavailable — ProxyLens" }, { name: "robots", content: "noindex" }] };
+    const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${r.score.grade} · ProxyLens`;
+    const d = `Score ${r.score.overall}/100. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
+    return { meta: [{ title: t }, { name: "description", content: d }, { property: "og:title", content: t }, { property: "og:description", content: d }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" }] };
+  },
+  notFoundComponent: () => (
+    <Shell><div className="mx-auto max-w-xl px-4 py-24 text-center"><h1 className="text-2xl font-semibold">No demo report for this ticker</h1><p className="mt-2 text-muted-foreground">Live analysis runs on our analysis engine. Demo reports available: TSLA, NVDA.</p><Link to="/" className="mt-6 inline-block text-brand">Back to reports</Link></div></Shell>
+  ),
+  component: ReportPage,
+});
+
+const toneText = { good: "text-good", warn: "text-warn", bad: "text-bad" } as const;
+const toneBg = { good: "bg-good", warn: "bg-warn", bad: "bg-bad" } as const;
+const depTone = { high: "bad", medium: "warn", low: "good" } as const;
+const sevStyle: Record<Severity, { border: string; pill: string; label: string }> = {
+  high: { border: "border-l-bad", pill: "bg-bad/10 text-bad", label: "High risk" },
+  medium: { border: "border-l-warn", pill: "bg-warn/15 text-grade-d", label: "Medium" },
+  low: { border: "border-l-brand", pill: "bg-brand/10 text-brand", label: "Low" },
+  positive: { border: "border-l-good", pill: "bg-good/10 text-good", label: "Strength" },
+};
+const guideStyle: Record<Guidance, string> = { For: "bg-good/10 text-good", Against: "bg-bad/10 text-bad", "Case by case": "bg-warn/15 text-grade-d" };
+
+const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <div className={`rounded-2xl border bg-card p-5 shadow-soft sm:p-6 ${className}`}>{children}</div>;
+
+function Quote({ text }: { text: string }) {
+  return <blockquote className="border-l-2 border-brand/40 bg-muted/50 py-2 pl-4 pr-3 text-sm italic text-foreground/80">“{text}”</blockquote>;
+}
+function Verified({ ok, page, url }: { ok: boolean; page: number; url: string }) {
+  return ok ? (
+    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-good hover:underline"><CheckCircle2 className="h-3.5 w-3.5" />Quote verified in filing · page {page}</a>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-grade-d"><AlertTriangle className="h-3.5 w-3.5" />Quote not found verbatim · check page {page}</span>
+  );
+}
+
+function ReportPage() {
+  const { ticker } = Route.useLoaderData();
+  const r = getReport(ticker)!;
+  return (
+    <Shell>
+      <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
+        <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />All reports</Link>
+        <Header r={r} />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Section title="Scores by area"><Card><Bars r={r} /></Card></Section>
+          <Section title="Key-person risk"><KeyPerson r={r} /></Section>
+        </div>
+        <Section title="How to vote"><Votes r={r} /></Section>
+        <Findings r={r} />
+        <Section title="Board of directors"><Board r={r} /></Section>
+        <Section title="Methodology" id="methodology"><Methodology report={r} /></Section>
+      </div>
+    </Shell>
+  );
+}
+
+function Header({ r }: { r: Report }) {
+  const kp = r.key_person.dependency_level;
+  const tiles = [
+    { l: "Board independence", v: `${r.score.board_independence_pct}%`, s: `${r.score.directors_independent} of ${r.score.directors_total} directors` },
+    { l: "CEO is also chair", v: r.board.ceo_is_chair ? "Yes" : "No", s: r.board.has_lead_independent_director ? "Lead independent director" : "No lead independent director" },
+    { l: "Key-person risk", v: kp[0]!.toUpperCase() + kp.slice(1), s: r.key_person.person, c: toneText[depTone[kp]] },
+    { l: "Citations verified", v: `${r.meta.citations_verified}/${r.meta.citations_total}`, s: "Matched in filing", icon: true },
+  ];
+  return (
+    <Card className="animate-fade-up">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-3"><h1 className="text-3xl font-semibold tracking-tight">{r.meta.company}</h1><span className="rounded-md bg-muted px-2 py-0.5 text-sm font-semibold">{r.meta.ticker}</span></div>
+          <p className="mt-1 text-sm text-muted-foreground">{r.meta.form} filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages · <a href={r.meta.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">Source filing on SEC EDGAR<ExternalLink className="h-3 w-3" /></a></p>
+          <p className="mt-4 text-[15px] leading-relaxed text-foreground/85">{r.company_summary}</p>
+        </div>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((t) => (
+          <div key={t.l} className="rounded-xl bg-muted/60 p-4">
+            <div className="text-xs text-muted-foreground">{t.l}</div>
+            <div className={`mt-1 flex items-center gap-1.5 text-2xl font-semibold ${t.c ?? ""}`}>{t.icon && <CheckCircle2 className="h-5 w-5 text-good" />}{t.v}</div>
+            <div className="mt-0.5 truncate text-xs text-muted-foreground">{t.s}</div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Bars({ r }: { r: Report }) {
+  return (
+    <ul className="space-y-4">
+      {Object.entries(r.score.by_category).map(([k, v], i) => {
+        const t = scoreTone(v);
+        return (
+          <li key={k}>
+            <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium">{k} <span className="font-normal text-muted-foreground">· {r.score.weights[k]}%</span></span><span className={`font-semibold tabular-nums ${toneText[t]}`}>{v}</span></div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-muted"><div className={`animate-bar h-full rounded-full ${toneBg[t]}`} style={{ width: `${v}%`, animationDelay: `${i * 70}ms` }} /></div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function KeyPerson({ r }: { r: Report }) {
+  const k = r.key_person;
+  const t = depTone[k.dependency_level];
+  return (
+    <Card className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold uppercase ${t === "bad" ? "bg-bad/10 text-bad" : t === "warn" ? "bg-warn/15 text-grade-d" : "bg-good/10 text-good"}`}>{k.dependency_level} dependency</span>
+        <span className="font-semibold">{k.person}</span>
+      </div>
+      <p className="text-sm">Succession plan disclosed: <strong>{k.succession_plan_disclosed ? "Yes" : "No"}</strong></p>
+      <p className="text-sm leading-relaxed text-foreground/85">{k.summary}</p>
+      <Quote text={k.evidence_quote} />
+      <Verified ok={k.verified} page={k.page} url={r.meta.url} />
+    </Card>
+  );
+}
+
+function Votes({ r }: { r: Report }) {
+  const pill = (g: Guidance) => <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${guideStyle[g]}`}>{g}</span>;
+  return (
+    <>
+      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-soft md:block">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">#</th><th className="px-4 py-3">Resolution</th><th className="px-4 py-3">Board says</th><th className="px-4 py-3">ProxyLens</th><th className="px-4 py-3">Rationale</th></tr></thead>
+          <tbody>{r.proposals.map((p) => (
+            <tr key={p.number} className="border-t align-top"><td className="px-4 py-4 font-semibold">{p.number}</td><td className="w-1/4 px-4 py-4 font-medium">{p.title}</td><td className="px-4 py-4 text-muted-foreground">{p.board_recommendation}</td><td className="px-4 py-4">{pill(p.guidance)}</td><td className="px-4 py-4 text-foreground/80">{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span></td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="space-y-3 md:hidden">{r.proposals.map((p) => (
+        <Card key={p.number} className="space-y-2">
+          <div className="flex items-start justify-between gap-3"><span className="font-medium">{p.number}. {p.title}</span>{pill(p.guidance)}</div>
+          <p className="text-xs text-muted-foreground">Board says: {p.board_recommendation}</p>
+          <p className="text-sm text-foreground/80">{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span></p>
+        </Card>
+      ))}</div>
+    </>
+  );
+}
+
+const FILTERS: { k: "all" | Severity; l: string }[] = [{ k: "all", l: "All" }, { k: "high", l: "High risk" }, { k: "medium", l: "Medium" }, { k: "low", l: "Low" }, { k: "positive", l: "Strengths" }];
+
+function Findings({ r }: { r: Report }) {
+  const [f, setF] = useState<"all" | Severity>("all");
+  const list = r.flags.filter((x) => f === "all" || x.severity === f);
+  return (
+    <Section title="Findings" aside={
+      <div className="flex flex-wrap gap-2">{FILTERS.map((x) => {
+        const n = x.k === "all" ? r.flags.length : r.flags.filter((y) => y.severity === x.k).length;
+        return <button key={x.k} onClick={() => setF(x.k)} aria-pressed={f === x.k} className={`rounded-full border px-3 py-1 text-sm transition ${f === x.k ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted"}`}>{x.l} <span className="opacity-60">{n}</span></button>;
+      })}</div>}>
+      <div className="grid gap-4 md:grid-cols-2">
+        {list.map((x, i) => <FlagCard key={x.title + i} x={x} url={r.meta.url} />)}
+        {list.length === 0 && <p className="text-sm text-muted-foreground">No findings in this category.</p>}
+      </div>
+    </Section>
+  );
+}
+
+function FlagCard({ x, url }: { x: Flag; url: string }) {
+  const s = sevStyle[x.severity];
+  return (
+    <article className={`animate-fade-up space-y-3 rounded-2xl border border-l-4 bg-card p-5 shadow-soft ${s.border}`}>
+      <div className="flex flex-wrap items-center gap-2 text-xs"><span className={`rounded-full px-2.5 py-0.5 font-semibold ${s.pill}`}>{s.label}</span><span className="text-muted-foreground">{x.category}</span></div>
+      <h3 className="font-semibold leading-snug">{x.title}</h3>
+      <p className="text-sm leading-relaxed text-foreground/80">{x.explanation}</p>
+      <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground/70">Policy:</span> {x.policy_rule}</p>
+      <Quote text={x.evidence_quote} />
+      <Verified ok={x.verified} page={x.page} url={url} />
+    </article>
+  );
+}
+
+function Board({ r }: { r: Report }) {
+  return (
+    <div className="space-y-4">
+      <div className="overflow-x-auto rounded-2xl border bg-card shadow-soft">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Role</th><th className="px-4 py-3">Independent</th><th className="px-4 py-3">Tenure</th><th className="px-4 py-3">Other boards</th><th className="px-4 py-3">Note</th></tr></thead>
+          <tbody>{r.board.directors.map((d) => (
+            <tr key={d.name} className="border-t align-top">
+              <td className="whitespace-nowrap px-4 py-3 font-medium">{d.name}</td><td className="px-4 py-3 text-foreground/80">{d.role}</td>
+              <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${d.independent ? "bg-good/10 text-good" : "bg-muted text-muted-foreground"}`}>{d.independent ? "Yes" : "No"}</span></td>
+              <td className="whitespace-nowrap px-4 py-3 tabular-nums">{d.tenure_years} yrs</td><td className="px-4 py-3 tabular-nums">{d.other_public_boards}</td><td className="px-4 py-3 text-xs text-muted-foreground">{d.note}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <Card><p className="text-sm"><span className="text-muted-foreground">CEO pay ({r.pay.ceo_name}):</span> <span className="text-lg font-semibold">{formatPay(r.pay.ceo_total_pay_usd)}</span></p><p className="mt-2 text-sm leading-relaxed text-foreground/80">{r.pay.summary}</p></Card>
+    </div>
+  );
+}

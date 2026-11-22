@@ -1,0 +1,63 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+
+export function Logo() {
+  return (
+    <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
+      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden>
+        <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-brand" />
+        <circle cx="11" cy="11" r="3" className="fill-brand/40" />
+        <path d="M16.5 16.5 21 21" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-brand" />
+      </svg>
+      <span>ProxyLens</span>
+    </Link>
+  );
+}
+
+export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
+  const link = "rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${dark ? "border-navy-foreground/10 bg-navy/85 text-navy-foreground" : "bg-background/80"}`}>
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Logo />
+          <nav className="flex items-center gap-1">
+            <Link to="/" hash="reports" className={link}>Reports</Link>
+            <Link to="/compare" className={link} activeProps={{ className: "font-medium" }}>Compare</Link>
+            <Link to="/methodology" className={link} activeProps={{ className: "font-medium" }}>Methodology</Link>
+          </nav>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t bg-muted/40">
+        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground sm:px-6">
+          ProxyLens is a prototype built at Code the Change, Oxford. Analysis is AI-generated from public SEC filings and is not investment advice. Always check the source filing.
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function GradeBadge({ grade, score, size = "sm" }: { grade: string; score?: number; size?: "sm" | "lg" }) {
+  const cls = { A: "bg-grade-a text-on-grade", B: "bg-grade-b text-on-grade-dark", C: "bg-grade-c text-on-grade-dark", D: "bg-grade-d text-on-grade", E: "bg-grade-e text-on-grade" }[grade] ?? "bg-muted";
+  if (size === "lg")
+    return (
+      <div className={`flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full shadow-elevated ring-8 ring-background ${cls}`}>
+        <span className="text-5xl font-bold leading-none">{grade}</span>
+        {score !== undefined && <span className="mt-1 text-xs font-medium opacity-90">{score} / 100</span>}
+      </div>
+    );
+  return <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold ${cls}`}>{grade}</span>;
+}
+
+export function Section({ title, id, children, aside }: { title: string; id?: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <section id={id} className="animate-fade-up scroll-mt-20">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}

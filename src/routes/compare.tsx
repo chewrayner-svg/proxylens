@@ -1,0 +1,63 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Shell, GradeBadge } from "@/components/pl/Shell";
+import { reportList, againstCount } from "@/lib/reports";
+import type { Report } from "@/lib/report-types";
+
+export const Route = createFileRoute("/compare")({
+  head: () => ({
+    meta: [
+      { title: "Compare governance — ProxyLens" },
+      { name: "description", content: "Side-by-side governance scores, board independence and key-person risk across companies." },
+      { property: "og:title", content: "Compare company governance — ProxyLens" },
+      { property: "og:description", content: "Side-by-side governance comparison of proxy statements." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Compare,
+});
+
+const lvl = { low: 1, medium: 2, high: 3 } as const;
+type Row = { l: string; v: (r: Report) => number | null; show: (r: Report) => string; higher: boolean };
+
+function Compare() {
+  const rs = reportList();
+  const cats = Object.keys(rs[0]!.score.by_category);
+  const rows: Row[] = [
+    { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },
+    ...cats.map((c) => ({ l: c, v: (r: Report) => r.score.by_category[c] ?? null, show: (r: Report) => `${r.score.by_category[c] ?? "—"}`, higher: true })),
+    { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
+    { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
+    { l: "Key-person risk", v: (r) => lvl[r.key_person.dependency_level], show: (r) => r.key_person.dependency_level, higher: false },
+    { l: "Against recommendations", v: (r) => againstCount(r), show: (r) => `${againstCount(r)}`, higher: false },
+  ];
+  return (
+    <Shell>
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <h1 className="text-3xl font-semibold tracking-tight">Compare</h1>
+        <p className="mt-2 text-muted-foreground">The better value in each row is highlighted.</p>
+        <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
+          <table className="w-full min-w-[480px] text-sm">
+            <thead><tr className="border-b"><th className="px-4 py-4" />{rs.map((r) => (
+              <th key={r.meta.ticker} className="px-4 py-4 text-center"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="text-xs font-normal text-muted-foreground">{r.meta.company}</span></Link></th>
+            ))}</tr></thead>
+            <tbody>{rows.map((row) => {
+              const vals = rs.map(row.v).filter((x): x is number => x !== null);
+              const best = row.higher ? Math.max(...vals) : Math.min(...vals);
+              const tie = vals.every((x) => x === best);
+              return (
+                <tr key={row.l} className="border-t">
+                  <td className="px-4 py-3 font-medium">{row.l}</td>
+                  {rs.map((r) => {
+                    const win = !tie && row.v(r) === best;
+                    return <td key={r.meta.ticker} className="px-4 py-3 text-center capitalize tabular-nums"><span className={`inline-block rounded-md px-2.5 py-1 ${win ? "bg-good/10 font-semibold text-good" : ""}`}>{row.show(r)}</span></td>;
+                  })}
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      </div>
+    </Shell>
+  );
+}

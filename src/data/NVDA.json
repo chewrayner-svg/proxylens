@@ -1,0 +1,396 @@
+{
+  "company_summary": "NVIDIA Corporation designs accelerated computing and AI platforms. Fiscal 2026 revenue rose 65% to $215.9 billion. The 2026 annual meeting is a virtual-only meeting on June 24, 2026. Shareholders will vote on 10 director nominees, say-on-pay, ratification of PwC as auditor and four shareholder proposals. Founder Jen-Hsun Huang has been President and CEO since 1993 and owns about 3.58% of the shares. The board has no chair; an independent Lead Director (Stephen Neal) leads the independent directors. Formal independence is strong (9 of 10) and the shareholder-rights toolkit is largely good: annual elections, majority voting, proxy access, a 15% special meeting right and one vote per share. The main weaknesses are: very long tenure among independent directors; supermajority voting provisions that remain in place; a 22-year audit relationship with PwC; family members of the CEO on the payroll; and heavy dependence on the founder-CEO with no disclosed CEO succession plan.",
+  "board": {
+    "ceo_is_chair": false,
+    "has_lead_independent_director": true,
+    "directors": [
+      {
+        "name": "Tench Coxe",
+        "role": "Independent Director; Audit and Compensation Committees",
+        "independent": true,
+        "tenure_years": 33,
+        "other_public_boards": 0,
+        "note": "Director since 1993, far above the 12-year tenure guideline. Former Sutter Hill Ventures managing director."
+      },
+      {
+        "name": "John O. Dabiri",
+        "role": "Independent Director; Compensation and Nominating & Corporate Governance Committees",
+        "independent": true,
+        "tenure_years": 6,
+        "other_public_boards": 0,
+        "note": "Caltech professor; joined 2020."
+      },
+      {
+        "name": "Jen-Hsun Huang",
+        "role": "Founder, President and CEO; Director",
+        "independent": false,
+        "tenure_years": 33,
+        "other_public_boards": 0,
+        "note": "Founder-CEO since 1993; owns about 3.58% of the shares. His daughter and son are employed by the company."
+      },
+      {
+        "name": "Dawn Hudson",
+        "role": "Independent Director; Compensation Committee Chair",
+        "independent": true,
+        "tenure_years": 13,
+        "other_public_boards": 0,
+        "note": "Director since 2013, just over the 12-year tenure guideline. Chairs the committee that sets CEO pay."
+      },
+      {
+        "name": "Harvey C. Jones",
+        "role": "Independent Director; Audit and Nominating & Corporate Governance Committees",
+        "independent": true,
+        "tenure_years": 33,
+        "other_public_boards": 0,
+        "note": "Director since 1993, far above the 12-year tenure guideline. Audit committee financial expert."
+      },
+      {
+        "name": "Melissa B. Lora",
+        "role": "Independent Director; Audit and Nominating & Corporate Governance Committees",
+        "independent": true,
+        "tenure_years": 3,
+        "other_public_boards": 1,
+        "note": "Joined 2023; on the Conagra Brands board. Audit committee financial expert."
+      },
+      {
+        "name": "Stephen C. Neal",
+        "role": "Lead Independent Director; Nominating & Corporate Governance Committee Chair",
+        "independent": true,
+        "tenure_years": 7,
+        "other_public_boards": 0,
+        "note": "Chairman Emeritus of Cooley LLP. Lead Director since there is no board chair."
+      },
+      {
+        "name": "A. Brooke Seawell",
+        "role": "Independent Director; Audit Committee Chair",
+        "independent": true,
+        "tenure_years": 29,
+        "other_public_boards": 1,
+        "note": "Director since 1997, well above the 12-year tenure guideline, yet chairs the audit committee. On the Tenable board."
+      },
+      {
+        "name": "Aarti Shah",
+        "role": "Independent Director; Audit and Compensation Committees",
+        "independent": true,
+        "tenure_years": 6,
+        "other_public_boards": 1,
+        "note": "Her son is employed by NVIDIA (about $265,000 in FY2026 pay) while she sits on the compensation committee. On the Sandoz board."
+      },
+      {
+        "name": "Mark A. Stevens",
+        "role": "Independent Director; Compensation and Nominating & Corporate Governance Committees",
+        "independent": true,
+        "tenure_years": 18,
+        "other_public_boards": 0,
+        "note": "Continuous service since 2008, plus an earlier stint from 1993 to 2006. Above the 12-year tenure guideline."
+      }
+    ]
+  },
+  "pay": {
+    "ceo_name": "Jen-Hsun Huang",
+    "ceo_total_pay_usd": 36343830,
+    "summary": "CEO Summary Compensation Table total for FY2026 was $36.3 million, down from $49.9 million in FY2025. Target pay was raised 11% to $35.5 million. Of that, $31 million is equity granted entirely as performance share units (PSUs), split between a one-year operating-income award and a three-year relative TSR award, with payouts capped at 150%. Strong results produced maximum payouts on every incentive. Concerns: the target operating-income goal ($71 billion) was set below the prior year's actual result ($86.8 billion); stretch goals were pre-set to fall automatically if export controls hit; and about $4 million of security costs were reported in other compensation. Positives: no employment, severance or change-in-control agreements; no tax gross-ups; a clawback policy; and a hedging/pledging ban. The CEO pay ratio was 129:1, and last year's say-on-pay vote received 92% support."
+  },
+  "key_person": {
+    "person": "Jen-Hsun Huang",
+    "dependency_level": "high",
+    "succession_plan_disclosed": false,
+    "summary": "Huang founded NVIDIA, has led it as CEO for 33 years and is its largest individual shareholder. The proxy describes a leadership structure in which many senior managers work directly with him. The proxy lists 'management development' among the board's oversight areas but does not describe a CEO succession plan. Several long-serving NEOs provide some second-line depth, but no successor or emergency plan is disclosed.",
+    "evidence_quote": "Jen-Hsun Huang founded NVIDIA in 1993 and has served since its inception as President, Chief Executive Officer, and a member of the Board.",
+    "page": 19,
+    "verified": true
+  },
+  "flags": [
+    {
+      "category": "Board",
+      "severity": "high",
+      "title": "Five of nine independent directors have served over 12 years",
+      "explanation": "Several independent directors have served far beyond the 12-year guideline: Coxe and Jones (33 years), Seawell (29), Stevens (18) and Hudson (13). Seawell chairs the audit committee and Hudson chairs the compensation committee. If these five are no longer treated as independent in practice, only 4 of 10 directors (40%) remain, which is below one half. The company argues continuity is an asset, and it has added newer directors since 2020.",
+      "policy_rule": "Director tenure; Board independence",
+      "evidence_quote": "Our longer-tenured directors are familiar with our operations and business areas and have the perspective of overseeing our activities from a variety of economic and competitive environments",
+      "page": 16,
+      "verified": true
+    },
+    {
+      "category": "Audit",
+      "severity": "medium",
+      "title": "PwC has been auditor for about 22 years",
+      "explanation": "PwC has audited NVIDIA since 2004, above the 20-year guideline. The lead partner rotates at least every five years, but the firm itself has not been put out to tender according to the filing.",
+      "policy_rule": "Auditor",
+      "evidence_quote": "The AC has selected PwC, which has audited our financial statements annually since 2004, to serve as our independent registered public accounting firm for Fiscal 2027.",
+      "page": 59,
+      "verified": true
+    },
+    {
+      "category": "Conflicts",
+      "severity": "medium",
+      "title": "CEO's children and a director's son are employees",
+      "explanation": "Huang's daughter and son together earned about $2.55 million, and director Shah's son, about $265,000. All three relationships are disclosed and must be approved by the independent nominating and governance committee, and pay was set without the related director's involvement. However, Shah sits on the compensation committee. NVIDIA also plans free engineering support for recipients of compute grants from the Huang Foundation.",
+      "policy_rule": "Related-party transactions",
+      "evidence_quote": "The total compensation for Fiscal 2026 of the daughter and son of Mr. Huang was approximately $1,232,000 and $1,320,000, respectively.",
+      "page": 35,
+      "verified": true
+    },
+    {
+      "category": "Control",
+      "severity": "medium",
+      "title": "Supermajority voting provisions remain in the charter",
+      "explanation": "The board's 2025 proposal to remove the remaining supermajority requirements fell short of the vote needed. The proponent says it received 65% of outstanding shares against the 67% required. The provisions therefore remain in place.",
+      "policy_rule": "Control and shareholder rights",
+      "evidence_quote": "However, the 2025 A&R Charter Proposal did not receive the required level of stockholder support for approval.",
+      "page": 63,
+      "verified": true
+    },
+    {
+      "category": "Key person",
+      "severity": "medium",
+      "title": "Heavy reliance on founder-CEO with no disclosed succession plan",
+      "explanation": "The company is built around a 33-year founder-CEO, and senior managers work directly with him. The proxy refers to management development but discloses no CEO succession or emergency plan.",
+      "policy_rule": "Key-person risk",
+      "evidence_quote": "Our internal leadership structure ensures that many senior managers work directly with our CEO to execute our corporate strategies.",
+      "page": 30,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "medium",
+      "title": "Operating-income target set below prior-year actual results",
+      "explanation": "The target operating-income goal for the CEO's one-year PSUs ($71.0 billion) was pegged to last year's stretch goal rather than last year's actual result of $86.8 billion. The threshold was just $46.0 billion. Stretch goals were also pre-set to drop automatically, from $190 billion to $160 billion revenue and from $120 billion to $96 billion operating income, if H20 export controls were imposed, which they were. Actual results beat even the original goals, but the target-setting looks less than stretching.",
+      "policy_rule": "Pay for performance",
+      "evidence_quote": "the Base Compensation Plan Non-GAAP Operating Income goal for SY PSUs granted in Fiscal 2026 in line with our corresponding Fiscal 2025 Stretch Compensation Plan goal",
+      "page": 45,
+      "verified": true
+    },
+    {
+      "category": "Responsiveness",
+      "severity": "medium",
+      "title": "Board will not resubmit supermajority removal despite majority support",
+      "explanation": "Despite the 2025 charter amendment winning the support of a majority of outstanding shares, the board recommends against this year's shareholder proposal on the topic. It also declines to put the amendment to shareholders again, citing repetition, and does not describe any extra solicitation effort.",
+      "policy_rule": "Responsiveness",
+      "evidence_quote": "At this time, the Board believes that addressing repetitive proposals on this topic would not be an effective use of time, resources, and attention.",
+      "page": 63,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "low",
+      "title": "About $4 million in CEO security costs",
+      "explanation": "The company pays for residential and travel security, drivers and related services for the CEO and his family. These costs are reported in other compensation. The company justifies them as business-driven, and the CEO reimburses personal private-aircraft costs.",
+      "policy_rule": "Pay for performance",
+      "evidence_quote": "the aggregate incremental costs to the Company of residential security, security during personal travel, and consultation fees and driver services (in the amount of $3,975,533, reflecting the full cost to the Company)",
+      "page": 51,
+      "verified": true
+    },
+    {
+      "category": "Audit",
+      "severity": "positive",
+      "title": "Non-audit fees well below the 50% limit",
+      "explanation": "FY2026 audit-related, tax and other fees totalled about $3.2 million. That is roughly 31% of the $10.2 million audit fee, below the 50% threshold. All services were pre-approved.",
+      "policy_rule": "Auditor",
+      "evidence_quote": "Our AC determined that the rendering of services other than audit services by PwC was compatible with maintaining PwC\u2019s independence.",
+      "page": 60,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "Nine of ten nominees are formally independent",
+      "explanation": "Only the CEO is a non-independent director, well above the two-thirds guideline on a formal basis. All three committees are fully independent.",
+      "policy_rule": "Board independence",
+      "evidence_quote": "Our nominees include 9 independent directors, as defined by the rules and regulations of Nasdaq, and one NVIDIA officer: Mr. Huang, who serves as our President and CEO.",
+      "page": 15,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "CEO is not chair; independent Lead Director has real duties",
+      "explanation": "The board has no chair and the CEO does not lead it. The independent Lead Director sets the meeting schedule, co-prepares agendas, convenes independent sessions, can request information and add risk topics, and meets major shareholders.",
+      "policy_rule": "Chair and CEO",
+      "evidence_quote": "Our Board ensures that each member has an equal voice in the affairs and management of NVIDIA by having an independent Lead Director, rather than a chairperson.",
+      "page": 24,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "All directors met the attendance threshold",
+      "explanation": "Every director attended at least 75% of board and committee meetings in FY2026.",
+      "policy_rule": "Attendance",
+      "evidence_quote": "Each Board member attended 75% or more of the applicable meetings of the Board and of each committee on which he or she served during Fiscal 2026.",
+      "page": 32,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "No overboarded directors",
+      "explanation": "No director sits on more than two public company boards, including NVIDIA's, and the CEO holds no outside public boards.",
+      "policy_rule": "Overboarding",
+      "evidence_quote": "None of our directors serve on more than two public company boards (including NVIDIA), and none of our non-employee directors serve as a CEO or executive officer of a public company.",
+      "page": 30,
+      "verified": true
+    },
+    {
+      "category": "Control",
+      "severity": "positive",
+      "title": "Annual elections, majority voting, proxy access and one share-one vote",
+      "explanation": "The board is declassified and directors face majority voting. Proxy access (3% for 3 years) is available and shareholders holding 15% can call special meetings. There is a single class of stock with one vote per share.",
+      "policy_rule": "Control and shareholder rights",
+      "evidence_quote": "All of our directors have one-year terms and stand for election annually.",
+      "page": 15,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "positive",
+      "title": "CEO equity is 100% performance-based with caps and no severance",
+      "explanation": "All CEO equity is granted as capped PSUs tied to disclosed operating-income and relative TSR goals. There are no employment, severance or special change-in-control agreements, no tax gross-ups, and a clawback policy is in place.",
+      "policy_rule": "Pay for performance",
+      "evidence_quote": "Given Mr. Huang\u2019s position as CEO, to even more tightly align his interests with stockholders, the CC determined that 100% of his equity grants should be at-risk and performance-based.",
+      "page": 44,
+      "verified": true
+    }
+  ],
+  "proposals": [
+    {
+      "number": "1",
+      "title": "Election of ten directors",
+      "board_recommendation": "For",
+      "guidance": "Case by case",
+      "rationale": "Most nominees are independent, attend meetings and are not overboarded. Under the tenure rule, consider voting against the longest-serving directors, especially audit chair Seawell (29 years) and Coxe and Jones (33 years), whose independence may be weakened by tenure.",
+      "page": 14
+    },
+    {
+      "number": "2",
+      "title": "Advisory approval of executive compensation",
+      "board_recommendation": "For",
+      "guidance": "For",
+      "rationale": "CEO equity is entirely performance-based, capped, and comes with no severance or gross-ups. However, the one-year operating-income target was set below last year's actual result, which is worth watching. On balance the structure links pay to results reasonably well.",
+      "page": 37
+    },
+    {
+      "number": "3",
+      "title": "Ratification of PwC as auditor for Fiscal 2027",
+      "board_recommendation": "For",
+      "guidance": "Case by case",
+      "rationale": "Fees are reasonable and the lead partner rotates. But PwC has served about 22 years, above our 20-year guideline, so investors who prioritise auditor rotation may oppose.",
+      "page": 58
+    },
+    {
+      "number": "4",
+      "title": "Shareholder proposal: Simple majority vote standard",
+      "board_recommendation": "Against",
+      "guidance": "For",
+      "rationale": "Supermajority rules let a minority block changes most shareholders want. Last year's removal attempt narrowly failed, and supporting this signals the board should try again.",
+      "page": 61
+    },
+    {
+      "number": "5",
+      "title": "Shareholder proposal: Report on faith-based community resource groups",
+      "board_recommendation": "Against",
+      "guidance": "Case by case",
+      "rationale": "Our governance policy does not address this social topic. The company describes existing anti-discrimination policies and reporting channels, so weigh whether an extra report adds useful information.",
+      "page": 63
+    },
+    {
+      "number": "6",
+      "title": "Shareholder proposal: Report on workforce civil liberties",
+      "board_recommendation": "Against",
+      "guidance": "Case by case",
+      "rationale": "Our governance policy does not address this topic. The board says existing equal-opportunity policies and committee oversight already cover it, so decide based on your own view of the disclosure's value.",
+      "page": 65
+    },
+    {
+      "number": "7",
+      "title": "Shareholder proposal: Greenhouse gas emissions disclosure",
+      "board_recommendation": "Against",
+      "guidance": "Case by case",
+      "rationale": "The request is for disclosure of emissions from the use of sold products. NVIDIA says it already plans to add this to its reporting, so a vote in favour mainly signals support for a firmer commitment and timeline.",
+      "page": 67
+    }
+  ],
+  "score": {
+    "overall": 88,
+    "grade": "A",
+    "weights": {
+      "Board": 25,
+      "Pay": 20,
+      "Control": 15,
+      "Key person": 15,
+      "Conflicts": 10,
+      "Audit": 10,
+      "Responsiveness": 5
+    },
+    "by_category": {
+      "Board": 100,
+      "Pay": 90,
+      "Control": 94,
+      "Conflicts": 88,
+      "Audit": 94,
+      "Key person": 58,
+      "Responsiveness": 88
+    },
+    "board_independence_pct": 90,
+    "directors_total": 10,
+    "directors_independent": 9
+  },
+  "meta": {
+    "company": "NVIDIA CORP",
+    "ticker": "NVDA",
+    "form": "DEF 14A",
+    "filing_date": "2026-05-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm",
+    "pages": 72,
+    "model": "claude-opus-5-5",
+    "seconds": 130,
+    "citations_verified": 15,
+    "citations_total": 15
+  },
+  "policy": [
+    {
+      "name": "Board independence",
+      "rule": "At least two-thirds of directors should be independent. Below one half is a high-severity flag."
+    },
+    {
+      "name": "Chair and CEO",
+      "rule": "The roles of chair and CEO should be separate. If combined, there must be a lead independent director with real powers."
+    },
+    {
+      "name": "Director tenure",
+      "rule": "Independent directors serving more than 12 years may no longer be independent in practice."
+    },
+    {
+      "name": "Overboarding",
+      "rule": "Non-executive directors should hold no more than 4 public company boards in total; a sitting CEO no more than 2."
+    },
+    {
+      "name": "Attendance",
+      "rule": "Directors attending fewer than 75% of meetings should be flagged and opposed."
+    },
+    {
+      "name": "Pay for performance",
+      "rule": "CEO pay should be tied to stretching, disclosed performance targets. Mega-grants, retesting and discretionary awards are flagged."
+    },
+    {
+      "name": "Control and shareholder rights",
+      "rule": "Flag dual-class or super-voting shares, staggered boards, supermajority requirements, poison pills and limits on shareholders calling meetings."
+    },
+    {
+      "name": "Related-party transactions",
+      "rule": "Material transactions with directors, executives or their families must be disclosed and approved by independent directors."
+    },
+    {
+      "name": "Auditor",
+      "rule": "Flag auditor tenure above 20 years and non-audit fees above 50% of audit fees."
+    },
+    {
+      "name": "Key-person risk",
+      "rule": "Flag heavy reliance on one individual (founder or CEO) without a disclosed, credible succession plan or a strong second line of leadership."
+    },
+    {
+      "name": "Responsiveness",
+      "rule": "If a proposal received more than 20% opposition last year, the board should disclose what it did in response."
+    }
+  ]
+}

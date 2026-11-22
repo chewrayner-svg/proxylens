@@ -1,0 +1,366 @@
+{
+  "company_summary": "Tesla, Inc. makes electric vehicles and energy storage products and is expanding into autonomous driving (FSD, Robotaxi, Cybercab), humanoid robots (Optimus) and AI ('super intelligence') infrastructure. It is headquartered at Gigafactory Texas in Austin and incorporated in Texas. Its 2026 annual meeting is on December 3, 2026, with three items on the ballot: electing three Class I directors (Elon Musk, Robyn Denholm, JB Straubel), an advisory say-on-pay vote on 2025 executive pay, and ratifying PwC as auditor. CEO Elon Musk beneficially owns about 19.8% of the shares. The board has an independent chair and a majority-independent board, and all four committees are fully independent. The main concerns are a staggered board with supermajority voting requirements the board has chosen not to re-propose removing, a record-sized CEO equity grant, a $2 billion investment in a Musk-affiliated company, a 21-year auditor relationship and heavy reliance on Mr. Musk.",
+  "board": {
+    "ceo_is_chair": false,
+    "has_lead_independent_director": false,
+    "directors": [
+      {
+        "name": "Elon Musk",
+        "role": "CEO, Technoking and director; Class I nominee",
+        "independent": false,
+        "tenure_years": 22,
+        "other_public_boards": 0,
+        "note": "Co-founder and largest shareholder (~19.8%). Also CEO, CTO and Chairman of SpaceX and CEO of Neuralink. The filing does not identify these as public company boards. Has pledged 207.5 million shares. Brother of director Kimbal Musk."
+      },
+      {
+        "name": "Robyn Denholm",
+        "role": "Independent Chair of the Board; Class I nominee; Chair of Audit and Disclosure Controls; member of Compensation and Nominating & Governance",
+        "independent": true,
+        "tenure_years": 12,
+        "other_public_boards": 0,
+        "note": "Chair since 2018 and an audit committee financial expert. At 12 years she is at the policy tenure threshold. Sat on the Special Committee that designed the 2025 CEO awards. Holds board seats at private companies only."
+      },
+      {
+        "name": "JB Straubel",
+        "role": "Independent director; Class I nominee",
+        "independent": true,
+        "tenure_years": 3,
+        "other_public_boards": 0,
+        "note": "Tesla co-founder and former CTO (2005-2019). CEO of Redwood Materials, which has commercial dealings with Tesla. Left the QuantumScape board in 2026 and joined Crusoe (not identified as public) in September 2026."
+      },
+      {
+        "name": "Ira Ehrenpreis",
+        "role": "Independent director (Class III); Chair of Compensation and of Nominating & Governance",
+        "independent": true,
+        "tenure_years": 19,
+        "other_public_boards": 0,
+        "note": "Has served since 2007, beyond the 12-year guideline. Joined the board of Musk-controlled SpaceX in February 2026 while chairing the committees overseeing CEO pay and governance."
+      },
+      {
+        "name": "Joe Gebbia",
+        "role": "Independent director (Class III); Audit Committee member",
+        "independent": true,
+        "tenure_years": 4,
+        "other_public_boards": 1,
+        "note": "Airbnb co-founder and director. Also serves as U.S. Chief Design Officer, a significant outside commitment."
+      },
+      {
+        "name": "Jack Hartung",
+        "role": "Independent director (Class II); Audit Committee member and financial expert",
+        "independent": true,
+        "tenure_years": 1,
+        "other_public_boards": 2,
+        "note": "Former Chipotle CFO and President. Sits on the boards of The Honest Company and Portillo's, plus Wonder Group and ZocDoc. His son-in-law is a Tesla employee earning about $150,000."
+      },
+      {
+        "name": "James Murdoch",
+        "role": "Independent director (Class II); Audit, Nominating & Governance and Disclosure Controls member",
+        "independent": true,
+        "tenure_years": 9,
+        "other_public_boards": 0,
+        "note": "CEO of Lupa Systems (private). No current public boards disclosed."
+      },
+      {
+        "name": "Kimbal Musk",
+        "role": "Non-independent director (Class II)",
+        "independent": false,
+        "tenure_years": 22,
+        "other_public_boards": 0,
+        "note": "Brother of the CEO and a director since 2004. Has pledged all 1.38 million of his reported shares. Formerly on the SpaceX board."
+      },
+      {
+        "name": "Kathleen Wilson-Thompson",
+        "role": "Independent director (Class III); Compensation, Nominating & Governance and Disclosure Controls member",
+        "independent": true,
+        "tenure_years": 8,
+        "other_public_boards": 2,
+        "note": "Former Walgreens Chief HR Officer. On the boards of Wolverine World Wide and McKesson, giving 3 public boards in total including Tesla, within the 4-board limit. Sat on the Special Committee for the 2025 CEO awards."
+      }
+    ]
+  },
+  "pay": {
+    "ceo_name": "Elon Musk",
+    "ceo_total_pay_usd": 158359009867,
+    "summary": "The Summary Compensation Table reports $158.36 billion for Mr. Musk in 2025, with no salary or cash. This figure is made up of two equity grants. The first is the 2025 CEO Performance Award of 423.7 million restricted shares, with a maximum grant-date value of $132.3 billion. It earns in 12 tranches tied to market capitalization milestones from $2 trillion to $8.5 trillion plus operational or Adjusted EBITDA milestones, with long post-earning service and holding periods. The second is a $26.1 billion time-based 'Interim Award' of 96 million shares, designed partly to give him voting influence; it was forfeited in April 2026. Separately, the reinstated 2018 award was exercised in June 2026, and 286.4 million restricted shares vest in January 2028 under a new service condition. Compensation actually paid for 2025 was $10.37 billion and the reported pay ratio is 2,522,203:1. Last year's say-on-pay received 78.2% support (21.8% opposition), and the committee kept its approach unchanged."
+  },
+  "key_person": {
+    "person": "Elon Musk",
+    "dependency_level": "high",
+    "succession_plan_disclosed": false,
+    "summary": "Tesla's strategy, pay design and governance narrative are built around Mr. Musk. He is CEO, founder and the largest shareholder, and is also CEO of SpaceX and Neuralink. The proxy describes a general succession-planning process and an internal talent pipeline but names no successor or concrete plan. The final two tranches of the 2025 award only pay out once the board approves a CEO succession framework that Mr. Musk himself develops, which implies no such framework exists yet. Roughly 207 million of his shares are pledged against personal loans, adding forced-sale risk.",
+    "evidence_quote": "The Board continues to maintain full confidence in Mr. Musk\u2019s leadership, commitment and vision to guide Tesla through its next strategic chapter of innovation and growth.",
+    "page": 34,
+    "verified": true
+  },
+  "flags": [
+    {
+      "category": "Control",
+      "severity": "high",
+      "title": "Staggered board and supermajority rules stay in place",
+      "explanation": "Directors serve staggered three-year terms, and charter and bylaw changes require supermajority votes. The 2025 attempt to remove these failed at about 39.4% of outstanding shares. The board has now decided not to bring back either the declassification or the supermajority-elimination proposal.",
+      "policy_rule": "Control and shareholder rights: staggered boards and supermajority requirements",
+      "evidence_quote": "In light of these voting results, the Board determined not to repropose a binding declassification proposal or a binding proposal to eliminate the supermajority voting requirements at this time",
+      "page": 16,
+      "verified": true
+    },
+    {
+      "category": "Key person",
+      "severity": "high",
+      "title": "CEO succession framework to be designed by the CEO",
+      "explanation": "There is no named successor or concrete succession plan. The last two award tranches depend on board approval of a succession framework developed by Mr. Musk himself, which suggests the plan is neither in place nor independently owned by the board.",
+      "policy_rule": "Key-person risk: reliance on one individual without credible succession plan",
+      "evidence_quote": "the date on which the disinterested members of the Board approve a framework for CEO succession developed by Mr. Musk",
+      "page": 54,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "high",
+      "title": "Record mega-grant to the CEO",
+      "explanation": "The 2025 CEO Performance Award covers 423.7 million shares, with a maximum accounting value of about $132 billion. Together with the interim award, it produced $158 billion in reported 2025 pay. A grant of this size is an extreme mega-grant even though its milestones are demanding, and it dilutes other shareholders if earned.",
+      "policy_rule": "Pay for performance: mega-grants are flagged",
+      "evidence_quote": "Includes $132,298,849,867, the maximum grant date fair value attributed to the 2025 CEO Performance Award (assuming all performance conditions will be achieved)",
+      "page": 60,
+      "verified": true
+    },
+    {
+      "category": "Audit",
+      "severity": "medium",
+      "title": "Auditor tenure of 21 years",
+      "explanation": "PwC has audited Tesla since 2005, which is above the 20-year threshold and may weaken auditor independence over time.",
+      "policy_rule": "Auditor: tenure above 20 years",
+      "evidence_quote": "PricewaterhouseCoopers LLP has audited Tesla\u2019s financial statements since 2005. A representative of PricewaterhouseCoopers LLP is expected to be present at the 2026 Annual Meeting",
+      "page": 32,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "medium",
+      "title": "Long-tenured 'independent' directors",
+      "explanation": "Mr. Ehrenpreis has served 19 years, well past the 12-year guideline, and Chair Denholm has reached 12 years. Counting them and former CTO JB Straubel as less independent in practice, effective independence falls from 7 of 9 to roughly half the board.",
+      "policy_rule": "Director tenure: >12 years may no longer be independent",
+      "evidence_quote": "Mr. Ehrenpreis\u2019 tenure on Tesla\u2019s Board also provides the Company with stability and experience as it navigates through different challenges.",
+      "page": 22,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "medium",
+      "title": "CEO's extensive outside leadership roles",
+      "explanation": "Mr. Musk is also CEO and Chairman of SpaceX and CEO of Neuralink. These companies are not identified as public boards, so the 2-board CEO limit is not technically breached. Still, the time commitment is substantial, and Tesla sets no numerical limit on outside boards.",
+      "policy_rule": "Overboarding: a sitting CEO no more than 2 boards",
+      "evidence_quote": "Mr. Musk has also served as Chief Executive Officer, Chief Technical Officer and Chairman of Space Exploration Technologies Corporation, a company which develops and launches advanced rockets and spacecraft",
+      "page": 20,
+      "verified": true
+    },
+    {
+      "category": "Conflicts",
+      "severity": "medium",
+      "title": "$2 billion investment in Musk-affiliated xAI/SpaceX",
+      "explanation": "Tesla invested about $2 billion in xAI Holdings, which became part of SpaceX, and also sold about $430 million of Megapacks to xAI in 2025. Mr. Musk leads and has significant interests in both counterparties. These deals are disclosed, and the policy requires Audit Committee approval of related-party transactions. However, the filing gives no detail on how this specific investment was evaluated.",
+      "policy_rule": "Related-party transactions: disclosure and independent approval",
+      "evidence_quote": "As previously disclosed, on January 16, 2026, Tesla entered into an agreement with xAI Holdings to invest approximately $2.00 billion to acquire shares of Series E Preferred Stock of xAI Holdings.",
+      "page": 75,
+      "verified": true
+    },
+    {
+      "category": "Conflicts",
+      "severity": "medium",
+      "title": "Pay and governance committee chair sits on SpaceX board",
+      "explanation": "Ira Ehrenpreis chairs both the Compensation and the Nominating & Governance Committees. He joined the board of Musk-controlled SpaceX in 2026, and SpaceX is now a Tesla investee and counterparty. This weakens the practical independence of oversight of the CEO.",
+      "policy_rule": "Board independence; Related-party transactions",
+      "evidence_quote": "Mr. Ehrenpreis has served on the board of directors of SpaceX since February 2026.",
+      "page": 22,
+      "verified": true
+    },
+    {
+      "category": "Control",
+      "severity": "medium",
+      "title": "Equity awards used to increase CEO voting influence",
+      "explanation": "Mr. Musk beneficially holds about 19.8% of the shares, including 286.4 million unvested restricted shares that already carry votes. The interim award was explicitly designed to deliver voting influence. Combined with supermajority thresholds, this concentration gives him significant blocking power. Unearned 2025 award shares, however, are voted in proportion to other shareholders until earned.",
+      "policy_rule": "Control and shareholder rights",
+      "evidence_quote": "The Special Committee designed the 2025 CEO Interim Award to allow Tesla to immediately deliver the voting influence that Mr. Musk had stated that he desired",
+      "page": 52,
+      "verified": true
+    },
+    {
+      "category": "Control",
+      "severity": "medium",
+      "title": "Standing instructions to vote with the board",
+      "explanation": "The new Voluntary Retail Voting Program lets retail holders give Tesla a standing instruction to vote with the board's recommendations at all future meetings. This could systematically tilt future votes toward management. Tesla also pays its proxy solicitor a success fee, set at Tesla's discretion, if its proposals pass.",
+      "policy_rule": "Control and shareholder rights",
+      "evidence_quote": "The first is to have your shares voted with the recommendations of Tesla\u2019s Board of Directors on all matters.",
+      "page": 91,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "medium",
+      "title": "Discretionary time-based interim award of 96 million shares",
+      "explanation": "The board granted a $26.1 billion restricted stock award that required only continued service, not performance. It was forfeited in April 2026 after the 2018 award was reinstated. The April 2026 Implementation Agreement then added service vesting to the 2018 shares, with acceleration on termination without cause or change in control. These steps show a willingness to make large discretionary retention awards.",
+      "policy_rule": "Pay for performance: discretionary awards are flagged",
+      "evidence_quote": "On August 3, 2025, the Board of Directors approved an award of 96,000,000 shares of restricted stock to Mr. Musk under the Company\u2019s A&R 2019 Equity Incentive Plan.",
+      "page": 53,
+      "verified": true
+    },
+    {
+      "category": "Responsiveness",
+      "severity": "medium",
+      "title": "No changes after 21.8% say-on-pay opposition",
+      "explanation": "Last year's say-on-pay received only 78.2% support, meaning more than 20% opposed. The Compensation Committee disclosed no specific changes made in response.",
+      "policy_rule": "Responsiveness: >20% opposition requires a disclosed response",
+      "evidence_quote": "Given these results, the Compensation Committee has decided to retain our overall approach to executive compensation while continuing to evaluate our practices.",
+      "page": 49,
+      "verified": true
+    },
+    {
+      "category": "Audit",
+      "severity": "positive",
+      "title": "Low non-audit fees, all pre-approved",
+      "explanation": "Non-audit fees in 2025 (audit-related $79k, tax $1.40m, other $105k) were about 10% of the $16.5m audit fee, well under the 50% limit. All services were pre-approved by the Audit Committee.",
+      "policy_rule": "Auditor: non-audit fees above 50% of audit fees",
+      "evidence_quote": "All PricewaterhouseCoopers LLP services and fees in fiscal 2024 and 2025 were pre-approved by the Audit Committee.",
+      "page": 33,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "Independent chair and fully independent committees",
+      "explanation": "The chair and CEO roles are separate, with an independent chair. Seven of nine directors are classified as independent, above the two-thirds guideline, and all four standing committees consist solely of independent directors.",
+      "policy_rule": "Chair and CEO separation; Board independence",
+      "evidence_quote": "Following careful deliberation, the Board appointed Robyn Denholm to serve as the independent Chair of the Board in November 2018",
+      "page": 35,
+      "verified": true
+    },
+    {
+      "category": "Board",
+      "severity": "positive",
+      "title": "Strong attendance and an active board",
+      "explanation": "Every director met the 75% attendance threshold. The board and its committees held 85 meetings in 2025.",
+      "policy_rule": "Attendance: directors below 75% should be flagged",
+      "evidence_quote": "Each director attended or participated in 75% or more of the aggregate of the total number of meetings of the Board from which such director was not recused",
+      "page": 37,
+      "verified": true
+    },
+    {
+      "category": "Pay",
+      "severity": "positive",
+      "title": "CEO award tied to disclosed, stretching targets",
+      "explanation": "Every tranche needs both a market-cap hurdle ($2 trillion to $8.5 trillion) and disclosed operational or EBITDA milestones. Earned shares have long service periods and a five-year holding requirement. Mr. Musk receives no salary or cash bonus.",
+      "policy_rule": "Pay for performance: pay tied to stretching, disclosed targets",
+      "evidence_quote": "The 2025 CEO Performance Award consists of 12 equal tranches, the shares subject to each of which will become \u201cEarned Shares\u201d only upon the achievement of a market capitalization milestone",
+      "page": 30,
+      "verified": true
+    }
+  ],
+  "proposals": [
+    {
+      "number": "1",
+      "title": "Elect three Class I directors (Elon Musk, Robyn Denholm, JB Straubel)",
+      "board_recommendation": "For each nominee",
+      "guidance": "Case by case",
+      "rationale": "Denholm is a capable independent chair with good attendance, but she sits on the Compensation Committee and Special Committee behind the record CEO grants and the unchanged pay approach after 21.8% opposition. Musk carries key-person and outside-commitment concerns, and Straubel is a former Tesla CTO whose company does business with Tesla. Shareholders most concerned about pay and entrenchment may oppose Denholm; others may reasonably support all three.",
+      "page": 17
+    },
+    {
+      "number": "2",
+      "title": "Advisory vote to approve 2025 executive compensation",
+      "board_recommendation": "For",
+      "guidance": "Against",
+      "rationale": "Reported CEO pay of $158 billion reflects an extreme mega-grant plus a large discretionary time-based award, both flagged under our pay-for-performance rule. The board also made no disclosed changes after more than 20% opposed pay last year, which fails our responsiveness rule.",
+      "page": 29
+    },
+    {
+      "number": "3",
+      "title": "Ratify PricewaterhouseCoopers LLP as auditor for 2026",
+      "board_recommendation": "For",
+      "guidance": "Case by case",
+      "rationale": "PwC's fees are clean: non-audit work is about 10% of audit fees and all services were pre-approved. However, it has audited Tesla for 21 years, above our 20-year threshold. There is no other reason to oppose, but investors who prioritise auditor rotation may vote against.",
+      "page": 32
+    }
+  ],
+  "score": {
+    "overall": 72,
+    "grade": "C",
+    "weights": {
+      "Board": 25,
+      "Pay": 20,
+      "Control": 15,
+      "Key person": 15,
+      "Conflicts": 10,
+      "Audit": 10,
+      "Responsiveness": 5
+    },
+    "by_category": {
+      "Board": 88,
+      "Pay": 70,
+      "Control": 52,
+      "Conflicts": 76,
+      "Audit": 94,
+      "Key person": 46,
+      "Responsiveness": 88
+    },
+    "board_independence_pct": 78,
+    "directors_total": 9,
+    "directors_independent": 7
+  },
+  "meta": {
+    "company": "Tesla, Inc.",
+    "ticker": "TSLA",
+    "form": "DEF 14A",
+    "filing_date": "2026-10-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926116700/tm267596-1_def14a.htm",
+    "pages": 96,
+    "model": "claude-opus-5-5",
+    "seconds": 157,
+    "citations_verified": 16,
+    "citations_total": 16
+  },
+  "policy": [
+    {
+      "name": "Board independence",
+      "rule": "At least two-thirds of directors should be independent. Below one half is a high-severity flag."
+    },
+    {
+      "name": "Chair and CEO",
+      "rule": "The roles of chair and CEO should be separate. If combined, there must be a lead independent director with real powers."
+    },
+    {
+      "name": "Director tenure",
+      "rule": "Independent directors serving more than 12 years may no longer be independent in practice."
+    },
+    {
+      "name": "Overboarding",
+      "rule": "Non-executive directors should hold no more than 4 public company boards in total; a sitting CEO no more than 2."
+    },
+    {
+      "name": "Attendance",
+      "rule": "Directors attending fewer than 75% of meetings should be flagged and opposed."
+    },
+    {
+      "name": "Pay for performance",
+      "rule": "CEO pay should be tied to stretching, disclosed performance targets. Mega-grants, retesting and discretionary awards are flagged."
+    },
+    {
+      "name": "Control and shareholder rights",
+      "rule": "Flag dual-class or super-voting shares, staggered boards, supermajority requirements, poison pills and limits on shareholders calling meetings."
+    },
+    {
+      "name": "Related-party transactions",
+      "rule": "Material transactions with directors, executives or their families must be disclosed and approved by independent directors."
+    },
+    {
+      "name": "Auditor",
+      "rule": "Flag auditor tenure above 20 years and non-audit fees above 50% of audit fees."
+    },
+    {
+      "name": "Key-person risk",
+      "rule": "Flag heavy reliance on one individual (founder or CEO) without a disclosed, credible succession plan or a strong second line of leadership."
+    },
+    {
+      "name": "Responsiveness",
+      "rule": "If a proposal received more than 20% opposition last year, the board should disclose what it did in response."
+    }
+  ]
+}
