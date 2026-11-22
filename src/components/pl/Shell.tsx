@@ -58,6 +58,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             <Link to="/methodology" className={link} activeProps={{ className: "font-medium" }}>
               Methodology
             </Link>
+            <Link to="/why" className={link} activeProps={{ className: "font-medium" }}>Why ProxyLens</Link>
             <Link to="/private" className={link} activeProps={{ className: "font-medium" }}>
               Private companies
             </Link>
@@ -73,7 +74,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             ProxyLens is a prototype built at Code the Change, Oxford. Analysis is AI-generated from
             public SEC filings and is not investment advice. Always check the source filing.
           </p>
-          <nav className="mt-3 flex gap-4">
+          <nav className="mt-3 flex flex-wrap gap-4">
             <Link to="/terms" className="underline-offset-4 hover:underline">
               Terms &amp; Conditions
             </Link>
@@ -81,6 +82,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
               Privacy Policy
             </Link>
             <Link to="/glossary" className="underline-offset-4 hover:underline">Glossary</Link>
+            <Link to="/why" className="underline-offset-4 hover:underline">Why ProxyLens</Link>
           </nav>
         </div>
       </footer>
