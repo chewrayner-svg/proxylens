@@ -27,7 +27,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
                   <dd className="mt-1 space-y-2 text-sm text-muted-foreground">
                     <p>Lawsuits, regulatory fines, bribery or fraud allegations, whistleblowing cases, and culture problems.</p>
                     <p>How the board responded when something went wrong.</p>
-                    <p className="text-xs">Additional benchmark, not included i.</p>
+                    <p className="text-xs">{"\n"}</p>
                   </dd>
                 </div>
               )}
