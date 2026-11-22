@@ -30,6 +30,11 @@
  */
 
 @theme inline {
+  --color-map-canvas: var(--map-canvas);
+  --color-map-person: var(--map-person);
+  --color-map-org: var(--map-org);
+  --color-map-company: var(--map-company);
+  --color-map-conflict: var(--map-conflict);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
@@ -90,6 +95,12 @@
 }
 
 :root {
+  --map-canvas: oklch(0.18 0.005 260);
+  --map-person: oklch(0.96 0.005 260);
+  --map-org: oklch(0.6 0.012 260);
+  --map-company: oklch(0.72 0.15 230);
+  --map-edge: oklch(0.4 0.012 260);
+  --map-conflict: oklch(0.7 0.19 25);
   --radius: 0.75rem;
   --navy: oklch(0.2 0.05 262);
   --navy-foreground: oklch(0.97 0.01 250);
@@ -182,8 +193,36 @@
   }
 }
 
-@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@utility animate-bar { transform-origin: left; animation: bar-fill 0.9s cubic-bezier(.2,.7,.2,1) both; }
-@utility hero-glow { background: radial-gradient(ellipse 60% 50% at 70% 0%, oklch(0.45 0.13 235 / 0.45), transparent 70%), var(--navy); }
-@layer base { body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; } }
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility animate-bar {
+  transform-origin: left;
+  animation: bar-fill 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility hero-glow {
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 0%, oklch(0.45 0.13 235 / 0.45), transparent 70%),
+    var(--navy);
+}
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}

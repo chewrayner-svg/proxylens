@@ -1,0 +1,35 @@
+CREATE TABLE public.network_people (id uuid PRIMARY KEY, name text NOT NULL, normalised_name text NOT NULL UNIQUE);
+GRANT SELECT ON public.network_people TO anon, authenticated;
+GRANT ALL ON public.network_people TO service_role;
+ALTER TABLE public.network_people ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public named network people" ON public.network_people FOR SELECT TO anon, authenticated USING (length(normalised_name) > 2);
+CREATE TABLE public.network_orgs (id uuid PRIMARY KEY, name text NOT NULL, normalised_name text NOT NULL UNIQUE, ticker text);
+GRANT SELECT ON public.network_orgs TO anon, authenticated;
+GRANT ALL ON public.network_orgs TO service_role;
+ALTER TABLE public.network_orgs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public named network organisations" ON public.network_orgs FOR SELECT TO anon, authenticated USING (length(normalised_name) > 0);
+CREATE TABLE public.network_builds (ticker text PRIMARY KEY, status text NOT NULL DEFAULT 'running', message text, updated_at timestamptz NOT NULL DEFAULT now(), metadata jsonb NOT NULL DEFAULT '{}');
+GRANT SELECT ON public.network_builds TO anon, authenticated;
+GRANT ALL ON public.network_builds TO service_role;
+ALTER TABLE public.network_builds ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public SEC network progress" ON public.network_builds FOR SELECT TO anon, authenticated USING (ticker ~ '^[A-Z][A-Z0-9.\-]{0,9}$' AND (metadata = '{}'::jsonb OR metadata->>'source' = 'sec-edgar'));
+CREATE TABLE public.network_edges (id uuid PRIMARY KEY, source_type text NOT NULL, source_id uuid NOT NULL, target_type text NOT NULL, target_id uuid NOT NULL, edge_type text NOT NULL, label text NOT NULL, current boolean NOT NULL, evidence_quote text NOT NULL, page integer NOT NULL, filing_url text NOT NULL, verified boolean NOT NULL DEFAULT false, company_ticker text NOT NULL, CHECK (source_type IN ('person','org')), CHECK (target_type IN ('person','org')), CHECK (edge_type IN ('director_of','executive_of','committee_member_of','affiliated_with','family_of','related_party_with','major_holder_of')));
+GRANT SELECT ON public.network_edges TO anon, authenticated;
+GRANT ALL ON public.network_edges TO service_role;
+ALTER TABLE public.network_edges ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public SEC network edges" ON public.network_edges FOR SELECT TO anon, authenticated USING (company_ticker ~ '^[A-Z][A-Z0-9.\-]{0,9}$' AND filing_url ~ '^https://www[.]sec[.]gov/Archives/edgar/data/[0-9]+/');
+CREATE INDEX network_edges_company ON public.network_edges(company_ticker);
+CREATE TABLE public.director_votes (ticker text NOT NULL, person_id uuid NOT NULL REFERENCES public.network_people(id), year integer NOT NULL, "for" bigint NOT NULL, against bigint NOT NULL, abstain bigint NOT NULL, broker_non_votes bigint NOT NULL, support_pct double precision, filing_url text NOT NULL, verified boolean NOT NULL DEFAULT false, evidence_quote text NOT NULL DEFAULT '', page integer NOT NULL DEFAULT 0, PRIMARY KEY (ticker,person_id,year,filing_url));
+GRANT SELECT ON public.director_votes TO anon, authenticated;
+GRANT ALL ON public.director_votes TO service_role;
+ALTER TABLE public.director_votes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public SEC shareholder votes" ON public.director_votes FOR SELECT TO anon, authenticated USING (ticker ~ '^[A-Z][A-Z0-9.\-]{0,9}$' AND filing_url ~ '^https://www[.]sec[.]gov/Archives/edgar/data/[0-9]+/');
+CREATE OR REPLACE FUNCTION public.save_network_snapshot(payload jsonb) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+INSERT INTO public.network_people SELECT * FROM jsonb_populate_recordset(NULL::public.network_people, payload->'people') ON CONFLICT (normalised_name) DO NOTHING;
+INSERT INTO public.network_orgs SELECT * FROM jsonb_populate_recordset(NULL::public.network_orgs, payload->'orgs') ON CONFLICT (normalised_name) DO UPDATE SET ticker = coalesce(EXCLUDED.ticker, network_orgs.ticker);
+DELETE FROM public.network_edges WHERE company_ticker = payload->>'ticker';
+INSERT INTO public.network_edges SELECT * FROM jsonb_populate_recordset(NULL::public.network_edges, payload->'edges');
+END; $$;
+REVOKE ALL ON FUNCTION public.save_network_snapshot(jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.save_network_snapshot(jsonb) TO service_role;

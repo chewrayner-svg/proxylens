@@ -154,7 +154,7 @@ function PrivatePage() {
                   setChecking(true);
                   setError("");
                   try {
-                    const { extractDocument } = await import("@/lib/private/documents.client");
+                    const { extractDocument } = await import("@/lib/private/documents-browser");
                     const pages = await extractDocument(file);
                     await runDocument(pages, file.name, false);
                   } catch (err) {

@@ -12,3 +12,9 @@
 - [x] Confirm AAPL cached report exists and renders; SEC_USER_AGENT is now saved. Original generation timing was not observed and cached reports were not rerun.
 - [x] Assess durable execution: the existing job is request-bound, not durable.
 - [ ] Implement durable execution (blocked: no Inngest connection is available).
+# Publishing repair and relationship map
+- [ ] Repair blocked publish build and verify published /private.
+- [ ] Add verified network extraction, voting history, conservative entity resolution, and deterministic conflicts.
+- [ ] Add public network storage and interactive /map with report links and automatic builds.
+- [ ] Build TSLA, NVDA, AAPL and TRIP; verify citation rates, conflicts, votes and desktop/mobile interactions.
+- [ ] Publish and confirm public pages.

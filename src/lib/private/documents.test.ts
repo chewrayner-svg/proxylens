@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sections, extractDocument } from "./documents.client";
+import { sections, extractDocument } from "./documents-browser";
 describe("upload boundaries", () => {
   it("chunks TXT and DOCX text at 3000 words", () => {
     const chunks = sections(Array.from({ length: 3001 }, (_, i) => "word" + i).join(" "));

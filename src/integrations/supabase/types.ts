@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      director_votes: {
+        Row: {
+          abstain: number
+          against: number
+          broker_non_votes: number
+          evidence_quote: string
+          filing_url: string
+          for: number
+          page: number
+          person_id: string
+          support_pct: number | null
+          ticker: string
+          verified: boolean
+          year: number
+        }
+        Insert: {
+          abstain: number
+          against: number
+          broker_non_votes: number
+          evidence_quote?: string
+          filing_url: string
+          for: number
+          page?: number
+          person_id: string
+          support_pct?: number | null
+          ticker: string
+          verified?: boolean
+          year: number
+        }
+        Update: {
+          abstain?: number
+          against?: number
+          broker_non_votes?: number
+          evidence_quote?: string
+          filing_url?: string
+          for?: number
+          page?: number
+          person_id?: string
+          support_pct?: number | null
+          ticker?: string
+          verified?: boolean
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "director_votes_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "network_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_reports: {
         Row: {
           created_at: string
@@ -29,6 +82,117 @@ export type Database = {
           created_at?: string
           id?: string
           report?: Json
+        }
+        Relationships: []
+      }
+      network_builds: {
+        Row: {
+          message: string | null
+          metadata: Json
+          status: string
+          ticker: string
+          updated_at: string
+        }
+        Insert: {
+          message?: string | null
+          metadata?: Json
+          status?: string
+          ticker: string
+          updated_at?: string
+        }
+        Update: {
+          message?: string | null
+          metadata?: Json
+          status?: string
+          ticker?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      network_edges: {
+        Row: {
+          company_ticker: string
+          current: boolean
+          edge_type: string
+          evidence_quote: string
+          filing_url: string
+          id: string
+          label: string
+          page: number
+          source_id: string
+          source_type: string
+          target_id: string
+          target_type: string
+          verified: boolean
+        }
+        Insert: {
+          company_ticker: string
+          current: boolean
+          edge_type: string
+          evidence_quote: string
+          filing_url: string
+          id: string
+          label: string
+          page: number
+          source_id: string
+          source_type: string
+          target_id: string
+          target_type: string
+          verified?: boolean
+        }
+        Update: {
+          company_ticker?: string
+          current?: boolean
+          edge_type?: string
+          evidence_quote?: string
+          filing_url?: string
+          id?: string
+          label?: string
+          page?: number
+          source_id?: string
+          source_type?: string
+          target_id?: string
+          target_type?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      network_orgs: {
+        Row: {
+          id: string
+          name: string
+          normalised_name: string
+          ticker: string | null
+        }
+        Insert: {
+          id: string
+          name: string
+          normalised_name: string
+          ticker?: string | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          normalised_name?: string
+          ticker?: string | null
+        }
+        Relationships: []
+      }
+      network_people: {
+        Row: {
+          id: string
+          name: string
+          normalised_name: string
+        }
+        Insert: {
+          id: string
+          name: string
+          normalised_name: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          normalised_name?: string
         }
         Relationships: []
       }
@@ -104,6 +268,7 @@ export type Database = {
     }
     Functions: {
       claim_register_request: { Args: never; Returns: boolean }
+      save_network_snapshot: { Args: { payload: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

@@ -3,29 +3,70 @@ import { z } from "zod";
 import { analysisState, missingConfiguration } from "./analysis-state";
 
 export const startAnalysis = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/) }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        ticker: z
+          .string()
+          .trim()
+          .toUpperCase()
+          .regex(/^[A-Z][A-Z0-9.\-]{0,9}$/),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }) => {
     const { ticker } = data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error: readError } = await supabaseAdmin.from("reports").select("status, updated_at").eq("ticker", ticker).maybeSingle();
+    const { data: row, error: readError } = await supabaseAdmin
+      .from("reports")
+      .select("status, updated_at")
+      .eq("ticker", ticker)
+      .maybeSingle();
     if (readError) throw new Error("Unable to read the analysis status. Please try again.");
     const state = analysisState(row);
     if (state !== "restart") return { status: state };
     // Secrets are injected at request time, including in the published deployment.
     const secUserAgent = process.env["SEC_USER_AGENT"];
     const anthropicKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
-    const configError = missingConfiguration({ ...(secUserAgent ? { secUserAgent } : {}), ...(anthropicKey ? { anthropicKey } : {}) });
-    const initial = { ticker, status: "running", message: "Finding the filing on SEC EDGAR...", report: null, filing_url: null };
+    const configError = missingConfiguration({
+      ...(secUserAgent ? { secUserAgent } : {}),
+      ...(anthropicKey ? { anthropicKey } : {}),
+    });
+    const initial = {
+      ticker,
+      status: "running",
+      message: "Finding the filing on SEC EDGAR...",
+      report: null,
+      filing_url: null,
+    };
     // Compare-and-swap prevents two users/retries from starting the same paid analysis.
     const claim = row
-      ? await supabaseAdmin.from("reports").update(initial).eq("ticker", ticker).eq("updated_at", row.updated_at).select("updated_at").maybeSingle()
+      ? await supabaseAdmin
+          .from("reports")
+          .update(initial)
+          .eq("ticker", ticker)
+          .eq("updated_at", row.updated_at)
+          .select("updated_at")
+          .maybeSingle()
       : await supabaseAdmin.from("reports").insert(initial).select("updated_at").maybeSingle();
-    if (claim.error?.code === "23505" || (!claim.error && !claim.data)) return { status: "running" as const };
-    if (claim.error || !claim.data) throw new Error("Unable to start the analysis. Please try again.");
+    if (claim.error?.code === "23505" || (!claim.error && !claim.data))
+      return { status: "running" as const };
+    if (claim.error || !claim.data)
+      throw new Error("Unable to start the analysis. Please try again.");
     let version = claim.data.updated_at;
-    const set = async (patch: { status?: string; message: string; report?: unknown; filing_url?: string }) => {
-      const { data: saved, error } = await supabaseAdmin.from("reports").update({ status: "running", ...patch } as never)
-        .eq("ticker", ticker).eq("updated_at", version).select("updated_at").maybeSingle();
+    const set = async (patch: {
+      status?: string;
+      message: string;
+      report?: unknown;
+      filing_url?: string;
+    }) => {
+      const { data: saved, error } = await supabaseAdmin
+        .from("reports")
+        .update({ status: "running", ...patch } as never)
+        .eq("ticker", ticker)
+        .eq("updated_at", version)
+        .select("updated_at")
+        .maybeSingle();
       if (error) throw new Error("Unable to save analysis progress. Please try again.");
       if (!saved) throw new Error("This analysis was replaced by a newer run.");
       version = saved.updated_at;
@@ -39,9 +80,20 @@ export const startAnalysis = createServerFn({ method: "POST" })
       const { fetchLatestProxy } = await import("./engine/edgar.server");
       const { analyse } = await import("./engine/analyzer.server");
       const filing = await fetchLatestProxy(ticker, secUserAgent, (m) => set({ message: m }));
-      await set({ message: `Reading the proxy statement (${filing.pages.length} pages)...`, filing_url: filing.url });
+      await set({
+        message: `Reading the proxy statement (${filing.pages.length} pages)...`,
+        filing_url: filing.url,
+      });
       const report = await analyse(filing, anthropicKey, (m) => set({ message: m }));
       await set({ status: "done", message: "Analysis complete", report, filing_url: filing.url });
+      // Persist the report first. A failed relationship extraction must never undo it.
+      const { buildCompanyNetwork } = await import("./network/build.server");
+      await buildCompanyNetwork(ticker, anthropicKey, secUserAgent).catch((error: unknown) => {
+        console.error(
+          "Relationship map extraction failed after report completion",
+          error instanceof Error ? error.message : "Unknown map error",
+        );
+      });
       return { status: "done" as const };
     } catch (e) {
       const message = e instanceof Error ? e.message : "The analysis failed. Please try again.";

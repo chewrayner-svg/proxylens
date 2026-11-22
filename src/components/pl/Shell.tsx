@@ -44,6 +44,9 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             <Link to="/compare" className={link} activeProps={{ className: "font-medium" }}>
               Compare
             </Link>
+            <Link to="/map" className={link} activeProps={{ className: "font-medium" }}>
+              Map
+            </Link>
             <Link to="/methodology" className={link} activeProps={{ className: "font-medium" }}>
               Methodology
             </Link>
