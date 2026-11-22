@@ -43,6 +43,13 @@
       "when": 1795350216767,
       "tag": "0005_public_relationship_network",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795351048451,
+      "tag": "0006_restrict_network_mutation_grants",
+      "breakpoints": true
     }
   ]
 }

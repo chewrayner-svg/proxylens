@@ -1,0 +1,1 @@
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.network_people, public.network_orgs, public.network_edges, public.director_votes, public.network_builds FROM anon, authenticated;

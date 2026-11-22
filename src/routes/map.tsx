@@ -542,13 +542,18 @@ function MapPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={!!building || b?.status === "done"}
+                    disabled={
+                      !!building ||
+                      (b?.status === "done" && !(meta && meta.votes_total > meta.votes_verified))
+                    }
                     aria-label={`Build map data for ${t}`}
                     onClick={() => void run(t)}
                   >
                     {building === t ? <Loader2 className="animate-spin" /> : <Hammer />}
                     {b?.status === "done"
-                      ? "Built"
+                      ? meta && meta.votes_total > meta.votes_verified
+                        ? "Recheck vote evidence"
+                        : "Built"
                       : b?.status === "partial"
                         ? "Continue build"
                         : "Build map data"}

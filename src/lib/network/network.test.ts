@@ -82,6 +82,20 @@ describe("verified deterministic conflicts", () => {
     edge(n, "bob", "b", "related_party_with", "Disclosed transaction");
     expect(findConflicts(n).find((f) => f.rule === "Related-party link")?.severity).toBe("medium");
   });
+  it("does not treat issuer-paid employee compensation as an external affiliation", () => {
+    const n = fixture();
+    edge(n, "alice", "a", "director_of", "Director");
+    edge(n, "bob", "a", "related_party_with", "Family member employed by issuer");
+    expect(findConflicts(n).some((f) => f.rule === "Related-party link")).toBe(false);
+  });
+  it("combines duplicate roles into one related-party flag with all evidence", () => {
+    const n = fixture();
+    edge(n, "alice", "a", "director_of", "Director");
+    edge(n, "alice", "a", "executive_of", "CEO");
+    edge(n, "alice", "b", "affiliated_with", "Partner");
+    edge(n, "alice", "b", "related_party_with", "Transaction");
+    expect(findConflicts(n).filter((f) => f.rule === "Related-party link")).toHaveLength(1);
+  });
   it("flags disclosed family ties involving insiders", () => {
     const n = fixture();
     edge(n, "alice", "a", "director_of", "Director");
@@ -147,6 +161,24 @@ describe("shareholder election evidence", () => {
     expect(verifyElection(election, ["Election results\nAlice Smith\n1,000\n100\n10\n20"])).toEqual(
       [true, 1],
     );
+  });
+  it("verifies counts separated by the SEC table's repeated field labels", () => {
+    const text =
+      "Alice Smith Number of shares For 1,000 Number of shares Against 100 Number of shares Abstaining 10 Number of Broker Non-Votes 20";
+    expect(verifyElection({ ...election, evidence_quote: text }, [text])).toEqual([true, 1]);
+  });
+  it("checks later occurrences when a director is mentioned before the voting table", () => {
+    expect(
+      verifyElection(election, [
+        "Alice Smith is a director. Election results: Alice Smith 1,000 100 10 20",
+      ]),
+    ).toEqual([true, 1]);
+  });
+  it("rejects a missing director name without matching another row", () => {
+    expect(verifyElection({ ...election, director: "" }, ["Alice Smith 1,000 100 10 20"])).toEqual([
+      false,
+      9,
+    ]);
   });
   it("rejects numbers from another person’s row", () => {
     expect(verifyElection(election, ["Alice Smith 900 1 1 2\nBob Jones 1,000 100 10 20"])).toEqual([

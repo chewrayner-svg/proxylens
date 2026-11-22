@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { fetchLatestProxy } from "../engine/edgar.server";
+import { fetchLatestProxy, secGet, htmlToPages } from "../engine/edgar.server";
+import { verifyElection, supportPercent } from "./verification";
 import { extractNetwork, toSnapshot, voteFilings, extractVotes } from "./extract.server";
 import type { BuildMeta } from "./types";
 import type { Json } from "@/integrations/supabase/types";
@@ -12,7 +13,16 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     .eq("ticker", ticker)
     .maybeSingle();
   if (error) throw new Error("Unable to read map build progress.");
-  if (row?.status === "done") return { status: "done", message: "Map data is already built." };
+  const { data: pendingVotes } =
+    row?.status === "done"
+      ? await supabaseAdmin
+          .from("director_votes")
+          .select("*")
+          .eq("ticker", ticker)
+          .eq("verified", false)
+      : { data: null };
+  if (row?.status === "done" && !pendingVotes?.length)
+    return { status: "done", message: "Map data is already built." };
   if (row?.status === "running" && Date.now() - Date.parse(row.updated_at) < 600000)
     return { status: "busy", message: row.message ?? "A map build is already running." };
   const initial = {
@@ -59,6 +69,51 @@ export async function buildCompanyNetwork(ticker: string, key: string, agent: st
     version = saved.updated_at;
   };
   try {
+    if (row?.status === "done" && meta && pendingVotes?.length) {
+      const { data: people } = await supabaseAdmin.from("network_people").select("id,name");
+      for (const url of [...new Set(pendingVotes.map((v) => v.filing_url))]) {
+        await save("running", "Rechecking stored election counts against the SEC filing…");
+        const pages = htmlToPages(await (await secGet(url, agent)).text());
+        for (const vote of pendingVotes.filter((v) => v.filing_url === url)) {
+          const name = people?.find((p) => p.id === vote.person_id)?.name;
+          if (!name) continue;
+          const [verified, page] = verifyElection(
+            {
+              year: vote.year,
+              director: name,
+              votes_for: vote.for,
+              votes_against: vote.against,
+              abstentions: vote.abstain,
+              broker_non_votes: vote.broker_non_votes,
+              evidence_quote: vote.evidence_quote,
+              page: vote.page,
+            },
+            pages,
+          );
+          const { error } = await supabaseAdmin
+            .from("director_votes")
+            .update({
+              verified,
+              page,
+              support_pct: verified ? supportPercent(vote.for, vote.against) : null,
+            })
+            .eq("ticker", ticker)
+            .eq("person_id", vote.person_id)
+            .eq("year", vote.year)
+            .eq("filing_url", url);
+          if (error) throw new Error("Unable to save rechecked election evidence.");
+        }
+      }
+      const { data: votes } = await supabaseAdmin
+        .from("director_votes")
+        .select("verified")
+        .eq("ticker", ticker);
+      meta.votes_total = votes?.length ?? meta.votes_total;
+      meta.votes_verified = votes?.filter((v) => v.verified).length ?? meta.votes_verified;
+      meta.seconds += (Date.now() - start) / 1000;
+      await save("done", "Stored election evidence rechecked without a new AI call.");
+      return { status: "done", message: "Stored election evidence rechecked." };
+    }
     if (!meta?.proxy_complete) {
       const filing = await fetchLatestProxy(ticker, agent, (m) => save("running", m));
       await save("running", "Extracting people and disclosed relationships…");

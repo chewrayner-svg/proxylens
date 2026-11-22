@@ -3,7 +3,9 @@ export const isBoardSeat = (e: Edge) =>
   e.current &&
   (e.edge_type === "director_of" ||
     (e.edge_type === "affiliated_with" &&
-      /\b(director|board member|board chair|chairman|chairwoman)\b/i.test(e.label)));
+      /\b(director|directors|board member|board chair|board of trustees|chairman|chairwoman)\b/i.test(
+        e.label,
+      )));
 export function findConflicts(n: Network): Conflict[] {
   const edges = n.edges.filter((e) => e.verified && e.current);
   const names = new Map([...n.people, ...n.orgs].map((x) => [x.id, x.name]));
@@ -16,7 +18,15 @@ export function findConflicts(n: Network): Conflict[] {
     evidence: Edge[],
   ) {
     const edge_ids = [...new Set(evidence.map((e) => e.id))].sort();
-    const id = rule + ":" + edge_ids.join(":");
+    const id = rule + ":" + explanation;
+    const existing = flags.get(id);
+    if (existing) {
+      existing.edge_ids = [...new Set([...existing.edge_ids, ...edge_ids])];
+      existing.node_ids = [
+        ...new Set([...existing.node_ids, ...evidence.flatMap((e) => [e.source_id, e.target_id])]),
+      ];
+      return;
+    }
     flags.set(id, {
       id,
       rule,
@@ -105,9 +115,10 @@ export function findConflicts(n: Network): Conflict[] {
     }
   }
   for (const transaction of edges.filter((e) => e.edge_type === "related_party_with")) {
-    const peers = insiders.filter(
-      (e) => e.target_id === n.orgs.find((o) => o.ticker === transaction.company_ticker)?.id,
-    );
+    const company = n.orgs.find((o) => o.ticker === transaction.company_ticker);
+    // Employee compensation disclosed by the issuer is not an outside-counterparty affiliation.
+    if (!company || transaction.target_id === company.id) continue;
+    const peers = insiders.filter((e) => e.target_id === company.id);
     for (const peer of peers) {
       const affiliation = edges.find(
         (e) =>

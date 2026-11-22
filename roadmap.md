@@ -13,8 +13,8 @@
 - [x] Assess durable execution: the existing job is request-bound, not durable.
 - [ ] Implement durable execution (blocked: no Inngest connection is available).
 # Publishing repair and relationship map
-- [ ] Repair blocked publish build and verify published /private.
-- [ ] Add verified network extraction, voting history, conservative entity resolution, and deterministic conflicts.
-- [ ] Add public network storage and interactive /map with report links and automatic builds.
-- [ ] Build TSLA, NVDA, AAPL and TRIP; verify citation rates, conflicts, votes and desktop/mobile interactions.
-- [ ] Publish and confirm public pages.
+- [x] Repair blocked publish build; published /private returns 200 and renders.
+- [x] Add verified network extraction, voting history, conservative entity resolution, and deterministic conflicts.
+- [x] Add public network storage and interactive /map with report links and automatic builds.
+- [x] Build all four: 296/299 relationship quotes verified; TSLA 5/5, AAPL 24/24, NVDA 33/35 election rows verified; TRIP withheld-only coverage has no for/against chart. Search, panels, chart presence, filters, links and phone layout checked; 80 tests passed.
+- [x] Publish and confirm public /private; /map deployed, final evidence-rule corrections requested for republish.
