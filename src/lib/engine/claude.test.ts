@@ -58,17 +58,17 @@ describe("Haiku protocol", () => {
   });
 });
 
-describe("Opus second-key routing", () => {
-  it("routes both high-intelligence tasks to Opus and retains its actual model", async () => {
-    expect(MODELS.proxy).toBe("claude-opus-5-5");
-    expect(MODELS.confidentialDocument).toBe("claude-opus-5-5");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response("end_turn", "claude-opus-5-5")));
+describe("Sonnet second-key routing", () => {
+  it("routes both high-intelligence tasks to Sonnet and retains its actual model", async () => {
+    expect(MODELS.proxy).toBe("claude-sonnet-5-5");
+    expect(MODELS.confidentialDocument).toBe("claude-sonnet-5-5");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response("end_turn", "claude-sonnet-5-5")));
     expect(
       (await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy))
         .model,
-    ).toBe("claude-opus-5-5");
+    ).toBe("claude-sonnet-5-5");
   });
-  it("does not fallback on Opus max_tokens", async () => {
+  it("does not fallback on Sonnet max_tokens", async () => {
     const f = vi.fn().mockResolvedValue(response("max_tokens"));
     vi.stubGlobal("fetch", f);
     await expect(
@@ -92,10 +92,10 @@ describe("Opus second-key routing", () => {
     ).toBe("claude-haiku-5-5");
     expect(f).toHaveBeenCalledTimes(2);
   });
-  it("uses Opus high effort streaming JSON schema with refusal fallback", async () => {
+  it("uses Sonnet high effort streaming JSON schema with refusal fallback", async () => {
     const fetcher = vi.fn().mockResolvedValue(response());
     vi.stubGlobal("fetch", fetcher);
-    await highIntelligenceJson("p", "d", {}, "original-test", "second-test", "claude-opus-5-5");
+    await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy);
     const request = fetcher.mock.calls[0]?.[1] as RequestInit;
     const body = JSON.parse(String(request.body));
     expect(request.headers).toMatchObject({
@@ -103,7 +103,7 @@ describe("Opus second-key routing", () => {
       "anthropic-beta": "server-side-fallback-2026-07-01",
     });
     expect(body).toMatchObject({
-      model: "claude-opus-5-5",
+      model: "claude-sonnet-5-5",
       stream: true,
       fallbacks: "default",
       output_config: { effort: "high", format: { type: "json_schema" } },
@@ -117,7 +117,7 @@ describe("Opus second-key routing", () => {
       )
       .mockResolvedValueOnce(response());
     vi.stubGlobal("fetch", fetcher);
-    await highIntelligenceJson("p", "d", {}, "original-test", "second-test", "claude-opus-5-5");
+    await highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy);
     expect(fetcher).toHaveBeenCalledTimes(2);
     const request = fetcher.mock.calls[1]?.[1] as RequestInit;
     expect(request.headers).not.toHaveProperty("anthropic-beta");
@@ -136,7 +136,7 @@ describe("Opus second-key routing", () => {
         {},
         "original-test",
         "second-test",
-        "claude-opus-5-5",
+        MODELS.proxy,
       );
       const request = fetcher.mock.calls[1]?.[1] as RequestInit;
       expect(request.headers).toMatchObject({ "x-api-key": "second-test" });
@@ -147,7 +147,7 @@ describe("Opus second-key routing", () => {
     const fetcher = vi.fn().mockResolvedValue(response("refusal"));
     vi.stubGlobal("fetch", fetcher);
     await expect(
-      highIntelligenceJson("p", "d", {}, "original-test", "second-test", "claude-opus-5-5"),
+      highIntelligenceJson("p", "d", {}, "original-test", "second-test", MODELS.proxy),
     ).rejects.toThrow("declined");
     expect(fetcher).toHaveBeenCalledTimes(1);
   });

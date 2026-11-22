@@ -130,7 +130,7 @@ export async function highIntelligenceJson(
   } catch (error) {
     if (!(error instanceof ClaudeHttpError) || ![401, 403, 429].includes(error.status)) throw error;
     await onProgress?.(
-      "Opus authentication or rate limit unavailable; continuing with Claude Haiku…",
+      "Primary Claude model authentication or rate limit unavailable; continuing with Claude Haiku…",
     );
     return claudeJson(system, user, schema, secondKey, MODELS.highFallback, onProgress);
   }
