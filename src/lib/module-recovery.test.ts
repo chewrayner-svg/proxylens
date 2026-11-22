@@ -5,6 +5,16 @@ describe("stale module recovery", () => {
   it("recognizes the reported missing export", () => {
     expect(isModuleLoadError(new SyntaxError("Importing binding name 'P' is not found."))).toBe(true);
   });
+  it("recovers the exact stale React dispatcher failure without a reload loop", () => {
+    const values = new Map<string, string>();
+    const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    const reload = vi.fn();
+    const error = new TypeError("null is not an object (evaluating 'resolveDispatcher().useState')");
+    expect(recoverModuleLoad(error, storage, reload, 100_000)).toBe(true);
+    expect(recoverModuleLoad(error, storage, reload, 100_001)).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(isModuleLoadError(new Error("Invalid hook call"))).toBe(false);
+  });
 
   it("reloads a stale module graph only once within a minute", () => {
     const values = new Map<string, string>();

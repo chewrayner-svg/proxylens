@@ -5,7 +5,7 @@ const RELOAD_COOLDOWN_MS = 60_000;
 
 export function isModuleLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-  return /Importing binding name .+ is not found|does not provide an export named|Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .+ failed/i.test(message);
+  return /Importing binding name .+ is not found|does not provide an export named|Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .+ failed|null is not an object \(evaluating 'resolveDispatcher\(\)\.useState'\)/i.test(message);
 }
 
 export function recoverModuleLoad(
