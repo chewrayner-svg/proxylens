@@ -18,7 +18,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
     <div className="rounded-xl border bg-card shadow-soft">
       <Accordion type="multiple" defaultValue={defaultOpen ? ["policy", "scoring"] : []} className="px-5">
         <AccordionItem value="policy">
-          <AccordionTrigger className="text-base">Governance policy ({report.policy.length} rules{showConductBenchmark ? " + benchmark" : ""})</AccordionTrigger>
+          <AccordionTrigger className="text-base">Governance policy (12 rules)</AccordionTrigger>
           <AccordionContent>
             <dl className="grid gap-4 sm:grid-cols-2">
               {showConductBenchmark && (
