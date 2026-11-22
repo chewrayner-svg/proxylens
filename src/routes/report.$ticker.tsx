@@ -10,6 +10,7 @@ import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.func
 import { buildNetwork } from "@/lib/network.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { LensBand } from "@/components/pl/Lens";
 import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
@@ -347,7 +348,8 @@ function ReportView({ r: source }: { r: Report }) {
           All reports
         </Link>
         <Header r={r} />
-        <div className="space-y-2 text-sm"><p>Scored with: <strong>{r.scored_with}</strong></p>{!r.facts_ready && <p className="text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}{active.id !== "default" && r.facts_ready && <p className="text-muted-foreground">Grade {baseline.score.grade} → {r.score.grade} under your policy{r.policy_changes.length ? ` because: ${r.policy_changes.join("; ")}.` : "."}</p>}</div>
+        <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
+        {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}
         {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
         <Button asChild variant="outline" className="w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>

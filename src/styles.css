@@ -42,6 +42,14 @@
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-lens-balanced: var(--lens-balanced);
+  --color-lens-balanced-fg: var(--lens-balanced-fg);
+  --color-lens-founder: var(--lens-founder);
+  --color-lens-founder-fg: var(--lens-founder-fg);
+  --color-lens-strict: var(--lens-strict);
+  --color-lens-strict-fg: var(--lens-strict-fg);
+  --color-lens-custom: var(--lens-custom);
+  --color-lens-custom-fg: var(--lens-custom-fg);
   --color-grade-a: var(--grade-a);
   --color-grade-b: var(--grade-b);
   --color-grade-c: var(--grade-c);
@@ -108,6 +116,14 @@
   --good: oklch(0.58 0.14 155);
   --warn: oklch(0.72 0.15 75);
   --bad: oklch(0.58 0.2 25);
+  --lens-balanced: oklch(0.62 0.15 230);
+  --lens-balanced-fg: oklch(0.45 0.13 240);
+  --lens-founder: oklch(0.76 0.15 75);
+  --lens-founder-fg: oklch(0.47 0.11 60);
+  --lens-strict: oklch(0.45 0.19 300);
+  --lens-strict-fg: oklch(0.42 0.19 300);
+  --lens-custom: oklch(0.62 0.11 185);
+  --lens-custom-fg: oklch(0.44 0.09 190);
   --grade-a: oklch(0.56 0.14 155);
   --grade-b: oklch(0.78 0.15 135);
   --grade-c: oklch(0.8 0.15 80);
@@ -148,6 +164,11 @@
 }
 
 .dark {
+  --lens-balanced-fg: oklch(0.82 0.1 230);
+  --lens-founder-fg: oklch(0.86 0.13 80);
+  --lens-strict: oklch(0.62 0.18 300);
+  --lens-strict-fg: oklch(0.82 0.11 300);
+  --lens-custom-fg: oklch(0.84 0.09 185);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);

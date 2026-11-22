@@ -53,13 +53,13 @@ export const policySchema = z.object({
 });
 export type HousePolicy = z.infer<typeof policySchema>;
 export const DEFAULT_POLICY: HousePolicy = {
-  version: 1, id: 'default', name: 'ProxyLens default', founder_friendly_when_outperforming: false, sector_profiles: true,
+  version: 1, id: 'default', name: 'Balanced', founder_friendly_when_outperforming: false, sector_profiles: true,
   rules: defaultRules(),
   weights: { ...WEIGHTS }, grades: { A: 90, B: 80, C: 70, D: 60 },
   votes: { director: ['tenure','overboarding','attendance'], board: ['independence','chair','founder_control','dual_class','staggered','supermajority','poison_pill','special_meeting','written_consent','succession','key_person','activist','tsr','responsiveness','risk_committee','risk_chair_independent','regulatory_enforcement','safety_committee','safety_event'], pay: ['pay_design','say_on_pay','tsr','risk_adjusted_pay'], auditor: ['auditor_tenure','non_audit_fees'], pay_minimum_severity: 'medium' },
 };
 const owner: HousePolicy = structuredClone(DEFAULT_POLICY);
-owner.id = 'owner'; owner.name = 'Long-term owner / founder-friendly'; owner.founder_friendly_when_outperforming = true;
+owner.id = 'owner'; owner.name = 'Founder-friendly'; owner.founder_friendly_when_outperforming = true;
 owner.weights['Key person'] = 25; owner.weights['Control'] = 10; owner.weights['Pay'] = 10;
 const strict: HousePolicy = structuredClone(DEFAULT_POLICY);
 strict.id = 'strict'; strict.name = 'Strict stewardship';
