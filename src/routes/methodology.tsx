@@ -25,6 +25,7 @@ export const Route = createFileRoute("/methodology")({
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
           <h1 className="text-3xl font-semibold tracking-tight">Methodology</h1>
           <p className="mt-2 text-muted-foreground">Every report is checked against the same published policy and scored with fixed, transparent rules.</p>
+          <p className="mt-4 text-sm text-muted-foreground">Facts are extracted once per filing and their evidence quotes are verified against the source. Your active policy decides what counts as a risk, how areas are weighted and how to vote. Two investors can reach different, transparent conclusions from the same evidence, without rerunning AI. Unverified or undisclosed facts do not trigger rules; the original AI rationale remains context, not the policy vote.</p>
           <div className="mt-8"><Methodology report={r} defaultOpen showConductBenchmark /></div>
         </div>
       </Shell>

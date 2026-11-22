@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
 import { reportList, againstCount, allReportsQuery } from "@/lib/reports";
 import { useQuery } from "@tanstack/react-query";
+import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
+import { percentileRank } from "@/lib/engine/scoring";
 import type { Report } from "@/lib/report-types";
 
 export const Route = createFileRoute("/compare")({
@@ -22,10 +24,13 @@ const lvl = { low: 1, medium: 2, high: 3 } as const;
 type Row = { l: string; v: (r: Report) => number | null; show: (r: Report) => string; higher: boolean };
 
 function Compare() {
-  const { data: rs = reportList() } = useQuery(allReportsQuery);
+  const { data: sourceReports = reportList() } = useQuery(allReportsQuery);
+  const rs = usePolicyReports(sourceReports);
+  const { active } = useHousePolicy();
   const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.by_category)))];
   const rows: Row[] = [
     { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },
+    { l: "Percentile rank", v: (r) => percentileRank(r.score.overall, rs.map(s => s.score.overall)), show: (r) => `${percentileRank(r.score.overall, rs.map(s => s.score.overall))}`, higher: true },
     ...cats.map((c) => ({ l: c, v: (r: Report) => r.score.by_category[c] ?? null, show: (r: Report) => `${r.score.by_category[c] ?? "—"}`, higher: true })),
     { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
     { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
@@ -37,6 +42,7 @@ function Compare() {
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-2 text-muted-foreground">The better value in each row is highlighted.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Scored with: {active.name}</p>
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
           <table className="w-full min-w-[480px] text-sm">
             <thead><tr className="border-b"><th className="px-4 py-4" />{rs.map((r) => (

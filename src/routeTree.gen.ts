@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as MethodologyRouteImport } from './routes/methodology'
+import { Route as PolicyRouteImport } from './routes/policy'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivateRouteImport } from './routes/private'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -38,6 +39,11 @@ const MapRoute = MapRouteImport.update({
 const MethodologyRoute = MethodologyRouteImport.update({
   id: '/methodology',
   path: '/methodology',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PolicyRoute = PolicyRouteImport.update({
+  id: '/policy',
+  path: '/policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
+  '/policy': typeof PolicyRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
+  '/policy': typeof PolicyRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/map': typeof MapRoute
   '/methodology': typeof MethodologyRoute
+  '/policy': typeof PolicyRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/map'
     | '/methodology'
+    | '/policy'
     | '/privacy'
     | '/private'
     | '/terms'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/map'
     | '/methodology'
+    | '/policy'
     | '/privacy'
     | '/private'
     | '/terms'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/map'
     | '/methodology'
+    | '/policy'
     | '/privacy'
     | '/private'
     | '/terms'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   MapRoute: typeof MapRoute
   MethodologyRoute: typeof MethodologyRoute
+  PolicyRoute: typeof PolicyRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivateRoute: typeof PrivateRoute
   TermsRoute: typeof TermsRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/methodology'
       fullPath: '/methodology'
       preLoaderRoute: typeof MethodologyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policy': {
+      id: '/policy'
+      path: '/policy'
+      fullPath: '/policy'
+      preLoaderRoute: typeof PolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   MapRoute: MapRoute,
   MethodologyRoute: MethodologyRoute,
+  PolicyRoute: PolicyRoute,
   PrivacyRoute: PrivacyRoute,
   PrivateRoute: PrivateRoute,
   TermsRoute: TermsRoute,

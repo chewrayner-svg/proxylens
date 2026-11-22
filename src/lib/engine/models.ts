@@ -1,5 +1,6 @@
 // Provider-native IDs: all analysis model choices live here.
 export const MODELS = {
+  publicFacts: "claude-haiku-5-5",
   proxy: "claude-sonnet-5-5",
   network: "deepseek-flash",
   shareholderVotes: "deepseek-flash",

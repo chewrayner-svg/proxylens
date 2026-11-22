@@ -31,3 +31,11 @@
 - [x] Apply uniform outcomes extraction, capped strengths, new weights and grade bands; display methodology and relative ranks.
 - [x] Rerun AAPL, AMD, MSFT, MTCH, NVDA, TRIP and TSLA: scores 88/B, 87/B, 90/A, 86/B, 83/B, 88/B, 71/C; all 119/119 distinct citations verified. Newly cached BMBL also refreshed (68/D, 17/17) to keep the cohort on one version.
 - [x] 128 tests passed; deterministic saved-score parity, all eight report outcomes/ranks, home cards, methodology and phone layouts verified. Build OK. Positioning, existing copy and DeepSeek routing unchanged; code not published.
+
+# Custom house policy
+- [x] Add verified filing facts and deterministic policy findings/votes; preserve current DeepSeek routing.
+- [x] Add browser-saved presets, editor, JSON import/export and share links.
+- [x] Apply active policy to reports, cards, comparison and cohort ranks; explain methodology.
+- [x] Re-extract every cached public filing once; verify TSLA/TRIP preset scores and votes end-to-end.
+
+- Verification: eight cached filings upgraded with Haiku/key 2; 153 tests pass, build OK; editor persistence/import/export/share and TSLA/TRIP presets checked on desktop/phone. Unknown/unverified facts do not trigger rules. Not published.

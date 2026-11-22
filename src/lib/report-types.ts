@@ -10,6 +10,9 @@ export interface Outcomes {
   say_on_pay: (OutcomeEvidence & { support_pct: number; year: number }) | null;
 }
 export interface Report {
+  facts_pending_at?: string;
+  facts?: import("./house-policy/facts").PublicFacts;
+  facts_meta?: { version: number; model: string; seconds: number; citations_verified: number; citations_total: number };
   company_summary: string;
   board: { ceo_is_chair: boolean; has_lead_independent_director: boolean; directors: Director[] };
   pay: { ceo_name: string; ceo_total_pay_usd: number; summary: string };

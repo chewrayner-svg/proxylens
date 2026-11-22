@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { useHousePolicy } from "@/lib/house-policy/context";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { ReactNode } from "react";
 
 export function Logo() {
@@ -29,6 +31,7 @@ export function Logo() {
 }
 
 export function Shell({ children, dark }: { children: ReactNode; dark?: boolean }) {
+  const { policies, active, setActive } = useHousePolicy();
   const link = "rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-foreground/5";
   return (
     <div className="flex min-h-screen flex-col">
@@ -53,6 +56,8 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             <Link to="/private" className={link} activeProps={{ className: "font-medium" }}>
               Private companies
             </Link>
+            <Link to="/policy" className={link} activeProps={{ className: "font-medium" }}>My policy</Link>
+            <Select value={active.id} onValueChange={setActive}><SelectTrigger aria-label="Active voting policy" className="max-w-[230px] bg-background text-foreground"><SelectValue /></SelectTrigger><SelectContent>{policies.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>
           </nav>
         </div>
       </header>

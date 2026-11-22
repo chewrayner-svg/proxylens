@@ -50,3 +50,5 @@ use the editor.
 
 - Model IDs, secret-name routing and provider options live in engine/models.ts; all Claude tasks and high-intelligence auth/rate-limit fallbacks use only the second key, and confidential analysis never imports public extraction.
 - Read provider credentials with literal process.env keys inside server handlers; centralized model configuration documents the aliases, but dynamic environment-name lookup is not reliably injected in preview.
+
+- Public house policies use versioned, quote-verified fact records, a shared pure client/server evaluator and browser-local validated policies; cached facts upgrades use timestamp claims on the existing report to prevent duplicate paid extraction and preserve original evidence and narratives.

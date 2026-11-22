@@ -2,6 +2,8 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Check, RotateCcw } from "lucide-react";
+import { FACTS_VERSION } from "@/lib/house-policy/facts";
+import { upgradePublicFacts } from "@/lib/house-policy.functions";
 import { startAnalysis } from "@/lib/analyze.functions";
 import { buildNetwork } from "@/lib/network.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +13,9 @@ import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-rea
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
 import { getReport, formatDate, formatPay, scoreTone, reportRowQuery, allReportsQuery } from "@/lib/reports";
+import { useHousePolicy, usePolicyReports } from "@/lib/house-policy/context";
+import { evaluateReport, type PolicyReport } from "@/lib/house-policy/evaluate";
+import { DEFAULT_POLICY } from "@/lib/house-policy/policy";
 import { percentileRank } from "@/lib/engine/scoring";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 
@@ -294,9 +299,25 @@ function AnalysisError({
   );
 }
 
-function ReportView({ r }: { r: Report }) {
+function ReportView({ r: source }: { r: Report }) {
+  const { active } = useHousePolicy();
+  const upgrade = useServerFn(upgradePublicFacts);
+  const qc = useQueryClient();
+  const attempted = useRef<string | null>(null);
+  const [factError, setFactError] = useState<string | null>(null);
+  useEffect(() => {
+    if (source.facts_meta?.version === FACTS_VERSION || attempted.current === source.meta.ticker) return;
+    attempted.current = source.meta.ticker;
+    void upgrade({ data: { ticker: source.meta.ticker } }).then(result => {
+      if (result.status === "running") setFactError("Fact extraction is already running. Refresh shortly.");
+      else { void qc.invalidateQueries({ queryKey: ["report-row", source.meta.ticker] }); void qc.invalidateQueries({ queryKey: ["reports-done"] }); }
+    }).catch((e: unknown) => setFactError(e instanceof Error ? e.message : "Fact extraction could not complete."));
+  }, [source.facts_meta?.version, source.meta.ticker]);
+  const r = evaluateReport(source, active);
+  const baseline = evaluateReport(source, DEFAULT_POLICY);
   const { data: cohort } = useQuery(allReportsQuery);
-  const ranks = cohort ? [...cohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
+  const scoredCohort = usePolicyReports(cohort ?? []);
+  const ranks = cohort ? [...scoredCohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
   return (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
@@ -308,6 +329,7 @@ function ReportView({ r }: { r: Report }) {
           All reports
         </Link>
         <Header r={r} />
+        <div className="space-y-2 text-sm"><p>Scored with: <strong>{r.scored_with}</strong></p>{!r.facts_ready && <p className="text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}{active.id !== "default" && r.facts_ready && <p className="text-muted-foreground">Grade {baseline.score.grade} → {r.score.grade} under your policy{r.policy_changes.length ? ` because: ${r.policy_changes.join("; ")}.` : "."}</p>}</div>
         {ranks && <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{percentileRank(r.score.overall, ranks.map((item) => item.score.overall))}</strong> · among {ranks.length} analysed companies</p>}
         <Button asChild variant="outline" className="w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>
@@ -392,7 +414,7 @@ function Header({ r }: { r: Report }) {
     },
     {
       l: "Key-person risk",
-      v: kp[0]!.toUpperCase() + kp.slice(1),
+      v: (kp[0] ?? "").toUpperCase() + kp.slice(1),
       s: r.key_person.person,
       c: toneText[depTone[kp]],
     },
@@ -495,7 +517,7 @@ function KeyPerson({ r }: { r: Report }) {
   );
 }
 
-function Votes({ r }: { r: Report }) {
+function Votes({ r }: { r: PolicyReport }) {
   const pill = (g: Guidance) => (
     <span
       className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${guideStyle[g]}`}
@@ -524,7 +546,7 @@ function Votes({ r }: { r: Report }) {
                 <td className="px-4 py-4 text-muted-foreground">{p.board_recommendation}</td>
                 <td className="px-4 py-4">{pill(p.guidance)}</td>
                 <td className="px-4 py-4 text-foreground/80">
-                  {p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
+                  <VoteTriggers p={p} />{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
                 </td>
               </tr>
             ))}
@@ -541,14 +563,18 @@ function Votes({ r }: { r: Report }) {
               {pill(p.guidance)}
             </div>
             <p className="text-xs text-muted-foreground">Board says: {p.board_recommendation}</p>
-            <p className="text-sm text-foreground/80">
-              {p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
-            </p>
+            <div className="text-sm text-foreground/80">
+              <VoteTriggers p={p} />{p.rationale} <span className="text-xs text-muted-foreground">(p. {p.page})</span>
+            </div>
           </Card>
         ))}
       </div>
     </>
   );
+}
+
+function VoteTriggers({ p }: { p: PolicyReport["proposals"][number] }) {
+  return <div className="mb-2 space-y-1 text-xs"><p className="font-medium">Triggered rules: {p.triggered_rules.length ? p.triggered_rules.join("; ") : "None"}</p>{p.director_votes.map(v => <p key={v.name}>{v.name}: <strong>{v.guidance}</strong>{v.triggered_rules.length ? ` — ${v.triggered_rules.join("; ")}` : ""}</p>)}<p className="pt-1 text-muted-foreground">AI rationale (context)</p></div>;
 }
 
 const FILTERS: { k: "all" | Severity; l: string }[] = [

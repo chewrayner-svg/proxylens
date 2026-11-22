@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { PolicyProvider } from "@/lib/house-policy/context";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { recoverModuleLoad } from "../lib/module-recovery";
@@ -149,7 +150,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <PolicyProvider><Outlet /></PolicyProvider>
     </QueryClientProvider>
   );
 }

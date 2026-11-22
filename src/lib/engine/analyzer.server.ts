@@ -3,6 +3,10 @@ import { POLICY, policyText } from "./policy";
 import { CATEGORIES, SEVERITIES, score, norm, verifyQuote, SCORING_VERSION, OUTCOMES_CATEGORY } from "./scoring";
 import { outcomesSchema, verifyOutcomes, outcomesFlags } from "./outcomes";
 import { textWithPageMarkers, type Filing } from "./edgar.server";
+import { extractPublicFacts } from "../house-policy/facts.server";
+import { evaluateReport } from "../house-policy/evaluate";
+import { DEFAULT_POLICY } from "../house-policy/policy";
+import type { Report } from "../report-types";
 import { MODELS } from "./models";
 import { highIntelligenceJson } from "./claude.server";
 
@@ -88,7 +92,7 @@ Rules:
 - For outcomes.tsr, use the Pay versus Performance table's company and peer-group cumulative TSR per $100 for the longest period (usually the latest row covering five years). Preserve decimals exactly; identify the period, end year and peer group. Do not substitute net income, annual returns, broad market indices or pay figures. Copy the table heading and cells verbatim in the evidence quote, including both TSR figures. Use null if no comparable peer-group TSR is disclosed.
 - Extract any disclosed activist campaign, settlement or cooperation agreement into outcomes.activism, including activist identity and board changes in the description. Empty array if absent. A Schedule 13D or an activist investor's appearance in the ownership table alone is NOT a campaign: the quote must explicitly describe activism, a campaign, agreement or board intervention. Quotes must be verbatim, not allegations invented from performance.
 - Extract the last say-on-pay support percentage and vote year into outcomes.say_on_pay; null if not disclosed. Do not confuse it with an equity-plan vote or a pay-frequency vote.
-- Raise 8-16 flags in total, prioritising what matters most to a shareholder deciding how to vote.
+- Generate qualitative flags only in Pay (pay design), Conflicts (related-party judgement), or Responsiveness (qualitative board response). Do NOT generate structural rule flags for independence, tenure, overboarding, attendance, CEO/chair, control, auditor, say-on-pay, TSR, activism or succession: verified structured facts and policy code decide these. Keep explanations as source-backed qualitative context.
 - Name the specific policy rule each flag relates to in policy_rule.
 - List every director nominee. Use 0 for unknown integers; never guess numbers that are not disclosed.
 - For ceo_total_pay_usd use the Summary Compensation Table total for the most recent year (0 if not disclosed).
@@ -140,6 +144,12 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
     ...citationCounts(result),
   };
   result.policy = POLICY.map(([name, rule]) => ({ name, rule }));
+  await onProgress?.("Extracting verified facts for house policies...");
+  const extracted = await extractPublicFacts(f, secondKey, result as Report);
+  Object.assign(result, extracted);
+  // The AI supplies narrative and qualitative judgements; code decides every structural finding and vote.
+  const evaluated = evaluateReport(result as Report, DEFAULT_POLICY);
+  result.score = evaluated.score;
   return result;
 }
 
