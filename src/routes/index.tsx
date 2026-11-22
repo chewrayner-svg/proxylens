@@ -81,7 +81,7 @@ function Home() {
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
           <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Governance research for independent investors</p>
           <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for everyone.</h1>
-          <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">Big funds pay stewardship teams and proxy advisers to scrutinise the companies they own. ProxyLens gives independent investors, small funds and family offices the same depth of analysis in minutes: board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing.</p>
+          <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">The same depth of analysis big funds pay stewardship teams for — in minutes, with every finding linked to the exact quote in the filing.</p>
           <form onSubmit={submit} className="animate-fade-up mt-8 max-w-lg">
             <div className="flex gap-2 rounded-xl bg-navy-foreground/10 p-1.5 ring-1 ring-navy-foreground/15 focus-within:ring-brand">
               <div className="flex flex-1 items-center gap-2 pl-3">
@@ -103,7 +103,6 @@ function Home() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-xs text-navy-foreground/60">Covers SEC-filing companies (proxies, annual reports, 20-Fs, prospectuses and funds) and UK plcs via Companies House.</p>
             {miss && <p role="status" className="mt-2 text-sm text-grade-c">That doesn't look like a ticker. Try something like AAPL or MSFT.</p>}
           </form>
           <div aria-label="Example reports" className="mt-4 flex max-w-2xl flex-wrap items-center gap-2 text-xs text-navy-foreground/85">
