@@ -9,7 +9,7 @@ export const SCORING_RULES = [
   "Overall is a weighted average of area scores using the area weights.",
 ];
 
-export function Methodology({ report, defaultOpen }: { report: Report; defaultOpen?: boolean }) {
+export function Methodology({ report, defaultOpen, showConductBenchmark = false }: { report: Report; defaultOpen?: boolean; showConductBenchmark?: boolean }) {
   return (
     <div className="rounded-xl border bg-card shadow-soft">
       <Accordion type="multiple" defaultValue={defaultOpen ? ["policy", "scoring"] : []} className="px-5">
@@ -17,6 +17,16 @@ export function Methodology({ report, defaultOpen }: { report: Report; defaultOp
           <AccordionTrigger className="text-base">Governance policy ({report.policy.length} rules)</AccordionTrigger>
           <AccordionContent>
             <dl className="grid gap-4 sm:grid-cols-2">
+              {showConductBenchmark && (
+                <div className="rounded-lg bg-muted/50 p-4">
+                  <dt className="font-medium">Controversies and conduct</dt>
+                  <dd className="mt-1 space-y-2 text-sm text-muted-foreground">
+                    <p>Lawsuits, regulatory fines, bribery or fraud allegations, whistleblowing cases, and culture problems.</p>
+                    <p>How the board responded when something went wrong.</p>
+                    <p className="text-xs">Additional benchmark, not included in current report scores. Allegations are not findings of wrongdoing; any assessment must be supported by the source filing.</p>
+                  </dd>
+                </div>
+              )}
               {report.policy.map((p) => (
                 <div key={p.name} className="rounded-lg bg-muted/50 p-4">
                   <dt className="font-medium">{p.name}</dt>
