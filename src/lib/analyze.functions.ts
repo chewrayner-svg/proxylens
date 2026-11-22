@@ -27,7 +27,7 @@ export const startAnalysis = createServerFn({ method: "POST" })
     if (state !== "restart") return { status: state };
     // Secrets are injected at request time, including in the published deployment.
     const secUserAgent = process.env["SEC_USER_AGENT"];
-    const anthropicKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const anthropicKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const secondKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const configError = missingConfiguration({

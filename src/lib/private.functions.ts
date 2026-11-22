@@ -9,7 +9,7 @@ function credentials() {
       process.env["COMPANIES_HOUSE_API_KEY"] ||
       process.env["Company_house_API"] ||
       process.env["company_house_API"],
-    claudeKey: process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"],
+    claudeKey: process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"],
     secondKey: process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"],
     deepseekKey: process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"],
   };
@@ -64,7 +64,7 @@ export const scanCompany = createServerFn({ method: "POST" })
     if (cached && isFresh(cached.updated_at)) return cached.report as unknown as PrivateReport;
     const { companyKey, claudeKey, deepseekKey } = credentials();
     if (!companyKey) throw new Error("COMPANIES_HOUSE_API_KEY is not configured.");
-    if (!claudeKey) throw new Error("ANTHROPIC_API_KEY is not configured.");
+    if (!claudeKey) throw new Error("The second Anthropic key is not configured.");
     const start = Date.now();
     const { fetchCompany } = await import("./private/companies-house.server");
     const { companyChecks } = await import("./private/companies-house");
@@ -115,10 +115,10 @@ export const checkDocument = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const claudeKey = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const claudeKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const secondKey = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     if (!secondKey) throw new Error("The second Anthropic key is not configured.");
-    if (!claudeKey) throw new Error("ANTHROPIC_API_KEY is not configured.");
+    if (!claudeKey) throw new Error("The second Anthropic key is not configured.");
     const { analyseDocument } = await import("./private/document.server");
     const report = await analyseDocument(data.pages, data.title, claudeKey, data.sample, secondKey);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

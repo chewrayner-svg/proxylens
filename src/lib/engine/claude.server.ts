@@ -114,12 +114,12 @@ export async function claudeJson(
   return { result: JSON.parse(text), model: actualModel };
 }
 
-// Confidential text has no DeepSeek path. Only auth/quota errors permit the original-key retry.
+// Confidential text has no DeepSeek path. Only auth/quota errors permit a Haiku retry using the same second key.
 export async function highIntelligenceJson(
   system: string,
   user: string,
   schema: unknown,
-  originalKey: string,
+  _unusedLegacyKey: string,
   secondKey: string,
   model: string,
   onProgress?: (message: string) => Promise<void>,
@@ -132,6 +132,6 @@ export async function highIntelligenceJson(
     await onProgress?.(
       "Opus authentication or rate limit unavailable; continuing with Claude Haiku…",
     );
-    return claudeJson(system, user, schema, originalKey, MODELS.highFallback, onProgress);
+    return claudeJson(system, user, schema, secondKey, MODELS.highFallback, onProgress);
   }
 }

@@ -17,11 +17,11 @@ export const buildNetwork = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const key = process.env["ANTHROPIC_API_KEY"] || process.env["anthropic_api_key"];
+    const key = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const agent = process.env["SEC_USER_AGENT"];
     if (!key || !agent)
-      throw new Error("ANTHROPIC_API_KEY and SEC_USER_AGENT are required for map extraction.");
+      throw new Error("The second Anthropic key and SEC_USER_AGENT are required for map extraction.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: report } = await supabaseAdmin
       .from("reports")

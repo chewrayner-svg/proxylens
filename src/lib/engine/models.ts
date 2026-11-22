@@ -12,7 +12,6 @@ export const MODELS = {
 } as const;
 export const MODEL_ROUTING = {
   secondKeyNames: ["ANTHROPIC_API_KEY_2", "anthrpic_API_Key_2"],
-  originalKeyNames: ["ANTHROPIC_API_KEY", "anthropic_api_key"],
   deepseekKeyNames: ["DEEPSEEK_API_KEY", "Deepseek_API"],
   opusFallbackBeta: "server-side-fallback-2026-07-01",
   // Conservative input budget with room for instructions and output. Larger filings use Claude.

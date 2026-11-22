@@ -46,5 +46,5 @@ use the editor.
 - Network builds save atomic proxy snapshots and one election filing per invocation, with timestamp claims and resumable progress; request-bound calls are not a durable job service.
 - Load the force-graph renderer lazily behind ClientOnly and read its palette from CSS tokens so browser-only canvas dependencies never enter SSR.
 
-- Model IDs, secret-name routing and provider options live in engine/models.ts; high-intelligence Claude retries only auth/rate-limit errors on the original key, and confidential analysis never imports public extraction.
+- Model IDs, secret-name routing and provider options live in engine/models.ts; all Claude tasks and high-intelligence auth/rate-limit fallbacks use only the second key, and confidential analysis never imports public extraction.
 - Read provider credentials with literal process.env keys inside server handlers; centralized model configuration documents the aliases, but dynamic environment-name lookup is not reliably injected in preview.

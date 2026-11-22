@@ -124,7 +124,7 @@ describe("Opus second-key routing", () => {
     expect(JSON.parse(String(request.body))).not.toHaveProperty("fallbacks");
   });
   for (const status of [401, 403, 429])
-    it(`falls back to original-key Haiku on ${status}`, async () => {
+    it(`falls back to second-key Haiku on ${status}`, async () => {
       const fetcher = vi
         .fn()
         .mockResolvedValueOnce(Response.json({ error: { message: "unavailable" } }, { status }))
@@ -139,7 +139,7 @@ describe("Opus second-key routing", () => {
         "claude-opus-5-5",
       );
       const request = fetcher.mock.calls[1]?.[1] as RequestInit;
-      expect(request.headers).toMatchObject({ "x-api-key": "original-test" });
+      expect(request.headers).toMatchObject({ "x-api-key": "second-test" });
       expect(JSON.parse(String(request.body)).model).toBe("claude-haiku-5-5");
       expect(result.model).toBe("claude-haiku-5-5");
     });
