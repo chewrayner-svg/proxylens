@@ -13,6 +13,8 @@ export const POLICY: [string, string][] = [
   ["Responsiveness", "If a proposal received more than 20% opposition last year, the board should disclose what it did in response."],
   ["Outcomes: cumulative TSR", "Use company and peer-group cumulative TSR per $100 over the longest period in the Pay versus Performance table: a peer-minus-company lag above 25 points is high, 0–25 points is medium, and outperformance is a strength."],
   ["Outcomes: activist involvement", "An activist campaign, settlement or cooperation agreement disclosed in the proxy is a medium finding; repeated mentions count once."],
+  ["Risk oversight (financials)", "Banks, insurers and other financial companies should have a dedicated board risk committee with an independent chair, Chief Risk Officer access to the board, and incentives adjusted for risk. Current regulatory enforcement actions are high severity."],
+  ["Safety & operations (industrial)", "Industrial and manufacturing companies should have a board committee overseeing safety and operations and include safety or quality in incentive pay. Major safety or environmental events in the last 3 years are high severity."],
   ["Outcomes: say-on-pay support", "Use the last disclosed say-on-pay vote: support below 80% is medium; below 70% is high."],
 ];
 export const policyText = () => POLICY.map(([n, r]) => `- ${n}: ${r}`).join("\n");

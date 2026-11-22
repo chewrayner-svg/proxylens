@@ -3,6 +3,8 @@ export type SourceType = "proxy" | "annual-report-10k" | "foreign-20f" | "prospe
 export type Submissions = {
   name?: string;
   entityType?: string;
+  sic?: string | number;
+  sicDescription?: string;
   stateOfIncorporation?: string;
   stateOfIncorporationDescription?: string;
   addresses?: { business?: { stateOrCountryDescription?: string | null; country?: string | null } };

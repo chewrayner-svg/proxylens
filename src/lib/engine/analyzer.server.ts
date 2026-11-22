@@ -1,3 +1,4 @@
+import { sectorForSic, SECTOR_LABELS } from "./sector";
 // Port of app/analyzer.py: Claude call (streamed), citation verification and scoring.
 import { POLICY, policyText } from "./policy";
 import { CATEGORIES, SEVERITIES, score, norm, verifyQuote, SCORING_VERSION, OUTCOMES_CATEGORY } from "./scoring";
@@ -106,7 +107,9 @@ type Progress = (m: string) => Promise<void>;
 async function callClaude(f: Filing, key: string, onProgress?: Progress, secondKey = "") {
   const isProxy = !f.source_type || f.source_type === "proxy";
   const sourceNote = isProxy ? "" : `\nSource note: this is NOT a proxy statement (${f.source_label}). Apply the same policy to whatever governance disclosures it contains. There is no shareholder ballot in this document: return proposals as an empty list. Use null/empty outcomes where the document does not disclose them. Some pages were omitted as irrelevant; page numbers still follow the [[PAGE n]] markers.\n`;
-  const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n${sourceNote}\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
+  const sector = sectorForSic(f.sic ?? null);
+  const sectorNote = `Sector: ${SECTOR_LABELS[sector]}${f.sic ? ` (SIC ${f.sic}${f.sic_description ? ` ${f.sic_description}` : ""})` : ""}.${sector === "financials" ? " For this financial company, ordinary-course loans to insiders on market terms (Regulation O lending on substantially the same terms as comparable transactions) are routine banking, not a related-party risk flag." : ""}\n`;
+  const user = `Company: ${f.company} (${f.ticker})\nFiling: ${f.form} filed ${f.filing_date}\n${sectorNote}${sourceNote}\n<filing>\n${textWithPageMarkers(f)}\n</filing>\n\nProduce the governance assessment as JSON matching the schema.`;
   return highIntelligenceJson(SYSTEM, user, SCHEMA, key, secondKey, MODEL, onProgress);
 }
 
@@ -147,6 +150,9 @@ export async function analyse(f: Filing, key: string, onProgress?: Progress, sec
     ...(f.source_label ? { source_label: f.source_label } : {}),
     ...(f.incorporation ? { incorporation: f.incorporation } : {}),
     ...(f.exchange ? { exchange: f.exchange } : {}),
+    sector: sectorForSic(f.sic ?? null),
+    sic: f.sic ?? null,
+    ...(f.sic_description ? { sic_description: f.sic_description } : {}),
     seconds: Math.round((Date.now() - t0) / 1000),
     ...citationCounts(result),
   };

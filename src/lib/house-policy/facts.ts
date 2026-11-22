@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { norm, verifyQuote } from '../engine/scoring';
 import { numberInText } from '../engine/outcomes';
-export const FACTS_VERSION = 2;
+export const FACTS_VERSION = 3;
 const fact = <T extends z.ZodTypeAny>(value: T) => z.object({ value: value.nullable(), evidence_quote: z.string(), page: z.number().int().nonnegative(), verified: z.boolean().optional() });
 const bool = () => fact(z.boolean());
 const num = () => fact(z.number().nonnegative());
@@ -11,6 +11,7 @@ export const factsSchema = z.object({
   auditor_tenure_years: num(), auditor_appointed_year: num(), audit_fee_usd: num(), audit_related_fee_usd: num(), tax_fee_usd: num(), other_fee_usd: num(), non_audit_fee_usd: num(), non_audit_fee_pct_of_audit_fee: num(), say_on_pay_support_pct: num(),
   tsr: fact(z.object({ company_tsr: z.number().nonnegative(), peer_group_tsr: z.number().nonnegative(), period_years: z.number().positive(), end_year: z.number().int(), peer_group: z.string() })),
   activist_campaign_or_settlement: bool(), succession_plan_disclosed: bool(), key_person_dependency: fact(z.enum(['high', 'medium', 'low'])),
+  board_committees: fact(z.array(z.string())), incentive_metrics: fact(z.array(z.string())), risk_expert_named: bool(), cro_reports_to_board: bool(), incentive_risk_adjustment: bool(), regulatory_enforcement_action: bool(), major_safety_or_environmental_event: bool(),
   related_party_transactions: z.array(z.object({ description: fact(z.string()), amount_usd: num(), independent_directors_approved: bool() })),
   resolutions: z.array(z.object({ number: z.string(), type: z.enum(['director', 'pay', 'auditor', 'other']), director_names: z.array(z.string()), evidence_quote: z.string(), page: z.number().int().nonnegative(), verified: z.boolean().optional() })),
 });

@@ -1,10 +1,11 @@
 import type { Flag, Proposal, Report, Severity } from '../report-types';
-import { CATEGORIES, pyRound } from '../engine/scoring';
+import { CATEGORIES, pyRound, PENALTY_POINTS, STRUCTURAL_PENALTIES as SP, RISK_CATEGORY, SAFETY_CATEGORY } from '../engine/scoring';
+import { asSector, effectiveWeights, type Sector } from '../engine/sector';
 import { DEFAULT_POLICY, RULES, type HousePolicy } from './policy';
 import { verifiedValue as value, type EvidenceFact, FACTS_VERSION } from './facts';
 export type PolicyFlag = Flag & { rule_id: string; director_name?: string; penalty?: number };
 export type PolicyProposal = Proposal & { triggered_rules: string[]; director_votes: { name: string; guidance: 'For' | 'Against'; triggered_rules: string[] }[] };
-export type PolicyReport = Omit<Report, "flags" | "proposals"> & { flags: PolicyFlag[]; proposals: PolicyProposal[]; scored_with: string; policy_changes: string[]; facts_ready: boolean };
+export type PolicyReport = Omit<Report, "flags" | "proposals"> & { flags: PolicyFlag[]; proposals: PolicyProposal[]; scored_with: string; policy_changes: string[]; facts_ready: boolean; score: Report['score'] & { sector: Sector; sector_profile_applied: boolean } };
 const severityRank: Record<string, number> = { positive: 0, low: 1, medium: 2, high: 3 };
 export function qualitativeRule(flag: Flag) {
   // Only qualitative categories remain AI judgements. Structural rules are derived exclusively from facts.
@@ -13,9 +14,19 @@ export function qualitativeRule(flag: Flag) {
   if (flag.category === 'Responsiveness') return 'responsiveness';
   return null;
 }
+/** Ordinary-course insider lending on market terms (Regulation O) is routine banking, not a conflict. */
+export function isRoutineBankLending(quote: string) {
+  return /ordinary course/i.test(quote) && /substantially the same terms|Regulation O|prevailing at the time for comparable/i.test(quote);
+}
+export function policyWeights(policy: HousePolicy, sector: Sector) {
+  return policy.sector_profiles !== false ? effectiveWeights(policy.weights, sector) : { ...policy.weights };
+}
 export function evaluateReport(report: Report, policy: HousePolicy): PolicyReport {
+  const sector = asSector(report.meta.sector);
+  const sector_profile_applied = policy.sector_profiles !== false;
+  const weights = policyWeights(policy, sector);
   const facts = report.facts_meta && report.facts_meta.version !== FACTS_VERSION ? undefined : report.facts;
-  if (!facts) return { ...report, flags: report.flags.map(f => ({ ...f, rule_id: '' })), proposals: report.proposals.map(p => ({ ...p, triggered_rules: [], director_votes: [] })), scored_with: 'ProxyLens default (facts pending)', policy_changes: [], facts_ready: false };
+  if (!facts) return { ...report, score: { ...report.score, sector, sector_profile_applied }, flags: report.flags.map(f => ({ ...f, rule_id: '' })), proposals: report.proposals.map(p => ({ ...p, triggered_rules: [], director_votes: [] })), scored_with: 'ProxyLens default (facts pending)', policy_changes: [], facts_ready: false };
   const flags: PolicyFlag[] = [];
   const tsr = value(facts.tsr);
   const outperforming = tsr !== null && tsr.company_tsr > tsr.peer_group_tsr;
@@ -24,7 +35,7 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
   const add = (id: string, e: EvidenceFact, title: string, explanation: string, base?: Severity, director?: string, penalty?: number) => {
     if (!enabled(id) || !e.verified || e.value === null) return;
     const def = RULES.find(r => r.id === id), rule = policy.rules[id];
-    if (!def || !rule) return;
+    if (!def || !rule || (weights[def.area] ?? 0) <= 0) return;
     const severity = base === 'positive' ? base : rule.preserve_ai_severity && base ? base : rule.severity;
     flags.push({ rule_id: id, category: def.area, severity, title, explanation, policy_rule: def.name, evidence_quote: e.evidence_quote, page: e.page, verified: true, ...(director ? { director_name: director } : {}), ...(penalty !== undefined && rule.preserve_ai_severity ? { penalty } : {}) });
   };
@@ -33,11 +44,11 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
   const independent = directors.filter(d => value(d.independent) === true).length;
   const pct = directors.length ? pyRound(100 * independent / directors.length) : 0;
   const independenceEvidence = directors.find(d => d.independent.verified)?.independent;
-  if (directors.length && knownIndependent && pct < threshold('independence','minimum_pct') && independenceEvidence) add('independence', independenceEvidence, 'Board independence below policy minimum', `${independent} of ${directors.length} directors are independent (${pct}%). Policy minimum: ${threshold('independence','minimum_pct')}%.`, pct < threshold('independence','high_below_pct') ? 'high' : 'medium', undefined, pct < threshold('independence','high_below_pct') ? 44 : 22);
+  if (directors.length && knownIndependent && pct < threshold('independence','minimum_pct') && independenceEvidence) add('independence', independenceEvidence, 'Board independence below policy minimum', `${independent} of ${directors.length} directors are independent (${pct}%). Policy minimum: ${threshold('independence','minimum_pct')}%.`, pct < threshold('independence','high_below_pct') ? 'high' : 'medium', undefined, pct < threshold('independence','high_below_pct') ? SP.independence.high : SP.independence.medium);
   const combined = value(facts.ceo_is_chair) === true;
   const independentChairRequired = threshold('chair','independent_chair_required') === 1;
   const chairDirector = directors.find(d => /chair/i.test(value(d.role) ?? ''));
-  if ((combined && (independentChairRequired || value(facts.lead_independent_director) === false)) || (independentChairRequired && chairDirector && value(chairDirector.independent) === false)) add('chair', combined ? facts.ceo_is_chair : chairDirector?.independent ?? facts.ceo_is_chair, 'Chair structure does not meet policy', independentChairRequired ? 'An independent chair is required by this policy.' : 'CEO and chair roles are combined without a verified lead independent director.', 'medium', undefined, combined && value(facts.lead_independent_director) === false ? 22 : 12);
+  if ((combined && (independentChairRequired || value(facts.lead_independent_director) === false)) || (independentChairRequired && chairDirector && value(chairDirector.independent) === false)) add('chair', combined ? facts.ceo_is_chair : chairDirector?.independent ?? facts.ceo_is_chair, 'Chair structure does not meet policy', independentChairRequired ? 'An independent chair is required by this policy.' : 'CEO and chair roles are combined without a verified lead independent director.', 'medium', undefined, combined && value(facts.lead_independent_director) === false ? SP.chair.no_lead_director : SP.chair.other);
   for (const d of directors) {
     const tenure = value(d.tenure_years), boards = value(d.other_public_boards), attendance = value(d.attendance_pct);
     if ((threshold('tenure','independent_only') === 0 || value(d.independent) === true) && tenure !== null && tenure > threshold('tenure','years')) add('tenure', d.tenure_years, `${d.name}: director tenure`, `${tenure} years exceeds the ${threshold('tenure','years')}-year limit.`, 'medium', d.name);
@@ -60,22 +71,39 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
   if (value(facts.activist_campaign_or_settlement) === true) add('activist',facts.activist_campaign_or_settlement,'Disclosed activist involvement','An activist campaign or settlement is disclosed.', 'medium');
   const dependency = value(facts.key_person_dependency);
   if (dependency && dependency !== 'low') {
-    add('key_person',facts.key_person_dependency,'Key-person dependency',`${dependency} dependency is disclosed.`,dependency,undefined,dependency === 'high' ? 44 : 22);
-    if (value(facts.succession_plan_disclosed) === false) add('succession',facts.succession_plan_disclosed,'Succession plan not disclosed','No succession plan is disclosed for the identified key-person dependency.', 'medium',undefined,10);
+    add('key_person',facts.key_person_dependency,'Key-person dependency',`${dependency} dependency is disclosed.`,dependency,undefined,dependency === 'high' ? SP.key_person.high : SP.key_person.medium);
+    if (value(facts.succession_plan_disclosed) === false) add('succession',facts.succession_plan_disclosed,'Succession plan not disclosed','No succession plan is disclosed for the identified key-person dependency.', 'medium',undefined,SP.succession);
   }
+  // Sector rules: only verified facts count; silence is neither a strength nor a penalty.
+  const committees = value(facts.board_committees), metrics = value(facts.incentive_metrics);
+  const riskCommittee = committees?.some(c => /risk/i.test(c)) ?? false;
+  if (committees && committees.length && !riskCommittee) add('risk_committee', facts.board_committees, 'No dedicated board risk committee', `Standing committees: ${committees.join(', ')}.`, 'high');
+  if (riskCommittee) for (const d of directors) if ((value(d.committee_chair_roles) ?? []).some(c => /risk/i.test(c)) && value(d.independent) === false) add('risk_chair_independent', d.independent, `${d.name}: risk committee chair is not independent`, 'The risk committee is chaired by a non-independent director.', 'medium', d.name);
+  if (value(facts.risk_expert_named) === true) add('risk_expert', facts.risk_expert_named, 'Director with risk-management expertise', 'The filing identifies a director with risk-management expertise.', 'positive');
+  const cro = value(facts.cro_reports_to_board);
+  if (cro !== null) add('cro_access', facts.cro_reports_to_board, cro ? 'Chief Risk Officer reports to the board' : 'Chief Risk Officer lacks direct board access', cro ? 'The Chief Risk Officer reports to or meets regularly with the board or risk committee.' : 'The filing states the Chief Risk Officer does not report to the board or risk committee.', cro ? 'positive' : 'medium');
+  if (value(facts.incentive_risk_adjustment) === true) add('risk_adjusted_pay', facts.incentive_risk_adjustment, 'Incentives include risk adjustment', 'Incentive pay includes explicit risk adjustment, deferral or conduct-related clawback.', 'positive');
+  else if (metrics && metrics.some(m => /ROE|ROTCE|return on|EPS|earnings|net income/i.test(m)) && !metrics.some(m => /risk|capital|CET1|credit quality|compliance|control/i.test(m))) add('risk_adjusted_pay', facts.incentive_metrics, 'Incentives reward returns without risk adjustment', `Incentive metrics: ${metrics.join(', ')}.`, 'medium');
+  if (value(facts.regulatory_enforcement_action) === true) add('regulatory_enforcement', facts.regulatory_enforcement_action, 'Regulatory enforcement action disclosed', 'The filing discloses a current regulatory enforcement action, consent order or formal agreement.', 'high');
+  if (committees && committees.length) { const safe = committees.some(c => /safety|environment|health|EHS|operations|sustainability/i.test(c)); add('safety_committee', facts.board_committees, safe ? 'Board committee oversees safety and operations' : 'No board committee oversees safety and operations', `Standing committees: ${committees.join(', ')}.`, safe ? 'positive' : 'medium'); }
+  if (metrics) { const safe = metrics.some(m => /safety|TRIR|injur|quality|recall|environment|emission/i.test(m)); add('safety_in_pay', facts.incentive_metrics, safe ? 'Safety or quality is in incentive pay' : 'No safety or quality metric in incentive pay', `Incentive metrics: ${metrics.join(', ')}.`, safe ? 'positive' : 'low'); }
+  if (value(facts.major_safety_or_environmental_event) === true) add('safety_event', facts.major_safety_or_environmental_event, 'Major safety or environmental event disclosed', 'The filing discloses a fatality, major recall, safety investigation or significant environmental penalty in the last 3 years.', 'high');
   for (const f of report.flags) {
+    if (sector === 'financials' && f.category === 'Conflicts' && isRoutineBankLending(f.evidence_quote)) continue;
     const id = qualitativeRule(f), rule = id ? policy.rules[id] : null;
     if (id && rule?.enabled) flags.push({ ...f, rule_id: id, severity: f.severity === 'positive' || rule.preserve_ai_severity ? f.severity : rule.severity });
   }
-  const by = Object.fromEntries(CATEGORIES.map(c=>[c,100]));
+  const scored = CATEGORIES.filter(c => (weights[c] ?? 0) > 0);
+  const by: Record<string, number> = Object.fromEntries(scored.map(c=>[c,100]));
   const strengths = new Set<string>();
   for (const f of flags) {
     if (f.severity === 'positive') { if (f.verified) strengths.add(f.category); continue; }
-    const penalty = f.penalty ?? ({ high:24,medium:12,low:4 }[f.severity]);
+    if (!(f.category in by)) continue;
+    const penalty = f.penalty ?? PENALTY_POINTS[f.severity];
     by[f.category] = (by[f.category] ?? 100) - (f.verified ? penalty : Math.floor(penalty/2));
   }
-  for (const c of CATEGORIES) by[c] = Math.max(0,Math.min(100,(by[c] ?? 100)+(strengths.has(c)?6:0)));
-  const overall = pyRound(CATEGORIES.reduce((s,c)=>s+(by[c]??0)*(policy.weights[c]??0),0)/100);
+  for (const c of scored) by[c] = Math.max(0,Math.min(100,(by[c] ?? 100)+(strengths.has(c)?6:0)));
+  const overall = pyRound(scored.reduce((s,c)=>s+(by[c]??0)*(weights[c]??0),0)/100);
   const grade = overall >= policy.grades.A ? 'A' : overall >= policy.grades.B ? 'B' : overall >= policy.grades.C ? 'C' : overall >= policy.grades.D ? 'D' : 'E';
   const risk = flags.filter(f=>f.severity !== 'positive');
   const namedVotes = directors.map(d=>{
@@ -99,8 +127,9 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
       const signature = (items: PolicyFlag[]) => JSON.stringify(items.filter(f=>f.rule_id===def.id).map(f=>({severity:f.severity,penalty:f.penalty,director:f.director_name})).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
       if (signature(baseline.flags)!==signature(flags)) changes.push(`${def.name}: ${!enabled(def.id) ? 'off' : 'threshold / severity changed'}`);
     }
-    if (JSON.stringify(policy.weights)!==JSON.stringify(DEFAULT_POLICY.weights)) changes.push('Area weights modified');
+    if (CATEGORIES.some(c=>(policy.weights[c]??0)!==(DEFAULT_POLICY.weights[c]??0))) changes.push('Area weights modified');
+    if (!sector_profile_applied && sector !== 'default') changes.push('Sector profile off');
     if (JSON.stringify(policy.grades)!==JSON.stringify(DEFAULT_POLICY.grades)) changes.push('Grade bands modified');
   }
-  return { ...report, flags:flags.sort((a,b)=>(severityRank[b.severity]??0)-(severityRank[a.severity]??0)), proposals, score:{ ...report.score, overall, grade, weights:policy.weights, by_category:by, board_independence_pct: knownIndependent ? pct : report.score.board_independence_pct, directors_total:directors.length, directors_independent:knownIndependent ? independent : report.score.directors_independent }, scored_with:policy.name, policy_changes:changes, facts_ready:true };
+  return { ...report, flags:flags.sort((a,b)=>(severityRank[b.severity]??0)-(severityRank[a.severity]??0)), proposals, score:{ ...report.score, overall, grade, weights, sector, sector_profile_applied, by_category:by, board_independence_pct: knownIndependent ? pct : report.score.board_independence_pct, directors_total:directors.length, directors_independent:knownIndependent ? independent : report.score.directors_independent }, scored_with:policy.name, policy_changes:changes, facts_ready:true };
 }

@@ -1,10 +1,22 @@
 // Citation verification retains the reference engine; public scoring uses the published v2 rules.
-export const SCORING_VERSION = 2;
+export const SCORING_VERSION = 3;
 export const OUTCOMES_CATEGORY = "Outcomes & board effectiveness";
-export const CATEGORIES = ["Board", "Pay", "Control", "Key person", OUTCOMES_CATEGORY, "Conflicts", "Audit", "Responsiveness"] as const;
+export const RISK_CATEGORY = "Risk oversight";
+export const SAFETY_CATEGORY = "Safety & operations";
+export const CATEGORIES = ["Board", "Pay", "Control", "Key person", OUTCOMES_CATEGORY, "Conflicts", "Audit", "Responsiveness", RISK_CATEGORY, SAFETY_CATEGORY] as const;
 export const SEVERITIES = ["high", "medium", "low", "positive"] as const;
-const PENALTY: Record<string, number> = { high: 24, medium: 12, low: 4 };
-export const WEIGHTS: Record<string, number> = { Board: 20, Pay: 15, Control: 15, "Key person": 15, [OUTCOMES_CATEGORY]: 15, Conflicts: 10, Audit: 5, Responsiveness: 5 };
+export const PENALTY_POINTS = { high: 24, medium: 12, low: 4 } as const;
+/** Combined default deductions for structural rules (finding + structural adjustment). Methodology text is generated from these. */
+export const STRUCTURAL_PENALTIES = { independence: { medium: 22, high: 44 }, chair: { no_lead_director: 22, other: 12 }, key_person: { medium: 22, high: 44 }, succession: 10 } as const;
+const w = (b: number, p: number, c: number, k: number, o: number, cf: number, a: number, r: number, ro: number, so: number): Record<string, number> =>
+  ({ Board: b, Pay: p, Control: c, "Key person": k, [OUTCOMES_CATEGORY]: o, Conflicts: cf, Audit: a, Responsiveness: r, [RISK_CATEGORY]: ro, [SAFETY_CATEGORY]: so });
+export const WEIGHTS: Record<string, number> = w(20, 15, 15, 15, 15, 10, 5, 5, 0, 0);
+export const SECTOR_WEIGHTS = {
+  default: w(20, 15, 15, 15, 15, 10, 5, 5, 0, 0),
+  tech: w(20, 15, 15, 15, 15, 10, 5, 5, 0, 0),
+  financials: w(15, 15, 10, 5, 15, 10, 10, 5, 15, 0),
+  industrial: w(15, 15, 15, 10, 15, 10, 5, 5, 0, 10),
+} satisfies Record<string, Record<string, number>>;
 
 export function norm(s: string): string {
   s = s.replace(/’/g, "'").replace(/‘/g, "'").replace(/“/g, '"').replace(/”/g, '"');
@@ -44,7 +56,7 @@ export function score(result: ScoreInput) {
       if (f.verified) strengths.add(f.category);
       continue;
     }
-    let p = PENALTY[f.severity] ?? 0;
+    let p = (PENALTY_POINTS as Record<string, number>)[f.severity] ?? 0;
     if (!f.verified && p > 0) p = Math.floor(p / 2);
     by[f.category] = (by[f.category] ?? 100) - p;
   }
@@ -58,7 +70,7 @@ export function score(result: ScoreInput) {
   if (kp && !result.key_person.succession_plan_disclosed) kp += 5;
   by["Key person"] = (by["Key person"] ?? 100) - kp * 2;
   const byCat: Record<string, number> = {};
-  for (const c of CATEGORIES) byCat[c] = Math.max(0, Math.min(100, (by[c] ?? 100) + (strengths.has(c) ? 6 : 0)));
+  for (const c of CATEGORIES) if ((WEIGHTS[c] ?? 0) > 0) byCat[c] = Math.max(0, Math.min(100, (by[c] ?? 100) + (strengths.has(c) ? 6 : 0)));
   const wsum = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
   const total = pyRound(Object.entries(WEIGHTS).reduce((a, [c, w]) => a + (byCat[c] ?? 0) * w, 0) / wsum);
   const grade = gradeForScore(total);

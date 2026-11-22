@@ -3,7 +3,7 @@ import { Shell, GradeBadge } from "@/components/pl/Shell";
 import { reportList, againstCount, allReportsQuery } from "@/lib/reports";
 import { useQuery } from "@tanstack/react-query";
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
-import { percentileRank } from "@/lib/engine/scoring";
+import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Report } from "@/lib/report-types";
 
 export const Route = createFileRoute("/compare")({
@@ -27,11 +27,13 @@ function Compare() {
   const { data: sourceReports = reportList() } = useQuery(allReportsQuery);
   const rs = usePolicyReports(sourceReports);
   const { active } = useHousePolicy();
-  const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.by_category)))];
+  const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.by_category).filter((k) => (r.score.weights[k] ?? 0) > 0)))];
+  const rank = (r: Report) => sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, rs.map((s) => ({ overall: s.score.overall, sector: asSector(s.meta.sector) })));
+  const mixed = new Set(rs.map((r) => asSector(r.meta.sector))).size > 1;
   const rows: Row[] = [
     { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },
-    { l: "Percentile rank", v: (r) => percentileRank(r.score.overall, rs.map(s => s.score.overall)), show: (r) => `${percentileRank(r.score.overall, rs.map(s => s.score.overall))}`, higher: true },
-    ...cats.map((c) => ({ l: c, v: (r: Report) => r.score.by_category[c] ?? null, show: (r: Report) => `${r.score.by_category[c] ?? "—"}`, higher: true })),
+    { l: "Percentile rank", v: (r) => rank(r).rank, show: (r) => `${rank(r).rank}${rank(r).label.startsWith("within") ? " (in sector)" : " (all)"}`, higher: true },
+    ...cats.map((c) => ({ l: c, v: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] ?? null : null), show: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? `${r.score.by_category[c] ?? "—"} · ${r.score.weights[c]}%` : "—"), higher: true })),
     { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
     { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
     { l: "Key-person risk", v: (r) => lvl[r.key_person.dependency_level], show: (r) => r.key_person.dependency_level, higher: false },
@@ -43,10 +45,11 @@ function Compare() {
         <h1 className="text-3xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-2 text-muted-foreground">The better value in each row is highlighted.</p>
         <p className="mt-2 text-sm text-muted-foreground">Scored with: {active.name}</p>
+        {mixed && <p className="mt-2 text-sm text-muted-foreground">These companies are in different sectors, so their area weights differ. <Link to="/methodology" hash="sector-profiles" className="text-brand hover:underline">See sector profiles</Link>.</p>}
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
           <table className="w-full min-w-[480px] text-sm">
             <thead><tr className="border-b"><th className="px-4 py-4" />{rs.map((r) => (
-              <th key={r.meta.ticker} className="px-4 py-4 text-center"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="text-xs font-normal text-muted-foreground">{r.meta.company}</span></Link></th>
+              <th key={r.meta.ticker} className="px-4 py-4 text-center"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="text-xs font-normal text-muted-foreground">{r.meta.company}</span><span className="rounded-full border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]}</span></Link></th>
             ))}</tr></thead>
             <tbody>{rows.map((row) => {
               const vals = rs.map(row.v).filter((x): x is number => x !== null);

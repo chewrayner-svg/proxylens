@@ -1,3 +1,4 @@
+import { parseSic } from "./sector";
 import { secGet, htmlToPages, type Filing } from "./edgar.server";
 import { rechunkPages, governanceCandidates, partIIIHasGovernance, incorporation, selectGovernancePages, sourceLabel, UK_ID, type Submissions } from "./sources";
 
@@ -29,6 +30,7 @@ export async function fetchSecSource(ticker: string, agent: string, onStep?: Ste
       company: row.name, ticker: ticker.toUpperCase(), cik, form: c.form, filing_date: c.filing_date, url, pages: selected,
       source_type: c.source_type, source_label: sourceLabel(c.source_type, c.form, c.filing_date),
       incorporation: incorporation(subs), exchange: row.exchange ?? "",
+      sic: parseSic(subs.sic), sic_description: subs.sicDescription ?? "",
     };
   }
   throw new Error(`${row.name}'s annual report refers to a proxy statement that is not yet filed. You can upload the annual report instead.`);

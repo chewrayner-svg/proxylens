@@ -17,7 +17,7 @@ import { getReport, formatDate, formatPay, scoreTone, reportRowQuery, allReports
 import { useHousePolicy, usePolicyReports } from "@/lib/house-policy/context";
 import { evaluateReport, type PolicyReport } from "@/lib/house-policy/evaluate";
 import { DEFAULT_POLICY } from "@/lib/house-policy/policy";
-import { percentileRank } from "@/lib/engine/scoring";
+import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 
 export const Route = createFileRoute("/report/$ticker")({
@@ -332,7 +332,7 @@ function ReportView({ r: source }: { r: Report }) {
         </Link>
         <Header r={r} />
         <div className="space-y-2 text-sm"><p>Scored with: <strong>{r.scored_with}</strong></p>{!r.facts_ready && <p className="text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}{active.id !== "default" && r.facts_ready && <p className="text-muted-foreground">Grade {baseline.score.grade} → {r.score.grade} under your policy{r.policy_changes.length ? ` because: ${r.policy_changes.join("; ")}.` : "."}</p>}</div>
-        {ranks && <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{percentileRank(r.score.overall, ranks.map((item) => item.score.overall))}</strong> · among {ranks.length} analysed companies</p>}
+        {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
         <Button asChild variant="outline" className="w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>
             View relationship map
@@ -453,6 +453,12 @@ function Header({ r }: { r: Report }) {
           {r.meta.source_label && (
             <p className="mt-3 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>
           )}
+          <p className="mt-3">
+            <Link to="/methodology" hash="sector-profiles" className="inline-flex flex-wrap items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">
+              Scored under: {SECTOR_LABELS[asSector(r.meta.sector)]} profile
+              {r.meta.sic ? <span className="font-normal text-muted-foreground">(SIC {r.meta.sic}{r.meta.sic_description ? ` ${r.meta.sic_description}` : ""})</span> : !r.meta.sector ? <span className="font-normal text-muted-foreground">(industry code pending re-analysis)</span> : null}
+            </Link>
+          </p>
           {r.meta.incorporation && (
             <p className="mt-2 text-sm text-muted-foreground">
               Incorporated in: <span className="font-medium text-foreground">{r.meta.incorporation}</span>
@@ -481,7 +487,7 @@ function Header({ r }: { r: Report }) {
 function Bars({ r }: { r: Report }) {
   return (
     <ul className="space-y-4">
-      {Object.entries(r.score.by_category).map(([k, v], i) => {
+      {Object.entries(r.score.by_category).filter(([k]) => (r.score.weights[k] ?? 0) > 0).map(([k, v], i) => {
         const t = scoreTone(v);
         return (
           <li key={k}>

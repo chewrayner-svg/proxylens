@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATEGORIES, WEIGHTS } from '../engine/scoring';
+import { CATEGORIES, WEIGHTS, RISK_CATEGORY, SAFETY_CATEGORY } from '../engine/scoring';
 export const RULES = [
   { id: 'independence', name: 'Board independence', area: 'Board', thresholds: { minimum_pct: 67, high_below_pct: 50 }, severity: 'medium' },
   { id: 'chair', name: 'CEO / chair separation', area: 'Board', thresholds: { independent_chair_required: 0 }, severity: 'medium' },
@@ -18,12 +18,24 @@ export const RULES = [
   { id: 'pay_design', name: 'Pay design (qualitative)', area: 'Pay', thresholds: {}, severity: 'high' },
   { id: 'related_party', name: 'Related-party judgement (qualitative)', area: 'Conflicts', thresholds: {}, severity: 'high' },
   { id: 'responsiveness', name: 'Board responsiveness (qualitative)', area: 'Responsiveness', thresholds: {}, severity: 'medium' },
+  { id: 'risk_committee', name: 'Dedicated board risk committee', area: RISK_CATEGORY, thresholds: {}, severity: 'high' },
+  { id: 'risk_chair_independent', name: 'Independent risk committee chair', area: RISK_CATEGORY, thresholds: {}, severity: 'medium' },
+  { id: 'risk_expert', name: 'Named risk expert on the board (strength only)', area: RISK_CATEGORY, thresholds: {}, severity: 'low' },
+  { id: 'cro_access', name: 'Chief Risk Officer access to the board', area: RISK_CATEGORY, thresholds: {}, severity: 'medium' },
+  { id: 'risk_adjusted_pay', name: 'Risk-adjusted incentive pay', area: RISK_CATEGORY, thresholds: {}, severity: 'medium' },
+  { id: 'regulatory_enforcement', name: 'Regulatory enforcement action', area: RISK_CATEGORY, thresholds: {}, severity: 'high' },
+  { id: 'safety_committee', name: 'Board safety & operations committee', area: SAFETY_CATEGORY, thresholds: {}, severity: 'medium' },
+  { id: 'safety_in_pay', name: 'Safety or quality in incentive pay', area: SAFETY_CATEGORY, thresholds: {}, severity: 'low' },
+  { id: 'safety_event', name: 'Major safety or environmental event', area: SAFETY_CATEGORY, thresholds: {}, severity: 'high' },
 ] as const;
 export const riskSeverity = z.enum(['high', 'medium', 'low']);
+function defaultRules() { return Object.fromEntries(RULES.map(r => [r.id, { enabled: true, thresholds: { ...r.thresholds } as Record<string, number>, severity: riskSeverity.parse(r.severity), preserve_ai_severity: true }])); }
 export const policySchema = z.object({
-  version: z.literal(1), id: z.string().min(1).max(100), name: z.string().trim().min(1).max(80), founder_friendly_when_outperforming: z.boolean(),
-  rules: z.record(z.string(), z.object({ enabled: z.boolean(), thresholds: z.record(z.string(), z.number().finite().min(0).max(10000)), severity: riskSeverity, preserve_ai_severity: z.boolean() })),
-  weights: z.record(z.string(), z.number().min(0).max(100)), grades: z.object({ A: z.number().min(0).max(100), B: z.number().min(0).max(100), C: z.number().min(0).max(100), D: z.number().min(0).max(100) }),
+  version: z.literal(1), id: z.string().min(1).max(100), name: z.string().trim().min(1).max(80), founder_friendly_when_outperforming: z.boolean(), sector_profiles: z.boolean().default(true),
+  // Older saved/shared policies lack newer rules; fill missing ones from defaults before validating.
+  rules: z.preprocess(r => r && typeof r === 'object' && !Array.isArray(r) ? { ...defaultRules(), ...r } : r, z.record(z.string(), z.object({ enabled: z.boolean(), thresholds: z.record(z.string(), z.number().finite().min(0).max(10000)), severity: riskSeverity, preserve_ai_severity: z.boolean() }))),
+  // Older saved/shared policies predate the sector areas: fill them with 0 so they stay valid.
+  weights: z.preprocess(w => w && typeof w === 'object' && !Array.isArray(w) ? { [RISK_CATEGORY]: 0, [SAFETY_CATEGORY]: 0, ...w } : w, z.record(z.string(), z.number().min(0).max(100))), grades: z.object({ A: z.number().min(0).max(100), B: z.number().min(0).max(100), C: z.number().min(0).max(100), D: z.number().min(0).max(100) }),
   votes: z.object({ director: z.array(z.string()), board: z.array(z.string()), pay: z.array(z.string()), auditor: z.array(z.string()), pay_minimum_severity: riskSeverity }),
 }).superRefine((p, ctx) => {
   if (CATEGORIES.some(c => !(c in p.weights)) || Object.keys(p.weights).some(c => !CATEGORIES.some(k => k === c)) || Math.abs(Object.values(p.weights).reduce((a,b)=>a+b,0) - 100) > 0.001) ctx.addIssue({ code: 'custom', message: 'Area weights must sum to 100%.' });
@@ -41,10 +53,10 @@ export const policySchema = z.object({
 });
 export type HousePolicy = z.infer<typeof policySchema>;
 export const DEFAULT_POLICY: HousePolicy = {
-  version: 1, id: 'default', name: 'ProxyLens default', founder_friendly_when_outperforming: false,
-  rules: Object.fromEntries(RULES.map(r => [r.id, { enabled: true, thresholds: { ...r.thresholds }, severity: riskSeverity.parse(r.severity), preserve_ai_severity: true }])),
+  version: 1, id: 'default', name: 'ProxyLens default', founder_friendly_when_outperforming: false, sector_profiles: true,
+  rules: defaultRules(),
   weights: { ...WEIGHTS }, grades: { A: 90, B: 80, C: 70, D: 60 },
-  votes: { director: ['tenure','overboarding','attendance'], board: ['independence','chair','founder_control','dual_class','staggered','supermajority','poison_pill','special_meeting','written_consent','succession','key_person','activist','tsr','responsiveness'], pay: ['pay_design','say_on_pay','tsr'], auditor: ['auditor_tenure','non_audit_fees'], pay_minimum_severity: 'medium' },
+  votes: { director: ['tenure','overboarding','attendance'], board: ['independence','chair','founder_control','dual_class','staggered','supermajority','poison_pill','special_meeting','written_consent','succession','key_person','activist','tsr','responsiveness','risk_committee','risk_chair_independent','regulatory_enforcement','safety_committee','safety_event'], pay: ['pay_design','say_on_pay','tsr','risk_adjusted_pay'], auditor: ['auditor_tenure','non_audit_fees'], pay_minimum_severity: 'medium' },
 };
 const owner: HousePolicy = structuredClone(DEFAULT_POLICY);
 owner.id = 'owner'; owner.name = 'Long-term owner / founder-friendly'; owner.founder_friendly_when_outperforming = true;

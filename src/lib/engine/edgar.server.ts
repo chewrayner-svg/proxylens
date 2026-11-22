@@ -1,3 +1,4 @@
+import { parseSic } from "./sector";
 // Port of app/edgar.py for the Worker runtime (no BeautifulSoup: regex-based equivalent).
 export type Filing = {
   company: string;
@@ -11,6 +12,8 @@ export type Filing = {
   source_label?: string;
   incorporation?: string;
   exchange?: string;
+  sic?: number | null;
+  sic_description?: string;
 };
 
 export async function secGet(url: string, userAgent: string) {
@@ -42,6 +45,8 @@ export async function latestProxyUrl(cik: string, userAgent: string) {
   const j = (await (
     await secGet(`https://data.sec.gov/submissions/CIK${cik}.json`, userAgent)
   ).json()) as {
+    sic?: string | number;
+    sicDescription?: string;
     filings: {
       recent: {
         form: string[];
@@ -62,6 +67,8 @@ export async function latestProxyUrl(cik: string, userAgent: string) {
   return {
     form: "DEF 14A",
     filing_date: date,
+    sic: j.sic ?? null,
+    sic_description: j.sicDescription ?? "",
     url: `https://www.sec.gov/Archives/edgar/data/${parseInt(cik, 10)}/${acc}/${document}`,
   };
 }
@@ -193,7 +200,7 @@ export async function fetchLatestProxy(
   const p = await latestProxyUrl(cik, userAgent);
   await onStep?.(`Found ${company}'s ${p.form} filed ${p.filing_date}. Downloading…`);
   const html = await (await secGet(p.url, userAgent)).text();
-  return { company, ticker: ticker.toUpperCase(), cik, ...p, pages: htmlToPages(html) };
+  return { company, ticker: ticker.toUpperCase(), cik, ...p, sic: parseSic(p.sic), pages: htmlToPages(html) };
 }
 
 export const textWithPageMarkers = (f: Filing) =>
