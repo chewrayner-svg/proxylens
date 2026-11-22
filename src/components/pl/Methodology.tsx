@@ -4,6 +4,7 @@ import { RULES, DEFAULT_POLICY } from "@/lib/house-policy/policy";
 import { POLICY, SECTOR_POLICY_NAMES } from "@/lib/engine/policy";
 import { PENALTY_POINTS as P, STRUCTURAL_PENALTIES as SP } from "@/lib/engine/scoring";
 import { asSector, SECTOR_LABELS } from "@/lib/engine/sector";
+import { PolicyCard, PolicyIntro } from "@/components/pl/PolicyCard";
 import type { Report } from "@/lib/report-types";
 
 const ind = RULES.find((r) => r.id === "independence")?.thresholds as Record<string, number> | undefined;
@@ -28,6 +29,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
         <AccordionItem value="policy">
           <AccordionTrigger className="text-base">Governance policy (12 rules){active.id !== DEFAULT_POLICY.id ? ` · ${active.name}` : ""}</AccordionTrigger>
           <AccordionContent>
+            <PolicyIntro />
             {active.id !== DEFAULT_POLICY.id && JSON.stringify(active.rules) !== JSON.stringify(DEFAULT_POLICY.rules) && <p className="mb-3 text-sm text-muted-foreground">Your policy changes some thresholds — see My policy.</p>}
             <dl className="grid gap-4 sm:grid-cols-2">
               {showConductBenchmark && (
@@ -41,10 +43,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
                 </div>
               )}
               {POLICY.filter(([name]) => !SECTOR_POLICY_NAMES.includes(name)).map(([name, rule]) => (
-                <div key={name} className="rounded-lg bg-muted/50 p-4">
-                  <dt className="font-medium">{name}</dt>
-                  <dd className="mt-1 text-sm text-muted-foreground">{rule}</dd>
-                </div>
+                <PolicyCard key={name} name={name} rule={rule} />
               ))}
             </dl>
           </AccordionContent>

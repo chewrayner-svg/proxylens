@@ -19,3 +19,22 @@ export const POLICY: [string, string][] = [
 ];
 export const policyText = () => POLICY.map(([n, r]) => `- ${n}: ${r}`).join("\n");
 export const SECTOR_POLICY_NAMES = ["Risk oversight (financials)", "Safety & operations (industrial)"];
+// Maps each plain-English policy card to the house-policy rule ids it switches on/off.
+export const POLICY_RULE_IDS: Record<string, string[]> = {
+  "Board independence": ["independence"],
+  "Chair and CEO": ["chair"],
+  "Director tenure": ["tenure"],
+  "Overboarding": ["overboarding"],
+  "Attendance": ["attendance"],
+  "Pay for performance": ["pay_design"],
+  "Control and shareholder rights": ["founder_control", "dual_class", "staggered", "supermajority", "poison_pill", "special_meeting", "written_consent"],
+  "Related-party transactions": ["related_party"],
+  "Auditor": ["auditor_tenure", "non_audit_fees"],
+  "Key-person risk": ["key_person", "succession"],
+  "Responsiveness": ["responsiveness"],
+  "Outcomes: cumulative TSR": ["tsr"],
+  "Outcomes: activist involvement": ["activist"],
+  "Outcomes: say-on-pay support": ["say_on_pay"],
+  "Risk oversight (financials)": ["risk_committee", "risk_chair_independent", "risk_expert", "cro_access", "risk_adjusted_pay", "regulatory_enforcement"],
+  "Safety & operations (industrial)": ["safety_committee", "safety_in_pay", "safety_event"],
+};

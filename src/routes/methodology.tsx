@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Shell } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
 import { reportList } from "@/lib/reports";
+import { PolicyCard } from "@/components/pl/PolicyCard";
 import { POLICY, SECTOR_POLICY_NAMES } from "@/lib/engine/policy";
 import { WEIGHTS, SCORING_VERSION, CATEGORIES, SECTOR_WEIGHTS } from "@/lib/engine/scoring";
 import { SECTOR_LABELS, SIC_MAPPING, type Sector } from "@/lib/engine/sector";
@@ -60,7 +61,7 @@ function SectorProfiles() {
       </dl>
       <p className="text-sm text-muted-foreground">Everything else, or an unknown code, uses <strong className="text-foreground">General</strong>.</p>
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
-        {POLICY.filter(([name]) => SECTOR_POLICY_NAMES.includes(name)).map(([name, rule]) => <div key={name} className="rounded-lg bg-muted/50 p-4"><dt className="font-medium">{name}</dt><dd className="mt-1 text-muted-foreground">{rule}</dd></div>)}
+        {POLICY.filter(([name]) => SECTOR_POLICY_NAMES.includes(name)).map(([name, rule]) => <PolicyCard key={name} name={name} rule={rule} />)}
       </dl>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[560px] text-sm">
