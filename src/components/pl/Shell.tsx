@@ -31,7 +31,11 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
       <main className="flex-1">{children}</main>
       <footer className="border-t bg-muted/40">
         <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          ProxyLens is a prototype built at Code the Change, Oxford. Analysis is AI-generated from public SEC filings and is not investment advice. Always check the source filing.
+          <p>ProxyLens is a prototype built at Code the Change, Oxford. Analysis is AI-generated from public SEC filings and is not investment advice. Always check the source filing.</p>
+          <nav className="mt-3 flex gap-4">
+            <Link to="/terms" className="underline-offset-4 hover:underline">Terms &amp; Conditions</Link>
+            <Link to="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link>
+          </nav>
         </div>
       </footer>
     </div>
