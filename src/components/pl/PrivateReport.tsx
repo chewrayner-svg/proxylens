@@ -69,7 +69,7 @@ export function PrivateReportView({ report, capabilityId }: { report: PrivateRep
             )}
           </div>
         </header>
-        <ReportMenu sections={[["Summary", "summary"], ["Questions", "questions"], ["Findings", "findings"], ...(r.people.length ? [["People", "people"] as [string,string]] : []), ["Methodology", "methodology"]]} />
+        <ReportMenu sections={[["Summary", "summary"], ["Findings", "findings"], ...(r.people.length ? [["People", "people"] as [string,string]] : []), ["Methodology", "methodology"], ["Questions", "questions"]]} />
         {r.source === "companies-house" ? (
           <p className="text-sm text-muted-foreground">
             Source: Companies House public register. Contains public sector information licensed
@@ -199,14 +199,6 @@ export function PrivateReportView({ report, capabilityId }: { report: PrivateRep
             </div>
           </section>
         )}
-        <section id="questions">
-          <h2 className="text-xl font-semibold">Questions to ask the founders</h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-5">
-            {r.questions.map((q) => (
-              <li key={q}><GlossaryContent>{q}</GlossaryContent></li>
-            ))}
-          </ol>
-        </section>
         <section id="methodology" className="border-t pt-6">
           <h2 className="text-xl font-semibold">Methodology</h2>
           <p className="mt-3 text-sm text-muted-foreground">
@@ -231,6 +223,14 @@ export function PrivateReportView({ report, capabilityId }: { report: PrivateRep
               </li>
             ))}
           </ul>
+        </section>
+        <section id="questions" className="border-t pt-6">
+          <h2 className="text-xl font-semibold">Questions to ask the founders</h2>
+          <ol className="mt-4 list-decimal space-y-3 pl-5">
+            {r.questions.map((q) => (
+              <li key={q}><GlossaryContent>{q}</GlossaryContent></li>
+            ))}
+          </ol>
         </section>
         <PrintDetails isPrivate source={r.source === "companies-house" ? `Companies House · company ${r.company_number ?? ""}` : "Confidential uploaded document"} date={r.meta.generated_at} />
       </div>

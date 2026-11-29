@@ -20,7 +20,7 @@ export function createLlm(config: LlmConfig = {}): Llm {
   const provider = config.provider ?? "mock";
   if (provider === "mock") return createMockLlm(config.mockDelayMs ?? 300);
   if (provider === "anthropic") {
-    if (!config.anthropicApiKey) throw new Error("ANTHROPIC_API_KEY is required for LLM_PROVIDER=anthropic");
+    if (!config.anthropicApiKey) throw new Error("An Anthropic API key is required for LLM_PROVIDER=anthropic");
     return createAnthropicLlm({
       apiKey: config.anthropicApiKey,
       model: config.anthropicModel,

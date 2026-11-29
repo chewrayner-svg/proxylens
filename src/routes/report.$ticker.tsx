@@ -370,7 +370,7 @@ function ReportView({ r: source }: { r: Report }) {
           All reports
         </Link>
         <Header r={r} />
-        <ReportMenu sections={[["Summary", "summary"], ["How to vote", "votes"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"]]} />
+        <ReportMenu sections={[["Summary", "summary"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"], ["How to vote", "votes"]]} />
         <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
         {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}
         {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
@@ -391,9 +391,6 @@ function ReportView({ r: source }: { r: Report }) {
           </Section>
         </div>
         {r.outcomes && <OutcomesView r={r} />}
-        <Section title="How to vote" id="votes">
-          {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
-        </Section>
         <Findings r={r} showAll={showAllFindings} onShowAll={setShowAllFindings} />
         <FollowThread ticker={r.meta.ticker} flags={r.flags} />
         <PublicChatter ticker={r.meta.ticker} />
@@ -402,6 +399,9 @@ function ReportView({ r: source }: { r: Report }) {
         </Section>
         <Section title="Methodology" id="methodology">
           <Methodology report={r} />
+        </Section>
+        <Section title="How to vote" id="votes">
+          {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
         </Section>
         <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
