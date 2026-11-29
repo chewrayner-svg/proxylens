@@ -27,6 +27,7 @@ import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
 import { FollowThread } from "@/components/pl/FollowThread";
+import { PublicChatter } from "@/components/PublicChatter";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
@@ -395,6 +396,7 @@ function ReportView({ r: source }: { r: Report }) {
         </Section>
         <Findings r={r} showAll={showAllFindings} onShowAll={setShowAllFindings} />
         <FollowThread ticker={r.meta.ticker} flags={r.flags} />
+        <PublicChatter ticker={r.meta.ticker} />
         <Section title="Board of directors" id="board">
           <Board r={r} />
         </Section>
