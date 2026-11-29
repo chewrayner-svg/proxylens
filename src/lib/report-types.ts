@@ -20,7 +20,7 @@ export interface Report {
   flags: Flag[];
   proposals: Proposal[];
   outcomes?: Outcomes;
-  score: { overall: number; grade: string; weights: Record<string, number>; by_category: Record<string, number>; board_independence_pct: number; directors_total: number; directors_independent: number };
+  score: { overall: number; grade: string; weights: Record<string, number>; by_category: Record<string, number>; coverage?: import('./coverage').ScoreCoverage; board_independence_pct: number; directors_total: number; directors_independent: number };
   meta: { company: string; ticker: string; form: string; filing_date: string; url: string; pages: number; model: string; seconds: number; citations_verified: number; citations_total: number; scoring_version?: number; source_type?: import("./engine/sources").SourceType; source_label?: string; incorporation?: string; exchange?: string; sector?: import("./engine/sector").Sector; sic?: number | null; sic_description?: string };
   policy: { name: string; rule: string }[];
 }

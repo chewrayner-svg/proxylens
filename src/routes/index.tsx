@@ -126,11 +126,11 @@ function Home() {
                     <div className="mt-1 text-lg font-semibold">{r.meta.company}</div>
                     <div className="mt-1 text-sm text-muted-foreground">{r.meta.form} filed {formatDate(r.meta.filing_date)}</div>
                   </div>
-                  <GradeBadge grade={r.score.grade} />
+                  <GradeBadge grade={r.score.grade} coverage={r.score.coverage} />
                 </div>
                 <div className="mt-6 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl font-semibold tabular-nums">{r.score.overall}<span className="text-base text-muted-foreground">/100</span></span>
+                    <span className="text-3xl font-semibold tabular-nums">{r.score.coverage?.assessed === 0 ? '—' : r.score.overall}<span className="text-base text-muted-foreground">/100</span></span>
                     <span className="rounded-full bg-bad/10 px-2.5 py-1 text-xs font-medium text-bad">{highCount(r)} high-risk findings</span>
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground" />

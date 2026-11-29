@@ -157,6 +157,8 @@ export async function analyseMain(f: Filing, key: string, onProgress?: Progress,
     ...citationCounts(result),
   };
   result.policy = POLICY.map(([name, rule]) => ({ name, rule }));
+  // Main reports are visible before facts arrive; missing areas must not inflate that early grade.
+  result.score = evaluateReport(result as Report, DEFAULT_POLICY).score;
   return result as Report;
 }
 

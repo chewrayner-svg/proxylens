@@ -3,6 +3,7 @@ import { CATEGORIES, pyRound, PENALTY_POINTS, STRUCTURAL_PENALTIES as SP, RISK_C
 import { asSector, effectiveWeights, type Sector } from '../engine/sector';
 import { DEFAULT_POLICY, RULES, type HousePolicy } from './policy';
 import { verifiedValue as value, type EvidenceFact, factsCompatible, withV3Defaults } from './facts';
+import { applyCoverage, assessedPublicAreas } from '../coverage';
 export type PolicyFlag = Flag & { rule_id: string; director_name?: string; penalty?: number };
 export type PolicyProposal = Proposal & { triggered_rules: string[]; director_votes: { name: string; guidance: 'For' | 'Against'; triggered_rules: string[] }[] };
 export type PolicyReport = Omit<Report, "flags" | "proposals"> & { flags: PolicyFlag[]; proposals: PolicyProposal[]; scored_with: string; policy_changes: string[]; facts_ready: boolean; score: Report['score'] & { sector: Sector; sector_profile_applied: boolean } };
@@ -26,7 +27,12 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
   const sector_profile_applied = policy.sector_profiles !== false;
   const weights = policyWeights(policy, sector);
   const facts = report.facts && factsCompatible(report.facts_meta) ? withV3Defaults(report.facts) : undefined;
-  if (!facts) return { ...report, score: { ...report.score, sector, sector_profile_applied }, flags: report.flags.map(f => ({ ...f, rule_id: '' })), proposals: report.proposals.map(p => ({ ...p, triggered_rules: [], director_votes: [] })), scored_with: 'ProxyLens default (facts pending)', policy_changes: [], facts_ready: false };
+  if (!facts) {
+    const covered = applyCoverage(report.score.by_category, weights, assessedPublicAreas(report, undefined, report.flags));
+    const overall = pyRound(covered.raw);
+    const grade = !covered.coverage.assessed ? '—' : overall >= policy.grades.A ? 'A' : overall >= policy.grades.B ? 'B' : overall >= policy.grades.C ? 'C' : overall >= policy.grades.D ? 'D' : 'E';
+    return { ...report, score: { ...report.score, overall, grade, weights, by_category: covered.by_category, coverage: covered.coverage, sector, sector_profile_applied }, flags: report.flags.map(f => ({ ...f, rule_id: '' })), proposals: report.proposals.map(p => ({ ...p, triggered_rules: [], director_votes: [] })), scored_with: 'ProxyLens default (facts pending)', policy_changes: [], facts_ready: false };
+  }
   const flags: PolicyFlag[] = [];
   const tsr = value(facts.tsr);
   const outperforming = tsr !== null && tsr.company_tsr > tsr.peer_group_tsr;
@@ -103,8 +109,9 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
     by[f.category] = (by[f.category] ?? 100) - (f.verified ? penalty : Math.floor(penalty/2));
   }
   for (const c of scored) by[c] = Math.max(0,Math.min(100,(by[c] ?? 100)+(strengths.has(c)?6:0)));
-  const overall = pyRound(scored.reduce((s,c)=>s+(by[c]??0)*(weights[c]??0),0)/100);
-  const grade = overall >= policy.grades.A ? 'A' : overall >= policy.grades.B ? 'B' : overall >= policy.grades.C ? 'C' : overall >= policy.grades.D ? 'D' : 'E';
+  const covered = applyCoverage(by, weights, assessedPublicAreas(report, facts, flags));
+  const overall = pyRound(covered.raw);
+  const grade = !covered.coverage.assessed ? '—' : overall >= policy.grades.A ? 'A' : overall >= policy.grades.B ? 'B' : overall >= policy.grades.C ? 'C' : overall >= policy.grades.D ? 'D' : 'E';
   const risk = flags.filter(f=>f.severity !== 'positive');
   const namedVotes = directors.map(d=>{
     const isGovernanceChair = (value(d.committee_chair_roles) ?? []).some(c=>/governance|nominat/i.test(c));
@@ -131,5 +138,5 @@ export function evaluateReport(report: Report, policy: HousePolicy): PolicyRepor
     if (!sector_profile_applied && sector !== 'default') changes.push('Sector profile off');
     if (JSON.stringify(policy.grades)!==JSON.stringify(DEFAULT_POLICY.grades)) changes.push('Grade bands modified');
   }
-  return { ...report, flags:flags.sort((a,b)=>(severityRank[b.severity]??0)-(severityRank[a.severity]??0)), proposals, score:{ ...report.score, overall, grade, weights, sector, sector_profile_applied, by_category:by, board_independence_pct: knownIndependent ? pct : report.score.board_independence_pct, directors_total:directors.length, directors_independent:knownIndependent ? independent : report.score.directors_independent }, scored_with:policy.name, policy_changes:changes, facts_ready:true };
+  return { ...report, flags:flags.sort((a,b)=>(severityRank[b.severity]??0)-(severityRank[a.severity]??0)), proposals, score:{ ...report.score, overall, grade, weights, sector, sector_profile_applied, by_category:covered.by_category, coverage:covered.coverage, board_independence_pct: knownIndependent ? pct : report.score.board_independence_pct, directors_total:directors.length, directors_independent:knownIndependent ? independent : report.score.directors_independent }, scored_with:policy.name, policy_changes:changes, facts_ready:true };
 }

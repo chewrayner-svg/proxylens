@@ -43,6 +43,8 @@
 - [x] Any listed company: search, SEC source finder, UK plc via Companies House, upload fallback, map on new sources
 
 # Demo report UX (unpublished)
+- [x] Exclude unassessed areas from all report scores and add grey Not assessed states, coverage badges and provisional grades.
+- [x] Verify coverage in report/home/Compare at desktop and phone widths; 351 tests pass. Balanced TSLA C/74 (9/9), NVDA C/76 (8/8) unchanged; AAPL stays B, 83→82 (7/8, responsiveness unassessed); Kweichow provisional C/79 (3/8). Rules, deductions and weights unchanged; not published.
 - [x] Normalize multilingual quote verification across all sources, retaining English compatibility.
 - [x] Reverify X-KWEICHOW from the re-uploaded PDF without new analysis: 7/7 original citations; verified seven-seat board composition; Balanced A/91, high independence risk and medium trademark royalty conflict.
 - [x] Add labelled English quote translations, without using translations as evidence; Kweichow translations checked in the live report, with private-capability authorization and no shared private-text cache.

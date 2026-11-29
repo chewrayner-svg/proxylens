@@ -10,13 +10,15 @@ import { Shell, GradeBadge } from "./Shell";
 import type { PrivateReport } from "@/lib/private/types";
 import { PRIVATE_POLICY } from "@/lib/private/policy";
 import { QuoteTranslation, QuoteTranslations } from "./QuoteTranslation";
+import { privateScore } from '@/lib/private/scoring';
 const severityStyle = {
   high: "border-l-bad",
   medium: "border-l-warn",
   low: "border-l-brand",
   positive: "border-l-good",
 };
-export function PrivateReportView({ report: r, capabilityId }: { report: PrivateReport; capabilityId?: string }) {
+export function PrivateReportView({ report, capabilityId }: { report: PrivateReport; capabilityId?: string }) {
+  const r = { ...report, score: privateScore(report.flags, report.score.weights) };
   const [showAll, setShowAll] = useState(false);
   const takeaways = takeawayFindings(r.flags);
   const scopes = glossaryScopes(r.flags.flatMap(f => [f.title, f.explanation]));
@@ -31,7 +33,7 @@ export function PrivateReportView({ report: r, capabilityId }: { report: Private
           <p className="font-semibold text-brand">Fictional sample for demonstration</p>
         )}
         <header id="summary" className="flex flex-col gap-6 border-b pb-8 sm:flex-row">
-          <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" />
+          <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" coverage={r.score.coverage} />
           <div className="min-w-0">
             <h1 className="break-words text-3xl font-semibold">{r.title}</h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -91,21 +93,24 @@ export function PrivateReportView({ report: r, capabilityId }: { report: Private
         <section>
           <h2 className="text-xl font-semibold">Scores by area</h2>
           <div className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-            {Object.entries(r.score.by_category).map(([category, value]) => (
+            {Object.entries(r.score.weights).filter(([, weight]) => weight > 0).map(([category]) => {
+              const value = r.score.by_category[category];
+              return (
               <div key={category}>
                 <div className="mb-2 flex justify-between text-sm">
-                  <span>
+                  <span className={value === undefined ? 'text-muted-foreground' : ''}>
                     {category} · {r.score.weights[category]}%
                   </span>
-                  <strong>{value}</strong>
+                  <strong className={value === undefined ? 'text-muted-foreground' : ''}>{value ?? 'Not assessed'}</strong>
                 </div>
                 <progress
-                  className={`h-2 w-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-current ${value >= 80 ? "text-good" : value >= 60 ? "text-warn" : "text-bad"}`}
+                  className={`h-2 w-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-current ${value === undefined ? 'text-muted-foreground' : value >= 80 ? "text-good" : value >= 60 ? "text-warn" : "text-bad"}`}
                   max={100}
-                  value={value}
+                  value={value ?? 0}
                 />
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
         <section id="findings">

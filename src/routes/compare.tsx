@@ -28,13 +28,13 @@ function Compare() {
   const { data: sourceReports = reportList() } = useQuery(allReportsQuery);
   const rs = usePolicyReports(sourceReports);
   const { active } = useHousePolicy();
-  const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.by_category).filter((k) => (r.score.weights[k] ?? 0) > 0)))];
+  const cats = [...new Set(rs.flatMap((r) => Object.keys(r.score.weights).filter((k) => (r.score.weights[k] ?? 0) > 0)))];
   const rank = (r: Report) => sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, rs.map((s) => ({ overall: s.score.overall, sector: asSector(s.meta.sector) })));
   const mixed = new Set(rs.map((r) => asSector(r.meta.sector))).size > 1;
   const rows: Row[] = [
-    { l: "Overall score", v: (r) => r.score.overall, show: (r) => `${r.score.overall}`, higher: true },
+    { l: "Overall score", v: (r) => r.score.coverage?.assessed === 0 ? null : r.score.overall, show: (r) => r.score.coverage?.assessed === 0 ? 'Not assessed' : `${r.score.overall}`, higher: true },
     { l: "Percentile rank", v: (r) => rank(r).rank, show: (r) => `${rank(r).rank}${rank(r).label.startsWith("within") ? " (in sector)" : " (all)"}`, higher: true },
-    ...cats.map((c) => ({ l: c, v: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] ?? null : null), show: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? `${r.score.by_category[c] ?? "—"} · ${r.score.weights[c]}%` : "—"), higher: true })),
+    ...cats.map((c) => ({ l: c, v: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] ?? null : null), show: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] === undefined ? 'Not assessed' : `${r.score.by_category[c]} · ${r.score.weights[c]}%` : "—"), higher: true })),
     { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
     { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
     { l: "Key-person risk", v: (r) => lvl[r.key_person.dependency_level], show: (r) => r.key_person.dependency_level, higher: false },
@@ -50,7 +50,7 @@ function Compare() {
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
           <table className="table-fixed text-sm" style={{ width: `${220 + rs.length * 150}px` }}>
             <thead><tr className="border-b"><th className="w-[220px] px-4 py-4 text-left" />{rs.map((r) => (
-              <th key={r.meta.ticker} className="w-[150px] px-4 py-4 text-center align-top"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} /><span className="font-semibold">{r.meta.ticker}</span><span className="line-clamp-2 text-xs font-normal text-muted-foreground">{r.meta.company}</span><span className="rounded-full border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]}</span></Link></th>
+              <th key={r.meta.ticker} className="w-[150px] px-4 py-4 text-center align-top"><Link to="/report/$ticker" params={{ ticker: r.meta.ticker }} className="inline-flex flex-col items-center gap-2 hover:opacity-80"><GradeBadge grade={r.score.grade} coverage={r.score.coverage} /><span className="font-semibold">{r.meta.ticker}</span><span className="line-clamp-2 text-xs font-normal text-muted-foreground">{r.meta.company}</span><span className="rounded-full border px-2 py-0.5 text-[11px] font-normal text-muted-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]}</span></Link></th>
             ))}</tr></thead>
             <tbody>{rows.map((row) => {
               const vals = rs.map(row.v).filter((x): x is number => x !== null);
@@ -61,7 +61,7 @@ function Compare() {
                   <td className="px-4 py-3 text-left align-middle font-medium">{row.l}</td>
                   {rs.map((r) => {
                     const win = !tie && row.v(r) === best;
-                    return <td key={r.meta.ticker} className="px-4 py-3 text-center align-middle capitalize tabular-nums"><span className={`inline-block whitespace-nowrap rounded-md px-2.5 py-1 ${win ? "bg-good/10 font-semibold text-good" : ""}`}>{row.show(r)}</span></td>;
+                    return <td key={r.meta.ticker} className="px-4 py-3 text-center align-middle capitalize tabular-nums"><span className={`inline-block whitespace-nowrap rounded-md px-2.5 py-1 ${row.v(r) === null ? 'text-muted-foreground' : win ? "bg-good/10 font-semibold text-good" : ""}`}>{row.show(r)}</span></td>;
                   })}
                 </tr>
               );

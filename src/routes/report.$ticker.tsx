@@ -472,7 +472,7 @@ function Header({ r }: { r: Report }) {
   return (
     <Card className="animate-fade-up">
       <div id="summary" className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" />
+        <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" coverage={r.score.coverage} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="text-3xl font-semibold tracking-tight">{r.meta.company}</h1>
@@ -537,22 +537,23 @@ function Header({ r }: { r: Report }) {
 function Bars({ r }: { r: Report }) {
   return (
     <ul className="space-y-4">
-      {Object.entries(r.score.by_category).filter(([k]) => (r.score.weights[k] ?? 0) > 0).map(([k, v], i) => {
-        const t = scoreTone(v);
+      {Object.entries(r.score.weights).filter(([, weight]) => weight > 0).map(([k], i) => {
+        const v = r.score.by_category[k];
+        const t = v === undefined ? undefined : scoreTone(v);
         return (
           <li key={k}>
             <div className="mb-1.5 flex justify-between text-sm">
-              <span className="font-medium">
+              <span className={v === undefined ? 'font-medium text-muted-foreground' : 'font-medium'}>
                 <GlossaryContent>{k}</GlossaryContent>{" "}
                 <span className="font-normal text-muted-foreground">· {r.score.weights[k]}%</span>
               </span>
-              <span className={`font-semibold tabular-nums ${toneText[t]}`}>{v}</span>
+              <span className={`font-semibold tabular-nums ${t ? toneText[t] : 'text-muted-foreground'}`}>{v ?? 'Not assessed'}</span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-              <div
+              {t && v !== undefined && <div
                 className={`animate-bar h-full rounded-full ${toneBg[t]}`}
                 style={{ width: `${v}%`, animationDelay: `${i * 70}ms` }}
-              />
+              />}
             </div>
           </li>
         );

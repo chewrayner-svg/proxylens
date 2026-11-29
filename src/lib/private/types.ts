@@ -13,6 +13,7 @@ export const privateFlagSchema = z.object({
 });
 export type PrivateFlag = z.infer<typeof privateFlagSchema>;
 export type PrivateScore = {
+  coverage?: import('../coverage').ScoreCoverage;
   overall: number;
   grade: string;
   weights: Record<string, number>;

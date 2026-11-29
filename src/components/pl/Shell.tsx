@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
+import type { ScoreCoverage } from '@/lib/coverage';
 
 export function Logo() {
   return (
@@ -92,11 +93,22 @@ export function GradeBadge({
   grade,
   score,
   size = "sm",
+  coverage,
 }: {
   grade: string;
   score?: number;
   size?: "sm" | "lg";
+  coverage?: ScoreCoverage | undefined;
 }) {
+  if (coverage) return (
+    <div className={size === 'lg' ? 'flex max-w-full flex-wrap items-center gap-4' : 'flex max-w-36 flex-col items-center gap-2'}>
+      <GradeBadge grade={coverage.assessed ? grade : '—'} {...(coverage.assessed && score !== undefined ? { score } : {})} size={size} />
+      <div className="max-w-44 space-y-1 text-center">
+        <span className="inline-block rounded-md border bg-muted/50 px-2 py-1 text-xs font-normal leading-relaxed text-muted-foreground">Coverage: {coverage.assessed} of {coverage.total} areas assessed</span>
+        {coverage.provisional && <span className="block text-xs font-semibold text-muted-foreground">Provisional</span>}
+      </div>
+    </div>
+  );
   const cls =
     {
       A: "bg-grade-a text-on-grade",
