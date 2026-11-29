@@ -60,3 +60,5 @@ use the editor.
 - Fresh analyses save the main report as done with facts_pending_at, then add verified facts (same prompt over three parallel page slices, merged one row per field preferring verified non-null values) alongside the relationship map; the marker suppresses duplicate fact upgrades and drives polling.
 - Preserve original scripts through shared exact quote normalization; retain English compatibility. Batch Claude-only translations by public report or private capability ID; never score translations or cache private evidence.
 - Centralize assessed-area averaging in coverage.ts so missing evidence cannot inflate any report grade.
+
+- The research agent in src/lib/agent is ported verbatim; files carry @ts-nocheck because they predate this strict tsconfig. Live runs stream NDJSON from /api/agent-run (DeepSeek, falling back to Claude Haiku on key 2, 16-call budget) and never affect scores.

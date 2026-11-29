@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 export type ToolCall = {
   id: string;
   name: string;

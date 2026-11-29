@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 export type Seed = { id: string; flag: string };
 
 export type StepEvent = {

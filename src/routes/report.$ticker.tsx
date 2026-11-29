@@ -26,6 +26,7 @@ import { DEFAULT_POLICY } from "@/lib/house-policy/policy";
 import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
+import { FollowThread } from "@/components/pl/FollowThread";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
@@ -393,6 +394,7 @@ function ReportView({ r: source }: { r: Report }) {
           {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
         </Section>
         <Findings r={r} showAll={showAllFindings} onShowAll={setShowAllFindings} />
+        <FollowThread ticker={r.meta.ticker} flags={r.flags} />
         <Section title="Board of directors" id="board">
           <Board r={r} />
         </Section>

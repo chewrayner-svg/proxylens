@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import { createEdgar, normalize, type Edgar } from "../edgar/index.js";
 import type { Edge, Finding, Seed, Severity } from "./types.js";
 import { isEdge, type FilingMeta, type SummaryContext } from "./summaries.js";

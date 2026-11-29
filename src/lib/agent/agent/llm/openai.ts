@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import type { Llm, Msg, ToolCall } from "./types.js";
 
 function asInput(value: unknown): Record<string, unknown> {

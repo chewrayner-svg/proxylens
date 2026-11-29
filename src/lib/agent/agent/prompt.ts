@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import type { Seed } from "./types";
 
 export const SYSTEM_PROMPT = `You are a governance analyst working for institutional investors. ProxyLens has read a company's proxy statement and raised red flags ("seeds"). Your job is to follow the thread: gather primary-source evidence from SEC EDGAR filings that bears on each seed. You do not score, grade or recommend votes; ProxyLens's own rules do the judging. You only gather evidence.

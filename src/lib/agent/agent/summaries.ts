@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import type { Edge, Finding } from "./types.js";
 
 export type FilingMeta = { company: string; form: string; filedAt: string; url: string };

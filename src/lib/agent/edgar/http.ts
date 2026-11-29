@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 export function createSecFetch(
   userAgent: string,
   fetchImpl: typeof fetch = fetch,

@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import type { Edgar } from "../edgar/index.js";
 import { SYSTEM_PROMPT, userPrompt } from "./prompt.js";
 import { summarizeFinding, summarizeRejected, summarizeToolCall, summarizeToolResult } from "./summaries.js";

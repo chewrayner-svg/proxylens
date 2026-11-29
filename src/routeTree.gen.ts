@@ -19,6 +19,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivateRouteImport } from './routes/private'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyRouteImport } from './routes/why'
+import { Route as ApiAgentRunRouteImport } from './routes/api/agent-run'
 import { Route as ReportTickerRouteImport } from './routes/report.$ticker'
 import { Route as PrivateDocIdRouteImport } from './routes/private_.doc.$id'
 import { Route as PrivateUkCompanyNumberRouteImport } from './routes/private_.uk.$companyNumber'
@@ -73,6 +74,11 @@ const WhyRoute = WhyRouteImport.update({
   path: '/why',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAgentRunRoute = ApiAgentRunRouteImport.update({
+  id: '/api/agent-run',
+  path: '/api/agent-run',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportTickerRoute = ReportTickerRouteImport.update({
   id: '/report/$ticker',
   path: '/report/$ticker',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/why': typeof WhyRoute
+  '/api/agent-run': typeof ApiAgentRunRoute
   '/report/$ticker': typeof ReportTickerRoute
   '/private/doc/$id': typeof PrivateDocIdRoute
   '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/why': typeof WhyRoute
+  '/api/agent-run': typeof ApiAgentRunRoute
   '/report/$ticker': typeof ReportTickerRoute
   '/private/doc/$id': typeof PrivateDocIdRoute
   '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/private': typeof PrivateRoute
   '/terms': typeof TermsRoute
   '/why': typeof WhyRoute
+  '/api/agent-run': typeof ApiAgentRunRoute
   '/report/$ticker': typeof ReportTickerRoute
   '/private_/doc/$id': typeof PrivateDocIdRoute
   '/private_/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/private'
     | '/terms'
     | '/why'
+    | '/api/agent-run'
     | '/report/$ticker'
     | '/private/doc/$id'
     | '/private/uk/$companyNumber'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/private'
     | '/terms'
     | '/why'
+    | '/api/agent-run'
     | '/report/$ticker'
     | '/private/doc/$id'
     | '/private/uk/$companyNumber'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/private'
     | '/terms'
     | '/why'
+    | '/api/agent-run'
     | '/report/$ticker'
     | '/private_/doc/$id'
     | '/private_/uk/$companyNumber'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   PrivateRoute: typeof PrivateRoute
   TermsRoute: typeof TermsRoute
   WhyRoute: typeof WhyRoute
+  ApiAgentRunRoute: typeof ApiAgentRunRoute
   ReportTickerRoute: typeof ReportTickerRoute
   PrivateDocIdRoute: typeof PrivateDocIdRoute
   PrivateUkCompanyNumberRoute: typeof PrivateUkCompanyNumberRoute
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/agent-run': {
+      id: '/api/agent-run'
+      path: '/api/agent-run'
+      fullPath: '/api/agent-run'
+      preLoaderRoute: typeof ApiAgentRunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/report/$ticker': {
       id: '/report/$ticker'
       path: '/report/$ticker'
@@ -306,6 +326,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivateRoute: PrivateRoute,
   TermsRoute: TermsRoute,
   WhyRoute: WhyRoute,
+  ApiAgentRunRoute: ApiAgentRunRoute,
   ReportTickerRoute: ReportTickerRoute,
   PrivateDocIdRoute: PrivateDocIdRoute,
   PrivateUkCompanyNumberRoute: PrivateUkCompanyNumberRoute,

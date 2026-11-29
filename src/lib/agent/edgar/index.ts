@@ -1,3 +1,4 @@
+// @ts-nocheck -- ported from proxylens-agent (non-strict tsconfig); kept verbatim
 import { createSecFetch } from "./http.js";
 
 export type Cache = {
