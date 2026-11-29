@@ -1,0 +1,1 @@
+- Ported verbatim; files carry @ts-nocheck because they predate the strict tsconfig. Live runs stream NDJSON from /api/agent-run (DeepSeek, Claude Haiku key-2 fallback, 16-call budget) and never affect scores.
