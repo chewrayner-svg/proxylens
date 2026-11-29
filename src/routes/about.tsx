@@ -9,6 +9,8 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "What ProxyLens does, how its agent and rules work, what to try, the business model and honest limitations, in under two minutes." },
       { property: "og:title", content: "About ProxyLens" },
       { property: "og:description", content: "The agent gathers, the rules judge: governance grades with every finding quoted from the filing." },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://proxylens.lovable.app/about" },
     ],
     links: [{ rel: "canonical", href: "https://proxylens.lovable.app/about" }],

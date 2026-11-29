@@ -62,7 +62,7 @@ const TIMELINE = [
 ];
 
 export const Route = createFileRoute("/backtest/SMCI")({
-  head: () => ({ meta: [{ title: "Backtest: Super Micro Computer (SMCI) · ProxyLens" }, { name: "description", content: "Point-in-time ProxyLens runs on Super Micro's 2022–2023 proxies, and what happened next." }] }),
+  head: () => ({ meta: [{ title: "Backtest: Super Micro Computer (SMCI) · ProxyLens" }, { name: "description", content: "Point-in-time ProxyLens runs on Super Micro's 2022–2023 proxies, and what happened next." }, { property: "og:title", content: "Backtest: Super Micro Computer (SMCI) · ProxyLens" }, { property: "og:description", content: "Point-in-time governance findings from Super Micro's 2022–2023 proxy filings." }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }] }),
   component: BacktestPage,
 });
 

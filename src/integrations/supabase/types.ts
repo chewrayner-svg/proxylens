@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_sec_budget: {
+        Row: {
+          id: number
+          next_at: string
+        }
+        Insert: {
+          id?: number
+          next_at?: string
+        }
+        Update: {
+          id?: number
+          next_at?: string
+        }
+        Relationships: []
+      }
       director_votes: {
         Row: {
           abstain: number
@@ -262,12 +277,34 @@ export type Database = {
         }
         Relationships: []
       }
+      sec_response_cache: {
+        Row: {
+          expires_at: string
+          fetched_at: string
+          payload: Json
+          url: string
+        }
+        Insert: {
+          expires_at?: string
+          fetched_at?: string
+          payload: Json
+          url: string
+        }
+        Update: {
+          expires_at?: string
+          fetched_at?: string
+          payload?: Json
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       claim_register_request: { Args: never; Returns: boolean }
+      reserve_accounting_sec_request: { Args: never; Returns: string }
       save_network_snapshot: { Args: { payload: Json }; Returns: undefined }
     }
     Enums: {
