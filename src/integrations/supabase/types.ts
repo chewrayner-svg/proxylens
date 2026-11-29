@@ -247,6 +247,59 @@ export type Database = {
         }
         Relationships: []
       }
+      report_investigations: {
+        Row: {
+          created_at: string
+          depth: number
+          error: string | null
+          id: string
+          parent_id: string | null
+          report_url: string
+          result: Json | null
+          seed: Json
+          status: string
+          ticker: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          depth: number
+          error?: string | null
+          id: string
+          parent_id?: string | null
+          report_url: string
+          result?: Json | null
+          seed: Json
+          status?: string
+          ticker: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          depth?: number
+          error?: string | null
+          id?: string
+          parent_id?: string | null
+          report_url?: string
+          result?: Json | null
+          seed?: Json
+          status?: string
+          ticker?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_investigations_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "report_investigations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           created_at: string
@@ -304,6 +357,17 @@ export type Database = {
     }
     Functions: {
       claim_register_request: { Args: never; Returns: boolean }
+      claim_report_investigation: {
+        Args: {
+          p_id: string
+          p_parent_id: string
+          p_report_url: string
+          p_seed: Json
+          p_ticker: string
+          p_title: string
+        }
+        Returns: Json
+      }
       reserve_accounting_sec_request: { Args: never; Returns: string }
       save_network_snapshot: { Args: { payload: Json }; Returns: undefined }
     }

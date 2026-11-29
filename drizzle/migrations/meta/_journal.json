@@ -64,6 +64,13 @@
       "when": 1795968366110,
       "tag": "0008_accounting_sec_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795969073848,
+      "tag": "0009_dig_deeper_investigations",
+      "breakpoints": true
     }
   ]
 }

@@ -17,10 +17,11 @@ function fallbackLlm(creds: AgentCreds, onSwitch: () => void): Llm {
   let current = primary ?? backup;
   if (!current) throw new Error("No model credentials configured");
   return {
-    get name() { return current!.name; },
+    get name() { return current?.name ?? "Unavailable"; },
     async next(req) {
       try {
-        return await current!.next(req);
+        if (!current) throw new Error("No model credentials configured");
+        return await current.next(req);
       } catch (e) {
         if (current === primary && backup) { current = backup; onSwitch(); return current.next(req); }
         throw e;
@@ -40,4 +41,14 @@ export async function runAgentStream(ticker: string, seeds: Seed[], creds: Agent
     edgar: createEdgar({ userAgent: creds.secUserAgent }),
     onStep: (event: StepEvent) => emit({ kind: "step", event }),
   });
+}
+
+export async function runSingleInvestigation(ticker: string, seed: Seed, creds: AgentCreds, emit: (line: import('./investigation').InvestigationMessage) => void): Promise<Result> {
+  const { observeInvestigation } = await import('./investigation-observer.server');
+  const { INVESTIGATION_LIMITS } = await import('./investigation');
+  const llm = fallbackLlm(creds, () => emit({ kind: 'provider', provider: 'Claude Haiku (fallback)' }));
+  emit({ kind: 'provider', provider: creds.deepseekKey ? 'DeepSeek' : 'Claude Haiku' });
+  const observed = observeInvestigation(llm, createEdgar({ userAgent: creds.secUserAgent }), emit);
+  return runAgent({ ticker, seeds: [seed], budget: { toolCalls: INVESTIGATION_LIMITS.calls, seconds: 150 },
+    llm: observed.llm, edgar: observed.edgar, onStep: observed.onStep });
 }

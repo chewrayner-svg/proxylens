@@ -24,6 +24,8 @@ import { EDGE_TYPES } from "@/lib/network/types";
 import type { EdgeType, Network, BuildMeta } from "@/lib/network/types";
 import { findConflicts } from "@/lib/network/conflicts";
 import { normalisePerson } from "@/lib/network/resolution";
+import { getInvestigations } from '@/lib/investigation.functions';
+import { mergeInvestigationNetwork } from '@/lib/investigation';
 const Graph = lazy(() => import("@/components/network/RelationshipGraph"));
 const options = queryOptions({
   queryKey: ["relationship-network"],
@@ -67,16 +69,22 @@ const labels: Record<EdgeType, string> = {
   major_holder_of: "Major holders",
 };
 function MapPage() {
-  const { data: network } = useSuspenseQuery(options);
+  const { data: savedNetwork } = useSuspenseQuery(options);
   const { data: reports = [] } = useQuery(allReportsQuery);
   const qc = useQueryClient();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const tickers = [
-    ...new Set([...reports.map((r) => r.meta.ticker), ...network.builds.map((b) => b.ticker)]),
+    ...new Set([...reports.map((r) => r.meta.ticker), ...savedNetwork.builds.map((b) => b.ticker)]),
   ].sort();
   const selected =
     search.companies === undefined ? tickers : search.companies.split(",").filter(Boolean);
+  const investigations = useQuery({ queryKey: ['investigation-map', selected.join(',')],
+    queryFn: async () => (await Promise.all(selected.map(ticker => getInvestigations({ data: { ticker } })))).flat(),
+    staleTime: 60000,
+  });
+  const research = useMemo(() => mergeInvestigationNetwork(savedNetwork, investigations.data ?? []), [savedNetwork, investigations.data]);
+  const network = research.network;
   const [conflictsOnly, setConflictsOnly] = useState(false),
     [types, setTypes] = useState<EdgeType[]>([...EDGE_TYPES]),
     [query, setQuery] = useState(""),
@@ -95,8 +103,8 @@ function MapPage() {
     }),
     [network, search.companies, reports],
   );
-  const flags = useMemo(() => findConflicts(scoped), [scoped]);
-  const conflictEdges = useMemo(() => new Set(flags.flatMap((f) => f.edge_ids)), [flags]);
+  const flags = useMemo(() => findConflicts({ ...scoped, edges: scoped.edges.filter(e => !e.id.startsWith('research:')) }), [scoped]);
+  const conflictEdges = useMemo(() => new Set([...flags.flatMap((f) => f.edge_ids), ...scoped.edges.filter(e => e.id.startsWith('research:') && e.edge_type !== 'affiliated_with').map(e => e.id)]), [flags, scoped]);
   const visible = useMemo<Network>(
     () => ({
       ...scoped,
@@ -280,6 +288,7 @@ function MapPage() {
                   highlight={highlight}
                   focus={focus}
                   onSelect={openNode}
+                  pulseNodeIds={research.addedNodeIds}
                 />
               </Suspense>
             </ClientOnly>

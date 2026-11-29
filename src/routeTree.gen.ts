@@ -23,6 +23,7 @@ import { Route as WhyRouteImport } from './routes/why'
 import { Route as ApiAgentRunRouteImport } from './routes/api/agent-run'
 import { Route as BacktestSMCIRouteImport } from './routes/backtest.SMCI'
 import { Route as ReportTickerRouteImport } from './routes/report.$ticker'
+import { Route as ApiPublicInvestigateRouteImport } from './routes/api/public/investigate'
 import { Route as DebugXbrlTickerRouteImport } from './routes/debug.xbrl.$ticker'
 import { Route as PrivateDocIdRouteImport } from './routes/private_.doc.$id'
 import { Route as PrivateUkCompanyNumberRouteImport } from './routes/private_.uk.$companyNumber'
@@ -97,6 +98,11 @@ const ReportTickerRoute = ReportTickerRouteImport.update({
   path: '/report/$ticker',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInvestigateRoute = ApiPublicInvestigateRouteImport.update({
+  id: '/api/public/investigate',
+  path: '/api/public/investigate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DebugXbrlTickerRoute = DebugXbrlTickerRouteImport.update({
   id: '/debug/xbrl/$ticker',
   path: '/debug/xbrl/$ticker',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/api/agent-run': typeof ApiAgentRunRoute
   '/backtest/SMCI': typeof BacktestSMCIRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/api/public/investigate': typeof ApiPublicInvestigateRoute
   '/debug/xbrl/$ticker': typeof DebugXbrlTickerRoute
   '/private/doc/$id': typeof PrivateDocIdRoute
   '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/api/agent-run': typeof ApiAgentRunRoute
   '/backtest/SMCI': typeof BacktestSMCIRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/api/public/investigate': typeof ApiPublicInvestigateRoute
   '/debug/xbrl/$ticker': typeof DebugXbrlTickerRoute
   '/private/doc/$id': typeof PrivateDocIdRoute
   '/private/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/api/agent-run': typeof ApiAgentRunRoute
   '/backtest/SMCI': typeof BacktestSMCIRoute
   '/report/$ticker': typeof ReportTickerRoute
+  '/api/public/investigate': typeof ApiPublicInvestigateRoute
   '/debug/xbrl/$ticker': typeof DebugXbrlTickerRoute
   '/private_/doc/$id': typeof PrivateDocIdRoute
   '/private_/uk/$companyNumber': typeof PrivateUkCompanyNumberRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/api/agent-run'
     | '/backtest/SMCI'
     | '/report/$ticker'
+    | '/api/public/investigate'
     | '/debug/xbrl/$ticker'
     | '/private/doc/$id'
     | '/private/uk/$companyNumber'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/api/agent-run'
     | '/backtest/SMCI'
     | '/report/$ticker'
+    | '/api/public/investigate'
     | '/debug/xbrl/$ticker'
     | '/private/doc/$id'
     | '/private/uk/$companyNumber'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/agent-run'
     | '/backtest/SMCI'
     | '/report/$ticker'
+    | '/api/public/investigate'
     | '/debug/xbrl/$ticker'
     | '/private_/doc/$id'
     | '/private_/uk/$companyNumber'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   ApiAgentRunRoute: typeof ApiAgentRunRoute
   BacktestSMCIRoute: typeof BacktestSMCIRoute
   ReportTickerRoute: typeof ReportTickerRoute
+  ApiPublicInvestigateRoute: typeof ApiPublicInvestigateRoute
   DebugXbrlTickerRoute: typeof DebugXbrlTickerRoute
   PrivateDocIdRoute: typeof PrivateDocIdRoute
   PrivateUkCompanyNumberRoute: typeof PrivateUkCompanyNumberRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportTickerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/investigate': {
+      id: '/api/public/investigate'
+      path: '/api/public/investigate'
+      fullPath: '/api/public/investigate'
+      preLoaderRoute: typeof ApiPublicInvestigateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/debug/xbrl/$ticker': {
       id: '/debug/xbrl/$ticker'
       path: '/debug/xbrl/$ticker'
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentRunRoute: ApiAgentRunRoute,
   BacktestSMCIRoute: BacktestSMCIRoute,
   ReportTickerRoute: ReportTickerRoute,
+  ApiPublicInvestigateRoute: ApiPublicInvestigateRoute,
   DebugXbrlTickerRoute: DebugXbrlTickerRoute,
   PrivateDocIdRoute: PrivateDocIdRoute,
   PrivateUkCompanyNumberRoute: PrivateUkCompanyNumberRoute,

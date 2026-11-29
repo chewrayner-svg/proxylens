@@ -28,6 +28,7 @@ import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
 import { FollowThread } from "@/components/pl/FollowThread";
 import { PublicChatter } from "@/components/PublicChatter";
+import { DigDeeperButton, DigDeeperProvider } from "@/components/pl/DigDeeper";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
@@ -359,6 +360,7 @@ function ReportView({ r: source }: { r: Report }) {
   const ranks = cohort ? [...scoredCohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
   return (
     <QuoteTranslations report={source} reference={{ source: "public", id: source.meta.ticker }}>
+    <DigDeeperProvider key={source.meta.ticker + source.meta.url} ticker={source.meta.ticker} reportUrl={source.meta.url}>
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
         <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={voteTakeaway(r.proposals)} voteTarget="votes" onFindings={() => setShowAllFindings(true)} />
@@ -406,6 +408,7 @@ function ReportView({ r: source }: { r: Report }) {
         <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
     </Shell>
+    </DigDeeperProvider>
     </QuoteTranslations>
   );
 }
@@ -677,6 +680,7 @@ function FlagCard({ x, url, scopes }: { x: Flag; url: string; scopes: Set<string
       </p>
       <Quote text={x.evidence_quote} />
       <Verified ok={x.verified} page={x.page} url={url} />
+      <DigDeeperButton flag={x} />
     </article>
   );
 }

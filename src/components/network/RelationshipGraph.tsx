@@ -11,6 +11,7 @@ type MapLink = {
   conflict: boolean;
   label: string;
   verified: boolean;
+  researchInterlock: boolean;
 };
 export default function RelationshipGraph({
   network,
@@ -18,18 +19,30 @@ export default function RelationshipGraph({
   highlight,
   onSelect,
   focus,
+  pulseNodeIds = [],
 }: {
   network: Network;
   conflictEdges: Set<string>;
   highlight: string[];
   onSelect: (id: string) => void;
   focus: string | null;
+  pulseNodeIds?: string[];
 }) {
   const host = useRef<HTMLDivElement>(null),
     graph = useRef<ForceGraphMethods<MapNode, MapLink> | undefined>(undefined);
   const [width, setWidth] = useState(800),
     [hover, setHover] = useState<string | null>(null);
   const [palette, setPalette] = useState<Record<string, string>>({});
+  const [pulsing, setPulsing] = useState<Set<string>>(new Set());
+  const seenPulse = useRef(new Set<string>());
+  useEffect(() => {
+    const fresh = pulseNodeIds.filter(id => !seenPulse.current.has(id));
+    if (!fresh.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    fresh.forEach(id => seenPulse.current.add(id));
+    setPulsing(new Set(fresh));
+    const timer = setTimeout(() => setPulsing(new Set()), 2400);
+    return () => clearTimeout(timer);
+  }, [pulseNodeIds.join('|')]);
   const data = useMemo(() => {
     const degree = new Map<string, number>();
     for (const e of network.edges) {
@@ -51,6 +64,7 @@ export default function RelationshipGraph({
       conflict: conflictEdges.has(e.id),
       label: e.label,
       verified: e.verified,
+      researchInterlock: e.id.startsWith('research:') && e.edge_type === 'affiliated_with',
     }));
     return { nodes, links };
   }, [network, conflictEdges]);
@@ -65,7 +79,7 @@ export default function RelationshipGraph({
     const css = getComputedStyle(el);
     setPalette(
       Object.fromEntries(
-        ["canvas", "person", "org", "company", "edge", "conflict"].map((k) => [
+        ["canvas", "person", "org", "company", "edge", "conflict", "interlock"].map((k) => [
           k,
           css.getPropertyValue("--map-" + k).trim(),
         ]),
@@ -85,7 +99,8 @@ export default function RelationshipGraph({
   return (
     <div
       ref={host}
-      className="relative h-[560px] w-full overflow-hidden sm:h-[640px]"
+      className="relative w-full overflow-hidden"
+      style={{ height: width < 640 ? 560 : 640 }}
       aria-label="Relationship graph"
     >
       {palette["canvas"] && (
@@ -116,11 +131,11 @@ export default function RelationshipGraph({
               palette[n.kind === "company" ? "company" : n.kind === "person" ? "person" : "org"] ??
               "";
             ctx.fill();
-            if (selected.has(n.id) || hover === n.id) {
+            if (selected.has(n.id) || hover === n.id || pulsing.has(n.id)) {
               ctx.strokeStyle = palette["conflict"] ?? "";
               ctx.lineWidth = 2 / scale;
               ctx.beginPath();
-              ctx.arc(x, y, radius + 4 / scale, 0, 2 * Math.PI);
+              ctx.arc(x, y, radius + (pulsing.has(n.id) ? 5 + Math.sin(Date.now() / 150) * 3 : 4) / scale, 0, 2 * Math.PI);
               ctx.stroke();
             }
             if (n.kind === "company" || scale > 1.8 || hover === n.id || selected.has(n.id)) {
@@ -137,7 +152,7 @@ export default function RelationshipGraph({
             ctx.arc(n.x ?? 0, n.y ?? 0, 12 + Math.sqrt(n.degree), 0, 2 * Math.PI);
             ctx.fill();
           }}
-          linkColor={(l) => palette[l.conflict ? "conflict" : "edge"] ?? ""}
+          linkColor={(l) => palette[l.researchInterlock ? 'interlock' : l.conflict ? "conflict" : "edge"] ?? ""}
           linkWidth={(l) => (l.conflict ? 2.2 : 0.65)}
           linkLineDash={(l) => (l.verified ? null : [3, 3])}
           onNodeClick={(n) => onSelect(n.id)}
