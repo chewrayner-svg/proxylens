@@ -9,17 +9,18 @@ import { ExternalLink, ShieldCheck, AlertTriangle } from "lucide-react";
 import { Shell, GradeBadge } from "./Shell";
 import type { PrivateReport } from "@/lib/private/types";
 import { PRIVATE_POLICY } from "@/lib/private/policy";
+import { QuoteTranslation, QuoteTranslations } from "./QuoteTranslation";
 const severityStyle = {
   high: "border-l-bad",
   medium: "border-l-warn",
   low: "border-l-brand",
   positive: "border-l-good",
 };
-export function PrivateReportView({ report: r }: { report: PrivateReport }) {
+export function PrivateReportView({ report: r, capabilityId }: { report: PrivateReport; capabilityId?: string }) {
   const [showAll, setShowAll] = useState(false);
   const takeaways = takeawayFindings(r.flags);
   const scopes = glossaryScopes(r.flags.flatMap(f => [f.title, f.explanation]));
-  return (
+  const content = (
     <Shell>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
         <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={r.questions[0] ?? "No founder question provided"} voteTarget="questions" isPrivate onFindings={() => setShowAll(true)} />
@@ -132,6 +133,7 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
                   <>
                     <blockquote className="border-l-2 border-brand/40 pl-3 text-sm italic">
                       “{f.evidence_quote}”
+                      <QuoteTranslation text={f.evidence_quote} />
                     </blockquote>
                     <p className={f.verified ? "text-xs text-good" : "text-xs text-bad"}>
                       {f.verified ? "Quote verified" : "Quote not verified — check source"} · page /
@@ -229,4 +231,5 @@ export function PrivateReportView({ report: r }: { report: PrivateReport }) {
       </div>
     </Shell>
   );
+  return capabilityId ? <QuoteTranslations report={r} reference={{ source: "private", id: capabilityId }}>{content}</QuoteTranslations> : content;
 }

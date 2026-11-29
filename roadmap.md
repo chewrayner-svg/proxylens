@@ -43,6 +43,9 @@
 - [x] Any listed company: search, SEC source finder, UK plc via Companies House, upload fallback, map on new sources
 
 # Demo report UX (unpublished)
+- [x] Normalize multilingual quote verification across all sources, retaining English compatibility.
+- [x] Reverify X-KWEICHOW from the re-uploaded PDF without new analysis: 7/7 original citations; verified seven-seat board composition; Balanced A/91, high independence risk and medium trademark royalty conflict.
+- [x] Add labelled English quote translations, without using translations as evidence; Kweichow translations checked in the live report, with private-capability authorization and no shared private-text cache.
 - [x] Add data-derived takeaways, examples, sticky sections and focused findings to all report types.
 - [x] Add accessible glossary, lens-preserving sharing and browser-print layout.
 - [x] Run full tests and verify TSLA, MNSO and Gymshark at desktop/phone widths; 249 tests pass, clean build, touch/focus tooltips and existing fictional private report checked; about 10 minutes, unpublished.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { norm, verifyQuote } from '../engine/scoring';
+import { normalizeQuote, verifyQuote } from '../engine/scoring';
 import { numberInText } from '../engine/outcomes';
 export const FACTS_VERSION = 3;
 const fact = <T extends z.ZodTypeAny>(value: T) => z.object({ value: value.nullable(), evidence_quote: z.string(), page: z.number().int().nonnegative(), verified: z.boolean().optional() });
@@ -20,7 +20,7 @@ export type EvidenceFact<T = unknown> = { value: T | null; evidence_quote: strin
 export function verifiedValue<T>(f: EvidenceFact<T>): T | null { return f.verified ? f.value : null; }
 export function verifyFacts(input: unknown, pages: string[], filingYear?: number): PublicFacts {
   const facts = factsSchema.parse(input);
-  const normalized = pages.map(norm);
+  const normalized = pages.map(normalizeQuote);
   const walk = (v: unknown) => {
     if (!v || typeof v !== 'object') return;
     if ('evidence_quote' in v && 'page' in v) {

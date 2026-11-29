@@ -1,7 +1,7 @@
 import { sectorForSic, SECTOR_LABELS } from "./sector";
 // Port of app/analyzer.py: Claude call (streamed), citation verification and scoring.
 import { POLICY, policyText } from "./policy";
-import { CATEGORIES, SEVERITIES, score, norm, verifyQuote, SCORING_VERSION, OUTCOMES_CATEGORY } from "./scoring";
+import { CATEGORIES, SEVERITIES, score, normalizeQuote, verifyQuote, SCORING_VERSION, OUTCOMES_CATEGORY } from "./scoring";
 import { outcomesSchema, verifyOutcomes, outcomesFlags } from "./outcomes";
 import { textWithPageMarkers, type Filing } from "./edgar.server";
 import { extractPublicFacts } from "../house-policy/facts.server";
@@ -121,7 +121,7 @@ export async function analyseMain(f: Filing, key: string, onProgress?: Progress,
   const { result, model } = await callClaude(f, key, onProgress, secondKey);
   if (f.source_type && f.source_type !== "proxy") result.proposals = [];
   await onProgress?.("Verifying citations against the filing...");
-  const pagesNorm = f.pages.map(norm);
+  const pagesNorm = f.pages.map(normalizeQuote);
   result.outcomes = verifyOutcomes(outcomesSchema.parse(result.outcomes), f.pages);
   result.flags = result.flags.filter((flag: { category: string }) => flag.category !== OUTCOMES_CATEGORY);
   for (const fl of result.flags)
@@ -180,6 +180,6 @@ function citationCounts(result: { flags: { evidence_quote: string; page: number;
   const quotes = [...result.flags, result.key_person, ...result.outcomes.activism];
   if (result.outcomes.tsr) quotes.push(result.outcomes.tsr);
   if (result.outcomes.say_on_pay) quotes.push(result.outcomes.say_on_pay);
-  const unique = new Map(quotes.map((item) => [`${item.page}:${norm(item.evidence_quote)}`, item]));
+  const unique = new Map(quotes.map((item) => [`${item.page}:${normalizeQuote(item.evidence_quote)}`, item]));
   return { citations_verified: [...unique.values()].filter((item) => item.verified).length, citations_total: unique.size };
 }

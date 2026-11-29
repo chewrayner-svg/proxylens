@@ -2,7 +2,7 @@ import { publicExtractionJson } from "../engine/public-extraction.server";
 import { MODELS } from "../engine/models";
 import { secGet, htmlToPages, textWithPageMarkers } from "../engine/edgar.server";
 import type { Filing } from "../engine/edgar.server";
-import { norm, verifyQuote } from "../engine/scoring";
+import { normalizeQuote, verifyQuote } from "../engine/scoring";
 import { extractionSchema, electionSchema, providerSchema } from "./types";
 import type { Entity, Org, Edge, Extraction, Vote } from "./types";
 import { entityId, normalisePerson, normaliseOrg } from "./resolution";
@@ -57,7 +57,7 @@ export async function toSnapshot(
   }
   const company = await org(filing.company, filing.ticker);
   if (!company) throw new Error("The company identity was missing.");
-  const pages = filing.pages.map(norm);
+  const pages = filing.pages.map(normalizeQuote);
   let total = 0,
     verified = 0;
   async function edge(

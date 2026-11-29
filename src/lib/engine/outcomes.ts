@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Flag, Outcomes, OutcomeEvidence } from "../report-types";
-import { norm, OUTCOMES_CATEGORY, verifyQuote } from "./scoring";
+import { normalizeQuote, OUTCOMES_CATEGORY, verifyQuote } from "./scoring";
 
 const evidence = { evidence_quote: z.string().min(1), page: z.number().int().min(1) };
 export const outcomesSchema = z.object({
@@ -11,12 +11,12 @@ export const outcomesSchema = z.object({
 
 /** Check numeric table cells too: a valid narrative quote alone cannot substantiate invented TSR. */
 export function numberInText(value: number, text: string) {
-  const tokens = text.replace(/,/g, "").match(/\d+(?:\.\d+)?/g) ?? [];
+  const tokens = normalizeQuote(text).replace(/,/g, "").match(/\d+(?:\.\d+)?/g) ?? [];
   return tokens.some((token) => Number(token) === value);
 }
 
 export function verifyOutcomes(outcomes: Outcomes, pages: string[]): Outcomes {
-  const normalized = pages.map(norm);
+  const normalized = pages.map(normalizeQuote);
   const verify = (item: OutcomeEvidence, numbers: number[] = []) => {
     [item.verified, item.page] = verifyQuote(item.evidence_quote, item.page, normalized);
     const text = pages[item.page - 1] ?? "";

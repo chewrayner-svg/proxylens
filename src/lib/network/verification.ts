@@ -1,4 +1,4 @@
-import { norm, verifyQuote } from "../engine/scoring";
+import { norm, normalizeQuote, verifyQuote } from "../engine/scoring";
 import type { Election } from "./types";
 export function supportPercent(votesFor: number, votesAgainst: number): number | null {
   return votesFor + votesAgainst > 0 ? (100 * votesFor) / (votesFor + votesAgainst) : null;
@@ -26,7 +26,7 @@ export function verifyElection(e: Election, pages: string[]): [boolean, number] 
       const counts = /^\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)(?=\s|$)/.exec(row);
       const ok =
         counts !== null && values.every((value, index) => Number(counts[index + 1]) === value);
-      const [quoteOK] = verifyQuote(e.evidence_quote, e.page, pages.map(norm));
+      const [quoteOK] = verifyQuote(e.evidence_quote, e.page, pages.map(normalizeQuote));
       if (ok && quoteOK) return [true, i + 1];
     }
   }

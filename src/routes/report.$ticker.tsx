@@ -25,6 +25,7 @@ import { evaluateReport, type PolicyReport } from "@/lib/house-policy/evaluate";
 import { DEFAULT_POLICY } from "@/lib/house-policy/policy";
 import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
+import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
@@ -103,6 +104,7 @@ function Quote({ text }: { text: string }) {
   return (
     <blockquote className="border-l-2 border-brand/40 bg-muted/50 py-2 pl-4 pr-3 text-sm italic text-foreground/80">
       “{text}”
+      <QuoteTranslation text={text} />
     </blockquote>
   );
 }
@@ -354,6 +356,7 @@ function ReportView({ r: source }: { r: Report }) {
   const scoredCohort = usePolicyReports(cohort ?? []);
   const ranks = cohort ? [...scoredCohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
   return (
+    <QuoteTranslations report={source} reference={{ source: "public", id: source.meta.ticker }}>
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
         <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={voteTakeaway(r.proposals)} voteTarget="votes" onFindings={() => setShowAllFindings(true)} />
@@ -399,6 +402,7 @@ function ReportView({ r: source }: { r: Report }) {
         <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
     </Shell>
+    </QuoteTranslations>
   );
 }
 

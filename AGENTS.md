@@ -58,3 +58,4 @@ use the editor.
 - Keep the Why page static and independent of analysis; render the competitor comparison as a table on desktop and labelled cards on mobile for readable narrow-screen content.
 - Facts versions from 2 up are scoring-compatible (missing v3 sector facts default to unverified); only financials/industrial DEF 14A reports trigger paid v3 re-extraction, and missing SEC sectors are backfilled free from the submissions JSON.
 - Fresh analyses save the main report as done with facts_pending_at, then add verified facts (same prompt over three parallel page slices, merged one row per field preferring verified non-null values) alongside the relationship map; the marker suppresses duplicate fact upgrades and drives polling.
+- Preserve original scripts through shared exact quote normalization; retain English compatibility. Batch Claude-only translations by public report or private capability ID; never score translations or cache private evidence.

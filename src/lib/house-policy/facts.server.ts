@@ -4,7 +4,7 @@ import { claudeJson } from '../engine/claude.server';
 import { MODELS } from '../engine/models';
 import { textWithPageMarkers, type Filing } from '../engine/edgar.server';
 import type { Report } from '../report-types';
-import { norm, verifyQuote } from '../engine/scoring';
+import { normalizeQuote, verifyQuote } from '../engine/scoring';
 const object = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const str = { type: 'string' };
 // Flat evidence rows avoid the provider's grammar size/union limits; application validation rebuilds the typed facts.
@@ -66,7 +66,7 @@ type Wire={directors:string[];transaction_ids:string[];facts:{field:string;subje
 export function mergeFactRuns(results: unknown[], pages: string[]): Wire {
   const runs=results as Wire[];
   if(runs.length===1)return runs[0] as Wire;
-  const normalized=pages.map(norm);
+  const normalized=pages.map(normalizeQuote);
   const ok=(q:string,page:number)=>!!q&&verifyQuote(q,page,normalized)[0];
   const rank=(r:{value_json:string;evidence_quote:string;page:number})=>(r.value_json!=='null'?2:0)+(ok(r.evidence_quote,r.page)?1:0);
   const facts=new Map<string,Wire['facts'][number]>();

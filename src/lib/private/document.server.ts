@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { highIntelligenceJson } from "../engine/claude.server";
 import { MODELS } from "../engine/models";
-import { norm, verifyQuote } from "../engine/scoring";
+import { normalizeQuote, verifyQuote } from "../engine/scoring";
 import { PRIVATE_POLICY } from "./policy";
 import { DOC_WEIGHTS, privateFlagSchema } from "./types";
 import type { PrivateReport } from "./types";
@@ -64,7 +64,7 @@ export async function analyseDocument(
     MODELS.confidentialDocument,
   );
   const result = resultSchema.parse(response.result);
-  const normalized = pages.map(norm);
+  const normalized = pages.map(normalizeQuote);
   const flags = result.flags.map((f) => {
     const [verified, page] = verifyQuote(f.evidence_quote, f.page, normalized);
     return { ...f, verified, page };

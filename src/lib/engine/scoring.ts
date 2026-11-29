@@ -24,13 +24,28 @@ export function norm(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9$%]+/g, " ").trim();
 }
 
+const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
+/** Normalize PDF layout, not the wording of the evidence. */
+export function normalizeQuote(s: string): string {
+  return s.normalize("NFKC")
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
+    .replace(/\s+/gu, " ")
+    .replace(/([\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef])\s+/gu, "$1")
+    .replace(/\s+([\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef])/gu, "$1")
+    .trim();
+}
+
 export function verifyQuote(quote: string, claimed: number, pagesNorm: string[]): [boolean, number] {
-  const q = norm(quote);
-  if (q.length < 12) return [false, claimed];
+  // Preserve established English behavior; never discard non-Latin evidence.
+  const multilingual = CJK.test(quote) || /[^\p{Script=Latin}\p{N}\p{P}\p{Z}\p{S}\s]/u.test(quote);
+  const normalize = multilingual ? normalizeQuote : (s: string) => norm(normalizeQuote(s));
+  const q = normalize(quote);
+  if (q.length < (CJK.test(quote) ? 2 : 12)) return [false, claimed];
+  const pages = pagesNorm.map(normalize);
   const idx = claimed - 1;
-  if (idx >= 0 && pagesNorm[idx]?.includes(q)) return [true, claimed];
-  for (let i = 0; i < pagesNorm.length; i++) if (pagesNorm[i]?.includes(q)) return [true, i + 1];
-  if (idx >= 0 && idx < pagesNorm.length - 1 && (pagesNorm[idx] + " " + pagesNorm[idx + 1]).includes(q)) return [true, claimed];
+  if (idx >= 0 && pages[idx]?.includes(q)) return [true, claimed];
+  for (let i = 0; i < pages.length; i++) if (pages[i]?.includes(q)) return [true, i + 1];
+  if (idx >= 0 && idx < pages.length - 1 && normalize(pages[idx] + " " + pages[idx + 1]).includes(q)) return [true, claimed];
   return [false, claimed];
 }
 

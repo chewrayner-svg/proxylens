@@ -30,7 +30,7 @@ function DocumentReport() {
     queryFn: () => read({ data: { id } }),
     retry: false,
   });
-  if (query.data) return <PrivateReportView report={query.data} />;
+  if (query.data) return <PrivateReportView report={query.data} capabilityId={id} />;
   return (
     <Shell>
       <div className="mx-auto max-w-xl px-4 py-20">
