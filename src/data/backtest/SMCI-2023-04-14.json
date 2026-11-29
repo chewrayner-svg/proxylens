@@ -1,0 +1,1018 @@
+{
+ "company_summary": "Super Micro Computer is a server and storage hardware maker (SIC 3571) with a fiscal year ending June 30. The 2023 proxy seeks election of three Class I directors, say-on-pay, say-on-pay frequency, and ratification of Deloitte. The board has eight directors, six independent. The founder Charles Liang is both CEO and Chairman, with no lead independent director. Large related-party dealings with family-linked suppliers (Ablecom and Compuware) and a loan to the CEO from a relative's spouse are disclosed. The CEO's pay is a performance-based option award, and the disclosed salary is $1.",
+ "board": {
+  "ceo_is_chair": true,
+  "has_lead_independent_director": false,
+  "directors": [
+   {
+    "name": "Charles Liang",
+    "role": "President, CEO and Chairman; Class I nominee",
+    "independent": false,
+    "tenure_years": 29,
+    "other_public_boards": 0,
+    "note": "Founder and CEO since 1993; also Chairman. Spouse of director Sara Liu."
+   },
+   {
+    "name": "Sherman Tuan",
+    "role": "Director; Class I nominee; Compensation Committee chair",
+    "independent": true,
+    "tenure_years": 16,
+    "other_public_boards": 0,
+    "note": "Director since February 2007; long tenure above 12 years."
+   },
+   {
+    "name": "Tally Liu",
+    "role": "Director; Class I nominee; Audit Committee chair",
+    "independent": true,
+    "tenure_years": 4,
+    "other_public_boards": 0,
+    "note": "Director since January 2019; Audit Committee chair since June 2019."
+   },
+   {
+    "name": "Sara Liu",
+    "role": "Co-Founder, Senior Vice President and director",
+    "independent": false,
+    "tenure_years": 29,
+    "other_public_boards": 0,
+    "note": "Co-founder since 1993; married to CEO Charles Liang; family members employed by the company."
+   },
+   {
+    "name": "Daniel Fairfax",
+    "role": "Director; Audit and Compensation Committee member",
+    "independent": true,
+    "tenure_years": 3,
+    "other_public_boards": 0,
+    "note": "Director since July 2019; former Brocade CFO."
+   },
+   {
+    "name": "Shiu Leung (Fred) Chan",
+    "role": "Director; Governance Committee chair",
+    "independent": true,
+    "tenure_years": 2,
+    "other_public_boards": 0,
+    "note": "Director since October 2020."
+   },
+   {
+    "name": "Judy Lin",
+    "role": "Director; Governance Committee member",
+    "independent": true,
+    "tenure_years": 1,
+    "other_public_boards": 0,
+    "note": "Director since April 2022."
+   },
+   {
+    "name": "Robert Blair",
+    "role": "Director",
+    "independent": true,
+    "tenure_years": 0,
+    "other_public_boards": 0,
+    "note": "Director since December 2022; former ESS Technology CEO."
+   }
+  ]
+ },
+ "pay": {
+  "ceo_name": "Charles Liang",
+  "ceo_total_pay_usd": 1,
+  "summary": "CEO salary is $1 and he received no cash bonus or time-based equity in fiscal 2022. Nearly all pay depends on a 2021 performance option award of 1,000,000 shares tied to revenue and stock price goals. Five tranches are tied to goals ranging from $45 to $120 per share and $4.0 billion to $8.0 billion in revenue. Three tranches (600,000 options) were earned by the proxy date."
+ },
+ "outcomes": {
+  "tsr": null,
+  "activism": [],
+  "say_on_pay": {
+   "evidence_quote": "stockholders representing approximately 98% of the stock present and entitled to vote on this “say-on-pay” proposal approved the compensation of our named executive officers.",
+   "page": 25,
+   "support_pct": 98,
+   "year": 2022,
+   "verified": true
+  }
+ },
+ "key_person": {
+  "person": "Charles Liang",
+  "dependency_level": "high",
+  "succession_plan_disclosed": false,
+  "summary": "The founder and CEO also serves as Chairman, and the board gives founder experience as the reason. No formal succession plan is disclosed. The Governance Committee only reviews succession planning periodically.",
+  "evidence_quote": "Mr. Liang is the founder of our company with extensive experience in our industry.",
+  "page": 14,
+  "verified": true
+ },
+ "flags": [
+  {
+   "category": "Conflicts",
+   "severity": "high",
+   "title": "Personal loan to CEO from relative's spouse",
+   "explanation": "The CEO personally borrowed about $12.9 million from the spouse of his brother Steve Liang, who runs related supplier Ablecom. The loan was still outstanding at about $15.7 million as of June 30, 2022.",
+   "policy_rule": "Related-party transactions: Material transactions with directors, executives or their families must be disclosed and approved by independent directors.",
+   "evidence_quote": "In October 2018, our Chief Executive Officer, Charles Liang, personally borrowed approximately $12.9 million from Chien-Tsun Chang, the spouse of Steve Liang.",
+   "page": 48,
+   "verified": true
+  },
+  {
+   "category": "Conflicts",
+   "severity": "medium",
+   "title": "Large purchases from family-linked supplier Ablecom",
+   "explanation": "The company bought $192.4 million of products from Ablecom in fiscal 2022. Ablecom's CEO is the CEO's brother, and the CEO and his spouse hold a stake in Ablecom. The Audit Committee is responsible for approving these related-party dealings.",
+   "policy_rule": "Related-party transactions: Material transactions with directors, executives or their families must be disclosed and approved by independent directors.",
+   "evidence_quote": "For fiscal years ended June 30, 2022, 2021 and 2020, we purchased products from Ablecom totaling $192.4 million",
+   "page": 47,
+   "verified": true
+  },
+  {
+   "category": "Pay",
+   "severity": "medium",
+   "title": "Mega-grant performance option award to CEO",
+   "explanation": "The CEO's pay is concentrated in a single large performance-based option award. Its tranches vest on stock price and revenue goals, and the award is very large relative to salary, which is set at $1.",
+   "policy_rule": "Pay for performance: CEO pay should be tied to stretching, disclosed performance targets. Mega-grants, retesting and discretionary awards are flagged.",
+   "evidence_quote": "to purchase 1,000,000 shares of our common stock at an exercise price of $45.00 per share",
+   "page": 22,
+   "verified": true
+  },
+  {
+   "category": "Conflicts",
+   "severity": "low",
+   "title": "Family members employed by the company",
+   "explanation": "Several relatives of the co-founder and director Sara Liu are employed by the company and received total compensation of several hundred thousand dollars in fiscal 2022.",
+   "policy_rule": "Related-party transactions: Material transactions with directors, executives or their families must be disclosed and approved by independent directors.",
+   "evidence_quote": "Hung-Fan (Albert) Liu, who is a brother of Sara Liu, our Co-Founder and Senior Vice President and a director, is employed in our operations organization in San Jose, California.",
+   "page": 46,
+   "verified": true
+  },
+  {
+   "category": "Pay",
+   "severity": "low",
+   "title": "Discretionary one-time bonuses to executives",
+   "explanation": "Executives received one-time discretionary bonuses for progress on remediating internal control weaknesses. The amounts were modest, and the disclosure gives a clear business rationale.",
+   "policy_rule": "Pay for performance: CEO pay should be tied to stretching, disclosed performance targets. Mega-grants, retesting and discretionary awards are flagged.",
+   "evidence_quote": "Based on Compensation Committee action in October 2021, discretionary bonuses were awarded to Messrs. Weigand, Clegg and Kao in the amounts of $160,000, $150,000 and $40,000, respectively.",
+   "page": 25,
+   "verified": true
+  },
+  {
+   "category": "Pay",
+   "severity": "positive",
+   "title": "Stock ownership guidelines for CEO and directors",
+   "explanation": "The board adopted stock ownership guidelines covering the CEO and non-employee directors, with targets of 3x salary or retainer. The company reports that covered persons met their targets as of June 30, 2022, other than a newly appointed director.",
+   "policy_rule": "Pay for performance: CEO pay should be tied to stretching, disclosed performance targets.",
+   "evidence_quote": "Under the Guidelines, non-employee directors have a target holding of 3x the then-current annual Board member retainer",
+   "page": 34,
+   "verified": true
+  },
+  {
+   "category": "Responsiveness",
+   "severity": "positive",
+   "title": "Committee responded to stockholder feedback on pay",
+   "explanation": "The Compensation Committee says it heard stockholder feedback asking for more pay tied to performance, and it built a performance-based program for other executives in response.",
+   "policy_rule": "Responsiveness: If a proposal received more than 20% opposition last year, the board should disclose what it did in response.",
+   "evidence_quote": "Feedback received from stockholders has included a desire that a more significant portion of executive compensation be tied to performance based upon the achievement of pre-established goals.",
+   "page": 25,
+   "verified": true
+  }
+ ],
+ "proposals": [
+  {
+   "number": "1",
+   "title": "Election of Class I directors (Charles Liang, Sherman Tuan, Tally Liu)",
+   "board_recommendation": "FOR each nominee",
+   "guidance": "Case by case",
+   "rationale": "Board independence is six of eight directors, which meets the two-thirds standard. However, the CEO also chairs the board and there is no lead independent director, so a vote against Charles Liang is supported by the chair and CEO separation rule. Sherman Tuan has served over 12 years and may no longer be independent in practice.",
+   "page": 7
+  },
+  {
+   "number": "2",
+   "title": "Non-binding advisory vote to approve named executive officer compensation",
+   "board_recommendation": "FOR",
+   "guidance": "Case by case",
+   "rationale": "Shareholders gave 98% support last year. The CEO's mega-grant performance award and discretionary bonuses still raise pay-design questions that shareholders should weigh.",
+   "page": 49
+  },
+  {
+   "number": "3",
+   "title": "Frequency of future say-on-pay votes",
+   "board_recommendation": "Every ONE YEAR",
+   "guidance": "For",
+   "rationale": "An annual vote lets shareholders give timely feedback on pay and aligns with the prior shareholder preference for annual votes.",
+   "page": 50
+  },
+  {
+   "number": "4",
+   "title": "Ratification of Deloitte & Touche LLP as auditor",
+   "board_recommendation": "FOR",
+   "guidance": "For",
+   "rationale": "Non-audit fees were about $278,000 against about $4.5 million in audit fees, a small share. The company has disclosed a planned change to Ernst & Young for fiscal 2024, so the audit committee is managing auditor rotation.",
+   "page": 51
+  }
+ ],
+ "score": {
+  "overall": 79,
+  "grade": "C",
+  "weights": {
+   "Board": 20,
+   "Pay": 15,
+   "Control": 15,
+   "Key person": 15,
+   "Outcomes & board effectiveness": 15,
+   "Conflicts": 10,
+   "Audit": 5,
+   "Responsiveness": 5,
+   "Risk oversight": 0,
+   "Safety & operations": 0
+  },
+  "by_category": {
+   "Board": 66,
+   "Pay": 90,
+   "Control": 88,
+   "Key person": 56,
+   "Outcomes & board effectiveness": 100,
+   "Conflicts": 60,
+   "Audit": 100,
+   "Responsiveness": 100
+  },
+  "board_independence_pct": 75,
+  "directors_total": 8,
+  "directors_independent": 6,
+  "coverage": {
+   "assessed": 8,
+   "total": 8,
+   "provisional": false,
+   "assessed_areas": [
+    "Board",
+    "Pay",
+    "Control",
+    "Key person",
+    "Outcomes & board effectiveness",
+    "Conflicts",
+    "Audit",
+    "Responsiveness"
+   ]
+  },
+  "sector": "tech",
+  "sector_profile_applied": true
+ },
+ "meta": {
+  "company": "Super Micro Computer, Inc.",
+  "ticker": "SMCI",
+  "form": "DEF 14A",
+  "filing_date": "2023-04-14",
+  "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536523000024/proxystatement2022.htm",
+  "pages": 62,
+  "model": "claude-haiku-5-5",
+  "scoring_version": 3,
+  "source_type": "proxy",
+  "sector": "tech",
+  "sic": 3571,
+  "seconds": 50,
+  "citations_verified": 9,
+  "citations_total": 9
+ },
+ "policy": [
+  {
+   "name": "Board independence",
+   "rule": "At least two-thirds of directors should be independent. Below one half is a high-severity flag."
+  },
+  {
+   "name": "Chair and CEO",
+   "rule": "The roles of chair and CEO should be separate. If combined, there must be a lead independent director with real powers."
+  },
+  {
+   "name": "Director tenure",
+   "rule": "Independent directors serving more than 12 years may no longer be independent in practice."
+  },
+  {
+   "name": "Overboarding",
+   "rule": "Non-executive directors should hold no more than 4 public company boards in total; a sitting CEO no more than 2."
+  },
+  {
+   "name": "Attendance",
+   "rule": "Directors attending fewer than 75% of meetings should be flagged and opposed."
+  },
+  {
+   "name": "Pay for performance",
+   "rule": "CEO pay should be tied to stretching, disclosed performance targets. Mega-grants, retesting and discretionary awards are flagged."
+  },
+  {
+   "name": "Control and shareholder rights",
+   "rule": "Flag dual-class or super-voting shares, staggered boards, supermajority requirements, poison pills and limits on shareholders calling meetings."
+  },
+  {
+   "name": "Related-party transactions",
+   "rule": "Material transactions with directors, executives or their families must be disclosed and approved by independent directors."
+  },
+  {
+   "name": "Auditor",
+   "rule": "Flag auditor tenure above 20 years and non-audit fees above 50% of audit fees."
+  },
+  {
+   "name": "Key-person risk",
+   "rule": "Flag heavy reliance on one individual (founder or CEO) without a disclosed, credible succession plan or a strong second line of leadership."
+  },
+  {
+   "name": "Responsiveness",
+   "rule": "If a proposal received more than 20% opposition last year, the board should disclose what it did in response."
+  },
+  {
+   "name": "Outcomes: cumulative TSR",
+   "rule": "Use company and peer-group cumulative TSR per $100 over the longest period in the Pay versus Performance table: a peer-minus-company lag above 25 points is high, 0–25 points is medium, and outperformance is a strength."
+  },
+  {
+   "name": "Outcomes: activist involvement",
+   "rule": "An activist campaign, settlement or cooperation agreement disclosed in the proxy is a medium finding; repeated mentions count once."
+  },
+  {
+   "name": "Risk oversight (financials)",
+   "rule": "Banks, insurers and other financial companies should have a dedicated board risk committee with an independent chair, Chief Risk Officer access to the board, and incentives adjusted for risk. Current regulatory enforcement actions are high severity."
+  },
+  {
+   "name": "Safety & operations (industrial)",
+   "rule": "Industrial and manufacturing companies should have a board committee overseeing safety and operations and include safety or quality in incentive pay. Major safety or environmental events in the last 3 years are high severity."
+  },
+  {
+   "name": "Outcomes: say-on-pay support",
+   "rule": "Use the last disclosed say-on-pay vote: support below 80% is medium; below 70% is high."
+  }
+ ],
+ "facts": {
+  "directors": [
+   {
+    "name": "Charles Liang",
+    "independent": {
+     "value": false,
+     "evidence_quote": "President, Chief Executive Officer",
+     "page": 21,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 30,
+     "evidence_quote": "since our inception in September 1993",
+     "page": 9,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 1993,
+     "evidence_quote": "since our inception in September 1993",
+     "page": 9,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "CEO and Chairman",
+     "evidence_quote": "President, Chief Executive Officer",
+     "page": 21,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [],
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "name": "Sherman Tuan",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Sherman Tuan, Shiu Leung (Fred) Chan and Tally Liu, are independent directors",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 16,
+     "evidence_quote": "has been a member of our Board since February 2007",
+     "page": 9,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2007,
+     "evidence_quote": "has been a member of our Board since February 2007",
+     "page": 9,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "has been a member of our Board since February 2007",
+     "page": 9,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [
+      "Compensation Committee"
+     ],
+     "evidence_quote": "Sherman Tuan (69)",
+     "page": 8,
+     "verified": true
+    }
+   },
+   {
+    "name": "Tally Liu",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Tally Liu, are independent directors",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 4,
+     "evidence_quote": "was appointed to our Board and our Audit Committee in January 2019",
+     "page": 9,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2019,
+     "evidence_quote": "was appointed to our Board and our Audit Committee in January 2019",
+     "page": 9,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "was appointed to our Board and our Audit Committee in January 2019",
+     "page": 9,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [
+      "Audit Committee"
+     ],
+     "evidence_quote": "was appointed as the chair of the Audit Committee in June 2019",
+     "page": 9,
+     "verified": true
+    }
+   },
+   {
+    "name": "Robert Blair",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Daniel Fairfax, Judy Lin, Robert Blair, Sherman Tuan",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 1,
+     "evidence_quote": "has been a member of our Board since December 2022",
+     "page": 9,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2022,
+     "evidence_quote": "has been a member of our Board since December 2022",
+     "page": 9,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "has been a member of our Board since December 2022",
+     "page": 9,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [],
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "name": "Judy Lin",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Daniel Fairfax, Judy Lin, Robert Blair, Sherman Tuan",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 1,
+     "evidence_quote": "has been a member of our Board since April 2022",
+     "page": 10,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2022,
+     "evidence_quote": "has been a member of our Board since April 2022",
+     "page": 10,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "Ms. Lin is a retired executive",
+     "page": 10,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [],
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "name": "Sara Liu",
+    "independent": {
+     "value": false,
+     "evidence_quote": "currently serves as our Co-Founder, Senior Vice President, and a director",
+     "page": 10,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 30,
+     "evidence_quote": "has been a member of our Board since our inception in September 1993",
+     "page": 10,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 1993,
+     "evidence_quote": "has been a member of our Board since our inception in September 1993",
+     "page": 10,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Co-Founder, Senior Vice President, and director",
+     "evidence_quote": "currently serves as our Co-Founder, Senior Vice President, and a director",
+     "page": 10,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [],
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "name": "Daniel Fairfax",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Daniel Fairfax, Judy Lin, Robert Blair, Sherman Tuan",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 4,
+     "evidence_quote": "has been a member of our Board since July 2019",
+     "page": 10,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2019,
+     "evidence_quote": "has been a member of our Board since July 2019",
+     "page": 10,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "has been a member of our Board since July 2019",
+     "page": 10,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [],
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "name": "Shiu Leung (Fred) Chan",
+    "independent": {
+     "value": true,
+     "evidence_quote": "Shiu Leung (Fred) Chan and Tally Liu, are independent directors",
+     "page": 12,
+     "verified": true
+    },
+    "tenure_years": {
+     "value": 3,
+     "evidence_quote": "has been a member of our Board since October 2020",
+     "page": 10,
+     "verified": true
+    },
+    "joined_year": {
+     "value": 2020,
+     "evidence_quote": "has been a member of our Board since October 2020",
+     "page": 10,
+     "verified": true
+    },
+    "other_public_boards": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "attendance_below_75": {
+     "value": false,
+     "evidence_quote": "All directors attended at least 75% of the meetings of the Board and the committees",
+     "page": 14,
+     "verified": true
+    },
+    "attendance_pct": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    },
+    "role": {
+     "value": "Director",
+     "evidence_quote": "has been a member of our Board since October 2020",
+     "page": 10,
+     "verified": true
+    },
+    "committee_chair_roles": {
+     "value": [
+      "Governance Committee"
+     ],
+     "evidence_quote": "Shiu Leung (Fred) Chan (75)",
+     "page": 8,
+     "verified": true
+    }
+   }
+  ],
+  "ceo_is_chair": {
+   "value": true,
+   "evidence_quote": "Our Chairman, Charles Liang, is also our Chief Executive Officer.",
+   "page": 14,
+   "verified": true
+  },
+  "lead_independent_director": {
+   "value": false,
+   "evidence_quote": "We do not currently have a lead independent director.",
+   "page": 14,
+   "verified": true
+  },
+  "dual_class_or_super_voting": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "founder_voting_control_pct": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "staggered_board": {
+   "value": true,
+   "evidence_quote": "provides for a classified board of directors divided into three classes",
+   "page": 7,
+   "verified": true
+  },
+  "supermajority_requirements": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "poison_pill": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "shareholders_can_call_special_meeting": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "written_consent": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "auditor_tenure_years": {
+   "value": 20,
+   "evidence_quote": "Deloitte & Touche LLP has acted in such capacity since its appointment in fiscal year 2003",
+   "page": 51,
+   "verified": true
+  },
+  "auditor_appointed_year": {
+   "value": 2003,
+   "evidence_quote": "Deloitte & Touche LLP has acted in such capacity since its appointment in fiscal year 2003",
+   "page": 51,
+   "verified": true
+  },
+  "audit_fee_usd": {
+   "value": 4488000,
+   "evidence_quote": "Audit Fees (1) $ 4,488 $ 4,405 Audit-Related Fees — — Tax Fees 276 225 All Other Fees 2 2",
+   "page": 52,
+   "verified": false
+  },
+  "audit_related_fee_usd": {
+   "value": 0,
+   "evidence_quote": "Audit Fees (1) $ 4,488 $ 4,405 Audit-Related Fees — — Tax Fees 276 225 All Other Fees 2 2",
+   "page": 52,
+   "verified": true
+  },
+  "tax_fee_usd": {
+   "value": 276000,
+   "evidence_quote": "Audit Fees (1) $ 4,488 $ 4,405 Audit-Related Fees — — Tax Fees 276 225 All Other Fees 2 2",
+   "page": 52,
+   "verified": false
+  },
+  "other_fee_usd": {
+   "value": 2000,
+   "evidence_quote": "Audit Fees (1) $ 4,488 $ 4,405 Audit-Related Fees — — Tax Fees 276 225 All Other Fees 2 2",
+   "page": 52,
+   "verified": false
+  },
+  "non_audit_fee_usd": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "non_audit_fee_pct_of_audit_fee": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "say_on_pay_support_pct": {
+   "value": 98,
+   "evidence_quote": "stockholders representing approximately 98% of the stock present and entitled to vote on this “say-on-pay” proposal approved the compensation of our named executive officers.",
+   "page": 25,
+   "verified": true
+  },
+  "tsr": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "activist_campaign_or_settlement": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "succession_plan_disclosed": {
+   "value": true,
+   "evidence_quote": "Periodically reviews succession planning for executive officers",
+   "page": 17,
+   "verified": true
+  },
+  "key_person_dependency": {
+   "value": "high",
+   "evidence_quote": "Mr. Liang is the founder of our company with extensive experience in our industry.",
+   "page": 14,
+   "verified": true
+  },
+  "board_committees": {
+   "value": [
+    "Audit Committee",
+    "Compensation Committee",
+    "Governance Committee"
+   ],
+   "evidence_quote": "the Audit Committee, the Compensation Committee and the Governance Committee",
+   "page": 15,
+   "verified": true
+  },
+  "incentive_metrics": {
+   "value": [
+    "Revenue Goals",
+    "Stock Price Goals"
+   ],
+   "evidence_quote": "Each of the five tranches vests if a specified revenue goal (each, a “Revenue Goal”) and a specified stock price goal",
+   "page": 26,
+   "verified": true
+  },
+  "risk_expert_named": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "cro_reports_to_board": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "incentive_risk_adjustment": {
+   "value": false,
+   "evidence_quote": "if we are required to prepare an accounting restatement due to material noncompliance with the financial reporting requirements under United States securities laws",
+   "page": 35,
+   "verified": true
+  },
+  "regulatory_enforcement_action": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "major_safety_or_environmental_event": {
+   "value": null,
+   "evidence_quote": "",
+   "page": 0,
+   "verified": false
+  },
+  "related_party_transactions": [
+   {
+    "description": {
+     "value": "Purchases of products from Ablecom Technology Inc.",
+     "evidence_quote": "we purchased products from Ablecom totaling $192.4 million",
+     "page": 47,
+     "verified": true
+    },
+    "amount_usd": {
+     "value": 192400000,
+     "evidence_quote": "we purchased products from Ablecom totaling $192.4 million",
+     "page": 47,
+     "verified": false
+    },
+    "independent_directors_approved": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   },
+   {
+    "description": {
+     "value": "Unsecured personal loan to Charles Liang from Chien-Tsun Chang",
+     "evidence_quote": "In October 2018, our Chief Executive Officer, Charles Liang, personally borrowed approximately $12.9 million",
+     "page": 48,
+     "verified": true
+    },
+    "amount_usd": {
+     "value": 12900000,
+     "evidence_quote": "In October 2018, our Chief Executive Officer, Charles Liang, personally borrowed approximately $12.9 million",
+     "page": 48,
+     "verified": false
+    },
+    "independent_directors_approved": {
+     "value": null,
+     "evidence_quote": "",
+     "page": 0,
+     "verified": false
+    }
+   }
+  ],
+  "resolutions": [
+   {
+    "number": "1",
+    "type": "director",
+    "director_names": [
+     "Charles Liang",
+     "Sherman Tuan",
+     "Tally Liu"
+    ],
+    "evidence_quote": "The Board’s nominees for the three Class I directors are Charles Liang, Sherman Tuan and Tally Liu.",
+    "page": 7,
+    "verified": true
+   },
+   {
+    "number": "2",
+    "type": "pay",
+    "director_names": [],
+    "evidence_quote": "To vote on a non-binding advisory resolution to approve the compensation of our named executive officers.",
+    "page": 2,
+    "verified": true
+   },
+   {
+    "number": "3",
+    "type": "other",
+    "director_names": [],
+    "evidence_quote": "To hold a non-binding advisory vote to approve the frequency of future advisory votes on the compensation of our named executive officers.",
+    "page": 2,
+    "verified": true
+   },
+   {
+    "number": "4",
+    "type": "auditor",
+    "director_names": [],
+    "evidence_quote": "To ratify the appointment of Deloitte & Touche LLP as the Company’s independent registered public accounting firm",
+    "page": 2,
+    "verified": true
+   }
+  ]
+ },
+ "facts_meta": {
+  "version": 3,
+  "model": "claude-haiku-5-5",
+  "seconds": 47,
+  "citations_verified": 61,
+  "citations_total": 66
+ }
+}

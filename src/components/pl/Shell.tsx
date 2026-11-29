@@ -62,6 +62,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
               Private companies
             </Link>
             <Link to="/policy" className={link} activeProps={{ className: "font-medium" }}>My lens</Link>
+            <Link to="/backtest/SMCI" className={link} activeProps={{ className: "font-medium" }}>Backtest</Link>
             <Link to="/why" className={link} activeProps={{ className: "font-medium" }}>Why ProxyLens</Link>
           </nav>
         </div>
