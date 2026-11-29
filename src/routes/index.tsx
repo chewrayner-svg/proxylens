@@ -13,9 +13,9 @@ import { asSector, sectorPercentile } from "@/lib/engine/sector";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ProxyLens — Institutional-grade governance research, for everyone." },
-      { name: "description", content: "Institutional-grade governance research, for everyone. Board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing." },
-      { property: "og:title", content: "ProxyLens — Institutional-grade governance research, for everyone." },
+      { title: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
+      { name: "description", content: "Institutional-grade governance research, for small-medium asset managers. Board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing." },
+      { property: "og:title", content: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
       { property: "og:description", content: "Transparent, verified governance research and voting guidance for independent investors, small funds and family offices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -80,7 +80,7 @@ function Home() {
       <section className="hero-glow text-navy-foreground">
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
           <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Institutional-grade governance research for independent investors</p>
-          <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for everyone.</h1>
+          <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for small-medium asset managers.</h1>
           <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">The same depth of analysis big funds pay stewardship teams for — in minutes, with every finding linked to the exact quote in the filing.</p>
           <form onSubmit={submit} className="animate-fade-up mt-8 max-w-lg">
             <div className="flex gap-2 rounded-xl bg-navy-foreground/10 p-1.5 ring-1 ring-navy-foreground/15 focus-within:ring-brand">
