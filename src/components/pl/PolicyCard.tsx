@@ -26,7 +26,7 @@ export function PolicyIntro() {
   const { setActive } = useHousePolicy();
   return (
     <p className="mb-3 text-sm text-muted-foreground">
-      Switch a rule off to stop it affecting scores and vote guidance. Changes are saved in this browser as “My policy”.{" "}
+      Switch a rule off to stop it affecting scores. Changes are saved in this browser as “My policy”.{" "}
       <button type="button" className="text-brand underline-offset-2 hover:underline" onClick={() => setActive("default")}>Reset to Balanced</button>
     </p>
   );

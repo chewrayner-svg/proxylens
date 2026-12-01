@@ -5,7 +5,7 @@ const PAIN_FEATURE = [
   ["long technical filings", "Key takeaways"],
   ["can't trust AI", "every claim a verified quote"],
   ["black-box advisers", "published policy and formula"],
-  ["one-size-fits-all", "voting lenses"],
+  ["one-size-fits-all", "your own lens: Balanced, Founder-friendly, Strict or custom"],
   ["not every company files a proxy", "10-K, 20-F, 40-F, prospectus, fund and UK annual report fallbacks"],
   ["hidden conflicts", "relationship map"],
   ["private-company due diligence", "Companies House scan and data room check"],
@@ -24,7 +24,6 @@ const SOURCE_URLS = [
   "https://finpolicy.georgetown.edu/wp-content/uploads/2026/05/Proxy-Advisors.pdf",
   "https://www.builtinchicago.org/job/investment-stewardship-analyst/9919411",
   "https://www.investmentadviser.org/iaatoday/press-release/2026-investment-adviser-industry-snapshot-shows-continued-growth-in-demand-for-adviser-services/",
-  "https://www.blackrock.com/corporate/about-us/investment-stewardship/blackrock-voting-choice",
   "https://corpgov.law.harvard.edu/2025/11/06/constant-campaign-retail-engagement-in-sunny-days/",
   "https://marketintelo.com/report/proxy-advisory-services-market",
   "https://fortune.com/2020/07/01/wirecard-fraud-shareholder-lawsuits/",
@@ -48,13 +47,13 @@ export function WhyContent() {
             <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>Who has it: individual investors, small asset and wealth managers, family offices, small pension schemes, charities, angels and small VC funds.</li>
               <li>Filings run to 70–460 pages (Tesla 96, Apple 103, MINISO's 20-F 464).</li>
-              <li>Today they either pay a proxy adviser (ISS and Glass Lewis hold an estimated 90–97% of the market; prices not published), hire an analyst (posted US base pay about $90k–$170k), or vote blind / don't vote.</li>
+              <li>Today they either pay a proxy adviser (ISS and Glass Lewis hold an estimated 90–97% of the market; prices not published), hire an analyst (posted US base pay about $90k–$170k), or skip governance checks altogether.</li>
             </ul>
           </Band>
           <Band number="02" title="Why now">
             <div className="grid gap-4 sm:grid-cols-3">
               {[
-                ["Retail investors are getting the vote", "BlackRock Voting Choice: $3.96 trillion eligible; Vanguard: 20 million eligible clients in 2026."],
+                ["The warning signs are public", "Super Micro, WeWork and Luckin all showed governance red flags in their own filings before they fell."],
                 ["The incumbents are under pressure", "2025 House hearing; Glass Lewis ending its benchmark policy in 2027 for custom policies."],
                 ["AI made it cheap", "A full analysis costs under $1 and is cached for everyone."],
               ].map(([title, text]) => <article key={title} className="rounded-lg border bg-card p-5 shadow-soft"><h3 className="font-semibold">{title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{text}</p></article>)}
@@ -87,8 +86,7 @@ export function WhyContent() {
               <article className="rounded-lg border border-brand/20 bg-brand/5 p-5 sm:ml-8"><h3 className="text-xl font-semibold">SAM ~$126m a year <Assumption /></h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">≈21,000 US SEC-registered advisers and tracked family offices × $6,000/yr Pro plan <Assumption /></p></article>
               <article className="rounded-lg border border-brand/40 bg-brand/10 p-5 sm:ml-16"><h3 className="text-xl font-semibold">SOM ~$2.5m ARR in 3 years <Assumption /></h3><p className="mt-2 text-sm text-muted-foreground">2% of SAM, ~420 firms <Assumption /></p></article>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Retail pass-through voting is upside not counted.</p>
-          </Band>
+                      </Band>
           <Band number="06" title="Value proposition">
             <div className="grid gap-4 sm:grid-cols-2">
               <article className="rounded-lg border bg-card p-5 shadow-soft">
@@ -112,7 +110,7 @@ export function WhyContent() {
           </Band>
           <Band number="07" title="Business model">
             <dl className="divide-y text-sm">
-              {[["Free", "individuals"], ["Pro $500/month ($6k/yr)", "small funds, wealth managers, family offices"], ["Private add-on", "angels, small VC/PE"], ["Platform licence", "brokers and pass-through voting platforms"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
+              {[["Free", "individuals"], ["Pro $500/month ($6k/yr)", "small funds, wealth managers, family offices"], ["Private add-on", "angels, small VC/PE"], ["Platform licence", "research platforms and data providers"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
             </dl>
           </Band>
           <Band number="08" title="Sources">

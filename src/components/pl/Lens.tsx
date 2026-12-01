@@ -39,7 +39,7 @@ export function LensSelect({ className = "", onPick }: { className?: string; onP
   const s = LENS_STYLE[lensInfo(active).kind];
   return (
     <Select value={active.id} onValueChange={(id) => { setActive(id); const p = policies.find((x) => x.id === id); if (p) onPick?.(p); }}>
-      <SelectTrigger aria-label="Voting lens" className={`border-l-4 ${s.border} ${s.tint} bg-background text-foreground ${className}`}>
+      <SelectTrigger aria-label="Lens" className={`border-l-4 ${s.border} ${s.tint} bg-background text-foreground ${className}`}>
         <SelectValue><LensName policy={active} /></SelectValue>
       </SelectTrigger>
       <SelectContent className="max-w-[340px]">
@@ -62,7 +62,7 @@ export function LensBand({ source, baselineGrade, grade, changes, factsReady }: 
   const [open, setOpen] = useState(false), [compare, setCompare] = useState(false);
   const diffs = lensDifferences(active);
   return (
-    <section aria-label="Voting lens" className={`rounded-xl border border-l-4 ${s.border} ${s.tint} p-4 sm:p-5`}>
+    <section aria-label="Lens" className={`rounded-xl border border-l-4 ${s.border} ${s.tint} p-4 sm:p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-1.5 text-sm">Viewing through: <LensName policy={active} /> <span className={`font-medium ${s.text}`}>lens</span></p>

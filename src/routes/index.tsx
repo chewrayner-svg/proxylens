@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       { title: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
       { name: "description", content: "Institutional-grade governance research, for small-medium asset managers. Board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing." },
       { property: "og:title", content: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
-      { property: "og:description", content: "Transparent, verified governance research and voting guidance for independent investors, small funds and family offices." },
+      { property: "og:description", content: "Transparent, verified governance research for independent investors, small funds and family offices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,18 +29,18 @@ const STEPS = [
   { icon: FileSearch, t: "We read the filing", d: "Proxy statements, annual reports, 20-Fs, prospectuses, fund filings and Companies House records." },
   { icon: Sparkles, t: "We check it against a published policy", d: "Or your own lens: Balanced, Founder-friendly or Strict stewardship." },
   { icon: ShieldCheck, t: "We verify every claim", d: "Each finding quotes the filing word for word, and we check the quote is really there." },
-  { icon: Gauge, t: "You get the answer first", d: "A grade, key takeaways, how to vote, and the evidence behind each." },
+  { icon: Gauge, t: "You get the answer first", d: "A grade, key takeaways, and the evidence behind each." },
 ];
 const WHO = [
-  { icon: User, t: "Independent investors", d: "Understand the companies you own and vote with confidence." },
+  { icon: User, t: "Independent investors", d: "Know the governance risks in the companies you own or are about to buy." },
   { icon: Briefcase, t: "Small funds and family offices", d: "Analyst-grade governance research without the analyst." },
   { icon: Landmark, t: "Angels and small VC/PE funds", d: "Spot red flags in private companies and data rooms before you invest." },
 ];
 const SEE = [
-  { icon: Gauge, t: "Grades and key takeaways", d: "Biggest risk, biggest strength and how to vote.", to: "/report/TSLA" },
+  { icon: Gauge, t: "Grades and key takeaways", d: "Biggest risk, biggest strength and the evidence.", to: "/report/TSLA" },
   { icon: Network, t: "Relationship map", d: "Board interlocks, family ties and related-party conflicts.", to: "/map" },
   { icon: Building2, t: "Private companies", d: "Ownership chains, filing discipline and founder dependency.", to: "/private" },
-  { icon: SlidersHorizontal, t: "Your own lens", d: "Set the rules your fund votes by.", to: "/policy" },
+  { icon: SlidersHorizontal, t: "Your own lens", d: "Set the rules your fund invests by.", to: "/policy" },
 ];
 
 function Home() {

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
-import { reportList, againstCount, allReportsQuery } from "@/lib/reports";
+import { reportList, allReportsQuery } from "@/lib/reports";
 import { useQuery } from "@tanstack/react-query";
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
 import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
@@ -38,14 +38,13 @@ function Compare() {
     { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
     { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
     { l: "Key-person risk", v: (r) => lvl[r.key_person.dependency_level], show: (r) => r.key_person.dependency_level, higher: false },
-    { l: "Against recommendations", v: (r) => againstCount(r), show: (r) => `${againstCount(r)}`, higher: false },
   ];
   return (
     <Shell>
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Compare</h1>
         <p className="mt-2 text-muted-foreground">The better value in each row is highlighted.</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">Voting lens: <LensChip policy={active} /><LensSelect className="w-[220px]" /></div>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">Lens: <LensChip policy={active} /><LensSelect className="w-[220px]" /></div>
         {mixed && <p className="mt-2 text-sm text-muted-foreground">These companies are in different sectors, so their area weights differ. <Link to="/methodology" hash="sector-profiles" className="text-brand hover:underline">See sector profiles</Link>.</p>}
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-soft">
           <table className="table-fixed text-sm" style={{ width: `${220 + rs.length * 150}px` }}>

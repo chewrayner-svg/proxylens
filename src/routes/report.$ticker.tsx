@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { GlossaryContent } from "@/components/pl/Glossary";
 import { glossaryScopes } from "@/lib/glossary";
 import { KeyTakeaways, ReportActions, ReportMenu, PrintDetails } from "@/components/pl/ReportUX";
-import { takeawayFindings, voteTakeaway } from "@/lib/report-ux";
+import { takeawayFindings } from "@/lib/report-ux";
 import { LensBand } from "@/components/pl/Lens";
 import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
@@ -45,11 +45,11 @@ export const Route = createFileRoute("/report/$ticker")({
       return {
         meta: [
           { title: t },
-          { name: "description", content: "Independent, citation-verified proxy voting guidance." },
+          { name: "description", content: "Independent, citation-verified governance research." },
           { property: "og:title", content: t },
           {
             property: "og:description",
-            content: "Independent, citation-verified proxy voting guidance.",
+            content: "Independent, citation-verified governance research.",
           },
           { property: "og:type", content: "article" },
           { name: "twitter:card", content: "summary_large_image" },
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/report/$ticker")({
     }
     const scored = evaluateReport(r, DEFAULT_POLICY);
     const t = `${r.meta.company} (${r.meta.ticker}) governance report — Grade ${scored.score.grade} · ProxyLens`;
-    const d = `Score ${scored.score.overall}/100. Balanced lens. Voting guidance on ${r.proposals.length} resolutions from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
+    const d = `Score ${scored.score.overall}/100. Balanced lens. Verified governance findings from the ${r.meta.form} filed ${formatDate(r.meta.filing_date)}.`;
     return {
       meta: [
         { title: t },
@@ -363,7 +363,7 @@ function ReportView({ r: source }: { r: Report }) {
     <DigDeeperProvider key={source.meta.ticker + source.meta.url} ticker={source.meta.ticker} reportUrl={source.meta.url}>
     <Shell>
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
-        <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} vote={voteTakeaway(r.proposals)} voteTarget="votes" onFindings={() => setShowAllFindings(true)} />
+        <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} onFindings={() => setShowAllFindings(true)} />
         <Link
           to="/"
           className="print-hidden inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -372,9 +372,9 @@ function ReportView({ r: source }: { r: Report }) {
           All reports
         </Link>
         <Header r={r} />
-        <ReportMenu sections={[["Summary", "summary"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"], ["How to vote", "votes"]]} />
+        <ReportMenu sections={[["Summary", "summary"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"]]} />
         <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
-        {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores and votes are shown until complete."}</p>}
+        {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores are shown until complete."}</p>}
         {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
         <Button asChild variant="outline" id="map-link" className="print-hidden w-fit">
           <Link to="/map" search={{ companies: r.meta.ticker }}>
@@ -401,9 +401,6 @@ function ReportView({ r: source }: { r: Report }) {
         </Section>
         <Section title="Methodology" id="methodology">
           <Methodology report={r} />
-        </Section>
-        <Section title="How to vote" id="votes">
-          {r.proposals.length ? <Votes r={r} /> : <Card><p className="text-sm text-muted-foreground">No upcoming shareholder vote in this filing.</p></Card>}
         </Section>
         <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
@@ -592,66 +589,6 @@ function KeyPerson({ r }: { r: Report }) {
   );
 }
 
-function Votes({ r }: { r: PolicyReport }) {
-  const scopes = glossaryScopes(r.proposals.flatMap(p => [p.title, p.rationale]));
-  const pill = (g: Guidance) => (
-    <span
-      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${guideStyle[g]}`}
-    >
-      {g}
-    </span>
-  );
-  return (
-    <>
-      <div className="vote-desktop hidden overflow-hidden rounded-2xl border bg-card shadow-soft md:block">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3">#</th>
-              <th className="px-4 py-3">Resolution</th>
-              <th className="px-4 py-3">Board says</th>
-              <th className="px-4 py-3">ProxyLens</th>
-              <th className="px-4 py-3">Rationale</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.proposals.map((p, i) => (
-              <tr key={p.number} className="border-t align-top">
-                <td className="px-4 py-4 font-semibold">{p.number}</td>
-                <td className="w-1/4 px-4 py-4 font-medium"><GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{p.title}</GlossaryContent></td>
-                <td className="px-4 py-4 text-muted-foreground">{p.board_recommendation}</td>
-                <td className="px-4 py-4">{pill(p.guidance)}</td>
-                <td className="px-4 py-4 text-foreground/80">
-                  <VoteTriggers p={p} /><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{p.rationale}</GlossaryContent> <span className="text-xs text-muted-foreground">(p. {p.page})</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="vote-mobile space-y-3 md:hidden">
-        {r.proposals.map((p, i) => (
-          <Card key={p.number} className="space-y-2">
-            <div className="flex items-start justify-between gap-3">
-              <span className="font-medium">
-                {p.number}. <GlossaryContent {...(scopes[i * 2] ? { seen: scopes[i * 2] } : {})}>{p.title}</GlossaryContent>
-              </span>
-              {pill(p.guidance)}
-            </div>
-            <p className="text-xs text-muted-foreground">Board says: {p.board_recommendation}</p>
-            <div className="text-sm text-foreground/80">
-              <VoteTriggers p={p} /><GlossaryContent {...(scopes[i * 2 + 1] ? { seen: scopes[i * 2 + 1] } : {})}>{p.rationale}</GlossaryContent> <span className="text-xs text-muted-foreground">(p. {p.page})</span>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function VoteTriggers({ p }: { p: PolicyReport["proposals"][number] }) {
-  return <div className="mb-2 space-y-1 text-xs"><p className="font-medium">Triggered rules: {p.triggered_rules.length ? p.triggered_rules.join("; ") : "None"}</p>{p.director_votes.map(v => <p key={v.name}>{v.name}: <strong>{v.guidance}</strong>{v.triggered_rules.length ? ` — ${v.triggered_rules.join("; ")}` : ""}</p>)}<p className="pt-1 text-muted-foreground">AI rationale (context)</p></div>;
-}
 
 function Findings({ r, showAll, onShowAll }: { r: Report; showAll: boolean; onShowAll: (value: boolean) => void }) {
   const scopes = glossaryScopes(r.flags.flatMap(x => [x.title, x.explanation, x.policy_rule]));

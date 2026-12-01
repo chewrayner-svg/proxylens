@@ -5,9 +5,9 @@ export const Route = createFileRoute('/glossary')({
   head: () => ({ meta: [
     { title: 'Governance glossary — ProxyLens' },
     { name: 'description', content: 'Plain-English definitions of the governance terms used in ProxyLens reports.' },
-    { name: 'description', content: 'Plain-English definitions of governance, shareholder voting and company filing terms.' },
+    { name: 'description', content: 'Plain-English definitions of governance and company filing terms.' },
     { property: 'og:title', content: 'Governance glossary — ProxyLens' },
-    { property: 'og:description', content: 'Understand governance and voting terminology in ProxyLens reports.' },
+    { property: 'og:description', content: 'Understand the governance terms used in ProxyLens reports.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: GlossaryPage,

@@ -89,10 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ProxyLens — Explainable proxy voting guidance" },
-      { name: "description", content: "Independent, explainable governance analysis of proxy statements for shareholders." },
+      { title: "ProxyLens — Institutional-grade governance research" },
+      { name: "description", content: "Independent, explainable governance research from company filings, with every finding quoted and verified." },
       { property: "og:title", content: "ProxyLens" },
-      { property: "og:description", content: "Independent, explainable governance analysis of proxy statements." },
+      { property: "og:description", content: "Independent, explainable governance research from company filings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },

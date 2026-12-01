@@ -51,12 +51,5 @@ export function lensDifferences(p: HousePolicy, base: HousePolicy = DEFAULT_POLI
   }
   for (const [area, w] of Object.entries(p.weights)) if (w !== base.weights[area]) out.push(`${area} weight: ${w}% (Balanced ${base.weights[area] ?? 0}%)`);
   for (const g of ['A', 'B', 'C', 'D'] as const) if (p.grades[g] !== base.grades[g]) out.push(`Grade ${g} from ${p.grades[g]}`);
-  for (const k of ['director', 'board', 'pay', 'auditor'] as const) {
-    const add = p.votes[k].filter(x => !base.votes[k].includes(x)), rem = base.votes[k].filter(x => !p.votes[k].includes(x));
-    const n = (id: string) => RULES.find(r => r.id === id)?.name ?? id;
-    if (add.length) out.push(`${k[0]?.toUpperCase()}${k.slice(1)} votes also triggered by: ${add.map(n).join(', ')}`);
-    if (rem.length) out.push(`${k[0]?.toUpperCase()}${k.slice(1)} votes no longer triggered by: ${rem.map(n).join(', ')}`);
-  }
-  if (p.votes.pay_minimum_severity !== base.votes.pay_minimum_severity) out.push(`Pay votes triggered from ${p.votes.pay_minimum_severity} severity`);
   return out;
 }

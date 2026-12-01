@@ -62,7 +62,7 @@ export function Methodology({ report, defaultOpen, showConductBenchmark = true }
         <AccordionItem value="scoring" className="border-b-0">
           <AccordionTrigger className="text-base">Scoring rules{report.meta.sector ? ` · ${SECTOR_LABELS[asSector(report.meta.sector)]} profile` : ""}</AccordionTrigger>
           <AccordionContent>
-            <p className="mb-3 text-sm text-muted-foreground">Verified facts are extracted once. Active policy thresholds and severity overrides determine findings and votes; the figures below describe the default deductions. Strength recovery remains capped at +6 per area. Unverified or unknown structural facts do not trigger a rule.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Verified facts are extracted once. Active policy thresholds and severity overrides determine findings and scores; the figures below describe the default deductions. Strength recovery remains capped at +6 per area. Unverified or unknown structural facts do not trigger a rule.</p>
             <ul className="space-y-2 text-sm">
               {scoringRules.map((r) => <li key={r} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{r}</li>)}
             </ul>

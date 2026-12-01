@@ -27,7 +27,7 @@ export function MethodologyAndLens() {
         </section>
         <section id="how-scoring-works" className="mt-14 scroll-mt-24 border-t pt-10">
           <h2 className="text-2xl font-semibold tracking-tight">How scoring works</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Facts are extracted once per filing and their evidence quotes are verified against the source. Your lens decides what counts as a risk, how areas are weighted and how to vote, so two investors can reach different, transparent conclusions from the same evidence without rerunning AI. Unverified or undisclosed facts never trigger a rule.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Facts are extracted once per filing and their evidence quotes are verified against the source. Your lens decides what counts as a risk and how areas are weighted, so two investors can reach different, transparent conclusions from the same evidence without rerunning AI. Unverified or undisclosed facts never trigger a rule.</p>
           {r && <div className="mt-8"><Methodology report={r} defaultOpen showConductBenchmark /></div>}
         </section>
         <SectorProfiles />
