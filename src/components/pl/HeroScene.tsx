@@ -178,8 +178,8 @@ export function HeroScene({ className = "" }: { className?: string }) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        const wide = w / h > 1.2;
-        // Desktop: scene sits right of the headline. Narrow screens: centred, further back, behind the text.
+        const wide = w >= 1100 && w / h > 1.2; // room beside the headline
+        // Wide screens: scene sits right of the headline. Tablets and phones: centred, further back, faded behind the text.
         world.position.set(wide ? 5.4 : 0, wide ? -0.2 : 1.5, wide ? 0 : -6);
         world.scale.setScalar(wide ? 0.88 : 1);
         el.style.opacity = wide ? "1" : "0.45"; // stay behind the text on phones
