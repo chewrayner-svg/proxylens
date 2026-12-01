@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/pl/Shell";
+import { WhyContent } from "@/components/pl/WhyContent";
+import { BacktestSummary } from "@/components/pl/BacktestSummary";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About ProxyLens — governance research for independent investors" },
-      { name: "description", content: "What ProxyLens does, how its agent and rules work, what to try, the business model and honest limitations, in under two minutes." },
+      { title: "About ProxyLens — what it is, why it matters, and the backtest" },
+      { name: "description", content: "What ProxyLens does, why it matters, and a 40-filing point-in-time backtest of companies that later blew up." },
       { property: "og:title", content: "About ProxyLens" },
       { property: "og:description", content: "The agent gathers, the rules judge: governance grades with every finding quoted from the filing." },
       { property: "og:type", content: "article" },
@@ -30,11 +32,16 @@ function Block({ n, title, children }: { n: number; title: string; children: Rea
 function AboutPage() {
   return (
     <Shell>
-      <div className="mx-auto max-w-3xl space-y-10 px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6 sm:py-14">
         <header className="space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">About</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">ProxyLens in two minutes</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">About ProxyLens</h1>
+          <nav aria-label="On this page" className="flex flex-wrap gap-2">
+            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"]].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">{label}</a>
+            ))}
+          </nav>
         </header>
+        <div id="overview" className="scroll-mt-24 space-y-10">
         <Block n={1} title="Problem">
           <p>Small funds, family offices and individual investors can't afford proxy advisers: ISS and Glass Lewis hold 90%+ of the market. DEF 14A filings run 70–460 pages, and 48% of asset managers have no one on stewardship.</p>
         </Block>
@@ -49,7 +56,7 @@ function AboutPage() {
           <div className="flex flex-wrap gap-2">
             <Button asChild><Link to="/report/$ticker" params={{ ticker: "TSLA" }}>Tesla</Link></Button>
             <Button asChild variant="outline"><Link to="/report/$ticker" params={{ ticker: "X-KWEICHOW" }}>Moutai · Chinese filings</Link></Button>
-            <Button asChild variant="outline"><Link to="/backtest/SMCI">SMCI backtest</Link></Button>
+            <Button asChild variant="outline"><a href="#backtest">See the backtest</a></Button>
           </div>
         </Block>
         <Block n={5} title="Business model">
@@ -65,7 +72,7 @@ function AboutPage() {
             <li>Agent investigation of red flags</li>
             <li>Live agent trace and saved-run replay</li>
             <li>Chinese filings, with verified quotes and translations</li>
-            <li>SMCI point-in-time backtest</li>
+            <li>Point-in-time backtest: 10 blow-ups vs 30 peers</li>
             <li>Public chatter snapshot</li>
           </ul>
         </Block>
@@ -76,6 +83,15 @@ function AboutPage() {
             <li>Public chatter is a snapshot and is not graded.</li>
           </ul>
         </Block>
+        </div>
+        <section id="why" className="scroll-mt-24 border-t pt-10">
+          <h2 className="mb-8 text-2xl font-semibold tracking-tight sm:text-3xl">Why ProxyLens</h2>
+          <WhyContent />
+        </section>
+        <section id="backtest" className="scroll-mt-24 border-t pt-10">
+          <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">Backtest: would it have warned you?</h2>
+          <BacktestSummary />
+        </section>
       </div>
     </Shell>
   );

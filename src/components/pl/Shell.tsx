@@ -56,15 +56,12 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
               Map
             </Link>
             <Link to="/methodology" className={link} activeProps={{ className: "font-medium" }}>
-              Methodology
+              Methodology &amp; lens
             </Link>
             <Link to="/private" className={link} activeProps={{ className: "font-medium" }}>
               Private companies
             </Link>
-            <Link to="/policy" className={link} activeProps={{ className: "font-medium" }}>My lens</Link>
-            <Link to="/backtest/SMCI" className={link} activeProps={{ className: "font-medium" }}>Backtest</Link>
             <Link to="/about" className={link} activeProps={{ className: "font-medium" }}>About</Link>
-            <Link to="/why" className={link} activeProps={{ className: "font-medium" }}>Why ProxyLens</Link>
           </nav>
         </div>
       </header>
@@ -83,7 +80,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
               Privacy Policy
             </Link>
             <Link to="/glossary" className="underline-offset-4 hover:underline">Glossary</Link>
-            <Link to="/why" className="underline-offset-4 hover:underline">Why ProxyLens</Link>
+            <Link to="/about" hash="why" className="underline-offset-4 hover:underline">Why ProxyLens</Link>
           </nav>
         </div>
       </footer>

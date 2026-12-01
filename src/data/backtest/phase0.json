@@ -1,0 +1,1752 @@
+{
+ "generated": "2026-12-01",
+ "model": "DeepSeek (deepseek-flash)",
+ "method": "point-in-time, names hidden, verified quotes only",
+ "cases": [
+  {
+   "id": "SMCI",
+   "name": "Super Micro",
+   "as_of": "2024-08-27",
+   "event": "Hindenburg short report (27 Aug 2024); EY resigned as auditor Oct 2024; stock fell ~80% from peak",
+   "peer_note": null,
+   "blowup": {
+    "company": "Super Micro Computer, Inc.",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2023-12-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536523000046/smci-20231207.htm",
+    "score": 88,
+    "grade": "A",
+    "quotes_verified": 14,
+    "quotes_total": 15,
+    "areas": {
+     "Board": 84,
+     "Pay": 82,
+     "Control": 94,
+     "Conflicts": 64,
+     "Audit": 100,
+     "Key person": 100,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "CEO personal loan from supplier's family"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Combined chair and CEO"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Long-tenured independent director"
+     },
+     {
+      "severity": "medium",
+      "area": "Conflicts",
+      "title": "Family-controlled supplier transactions"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "Hewlett Packard Enterprise Co",
+     "ticker": "HPE",
+     "form": "DEF 14A",
+     "filing_date": "2024-02-21",
+     "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559024000044/hpe-20240220.htm",
+     "score": 93,
+     "grade": "A",
+     "quotes_verified": 13,
+     "quotes_total": 13,
+     "areas": {
+      "Board": 100,
+      "Pay": 76,
+      "Control": 90,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 96,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "Officer exculpation proposal reduces accountability"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Incentive targets disclosed only after year-end"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Subjective MBO element in CEO payout"
+      }
+     ]
+    },
+    {
+     "company": "NetApp, Inc.",
+     "ticker": "NTAP",
+     "form": "DEF 14A",
+     "filing_date": "2023-07-28",
+     "url": "https://www.sec.gov/Archives/edgar/data/1002047/000130817923000928/ntap4201481-def14a.htm",
+     "score": 95,
+     "grade": "A",
+     "quotes_verified": 13,
+     "quotes_total": 13,
+     "areas": {
+      "Board": 100,
+      "Pay": 82,
+      "Control": 94,
+      "Conflicts": 96,
+      "Audit": 100,
+      "Key person": 100,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Slow refreshment with long-tenured nominees"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "Special-meeting right has a high threshold"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Billings targets are not quantified"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Large equity-plan share request"
+      }
+     ]
+    },
+    {
+     "company": "Dell Technologies Inc.",
+     "ticker": "DELL",
+     "form": "DEF 14A",
+     "filing_date": "2024-05-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000119312524141729/d645928ddef14a.htm",
+     "score": 74,
+     "grade": "C",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 100,
+      "Pay": 64,
+      "Control": 40,
+      "Conflicts": 88,
+      "Audit": 76,
+      "Key person": 56,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Audit",
+       "title": "Auditor tenure exceeds 20 years"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class super-voting structure"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Principal stockholders can determine most votes"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder/CEO"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "WEWORK",
+   "name": "WeWork",
+   "as_of": "2019-09-01",
+   "event": "S-1 published 14 Aug 2019; IPO withdrawn 30 Sep 2019; private valuation fell from ~$47bn",
+   "peer_note": "Peers are 2019 IPO prospectuses (same form, same year), not same sector.",
+   "blowup": {
+    "company": "We Co.",
+    "ticker": null,
+    "form": "S-1",
+    "filing_date": "2019-08-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1533523/000119312519220499/d781982ds1.htm",
+    "score": 54,
+    "grade": "D",
+    "quotes_verified": 13,
+    "quotes_total": 13,
+    "areas": {
+     "Board": 0,
+     "Pay": 76,
+     "Control": 64,
+     "Conflicts": 52,
+     "Audit": 100,
+     "Key person": 62,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "Only two of seven directors are affirmatively independent"
+     },
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "CEO and chair roles are combined with no lead independent director"
+     },
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "Company made a $362.1 million loan to Adam"
+     },
+     {
+      "severity": "high",
+      "area": "Control",
+      "title": "Twenty-vote high-vote stock concentrates control with Adam"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "CrowdStrike Holdings, Inc.",
+     "ticker": "CRWD",
+     "form": "S-1/A",
+     "filing_date": "2019-06-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535527/000104746919003508/a2238988zs-1a.htm",
+     "score": 64,
+     "grade": "D",
+     "quotes_verified": 17,
+     "quotes_total": 17,
+     "areas": {
+      "Board": 88,
+      "Pay": 52,
+      "Control": 12,
+      "Conflicts": 76,
+      "Audit": 100,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class structure with 10-to-1 voting"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Insiders control roughly three-quarters of votes"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder-CEO without disclosed succession plan"
+      },
+      {
+       "severity": "high",
+       "area": "Pay",
+       "title": "CEO received a very large IPO-year equity mega-grant"
+      }
+     ]
+    },
+    {
+     "company": "PINTEREST, INC.",
+     "ticker": "PINS",
+     "form": "S-1/A",
+     "filing_date": "2019-04-08",
+     "url": "https://www.sec.gov/Archives/edgar/data/1506293/000119312519099828/d697629ds1a.htm",
+     "score": 72,
+     "grade": "C",
+     "quotes_verified": 12,
+     "quotes_total": 12,
+     "areas": {
+      "Board": 94,
+      "Pay": 64,
+      "Control": 28,
+      "Conflicts": 96,
+      "Audit": 100,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class stock gives Class B 20 votes per share"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder/CEO Silbermann"
+      },
+      {
+       "severity": "high",
+       "area": "Pay",
+       "title": "Founder RSU mega-grant lacks performance targets"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Combined chair/CEO; lead independent role is limited"
+      }
+     ]
+    },
+    {
+     "company": "Zoom Communications, Inc.",
+     "ticker": "ZM",
+     "form": "S-1/A",
+     "filing_date": "2019-04-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/1585521/000119312519107178/d642624ds1a.htm",
+     "score": 72,
+     "grade": "C",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 88,
+      "Pay": 94,
+      "Control": 4,
+      "Conflicts": 90,
+      "Audit": 100,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class stock concentrates voting control"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Staggered board limits shareholder replacement power"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Shareholders cannot call special meetings"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder-CEO without disclosed succession plan"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LUCKIN",
+   "name": "Luckin Coffee",
+   "as_of": "2020-01-31",
+   "event": "Anonymous short report (31 Jan 2020); fabricated sales admitted 2 Apr 2020; delisted",
+   "peer_note": null,
+   "blowup": {
+    "company": "Luckin Coffee Inc.",
+    "ticker": null,
+    "form": "424B4",
+    "filing_date": "2020-01-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1767582/000104746920000183/a2240425z424b4.htm",
+    "score": 51,
+    "grade": "D",
+    "quotes_verified": 16,
+    "quotes_total": 16,
+    "areas": {
+     "Board": 20,
+     "Pay": 52,
+     "Control": 64,
+     "Conflicts": 52,
+     "Audit": 88,
+     "Key person": 46,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "Only two of eight directors are independent"
+     },
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "Independent director sits on six public boards"
+     },
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "Interest-free loan to the chairman's affiliate"
+     },
+     {
+      "severity": "high",
+      "area": "Control",
+      "title": "Dual-class shares give insiders about 94% of votes"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "H World Group Ltd",
+     "ticker": "HTHT",
+     "form": "20-F",
+     "filing_date": "2019-04-19",
+     "url": "https://www.sec.gov/Archives/edgar/data/1483994/000110465919022536/a18-40915_120f.htm",
+     "score": 67,
+     "grade": "C",
+     "quotes_verified": 13,
+     "quotes_total": 14,
+     "areas": {
+      "Board": 34,
+      "Pay": 76,
+      "Control": 82,
+      "Conflicts": 88,
+      "Audit": 100,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Board",
+       "title": "Independent directors are only three of seven"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder/executive chair"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Co-founders counted as independent"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Foreign-private-issuer exemptions reduce board safeguards"
+      }
+     ]
+    },
+    {
+     "company": "Yum China Holdings, Inc.",
+     "ticker": "YUMC",
+     "form": "DEF 14A",
+     "filing_date": "2019-03-29",
+     "url": "https://www.sec.gov/Archives/edgar/data/1673358/000119312519091433/d601569ddef14a.htm",
+     "score": 96,
+     "grade": "A",
+     "quotes_verified": 12,
+     "quotes_total": 12,
+     "areas": {
+      "Board": 100,
+      "Pay": 82,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 100,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Shareholder-affiliated designees counted as independent"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Subjective individual bonus factor"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Large tax reimbursements boost CEO pay"
+      }
+     ]
+    },
+    {
+     "company": "STARBUCKS CORP",
+     "ticker": "SBUX",
+     "form": "DEF 14A",
+     "filing_date": "2020-01-24",
+     "url": "https://www.sec.gov/Archives/edgar/data/829224/000120677420000230/sbux3632601-def14a.htm",
+     "score": 87,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 94,
+      "Pay": 58,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 78,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Pay",
+       "title": "Large one-time retention cash awards"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Teruel tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Hobson tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "Large retention awards highlight key-person reliance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "NIKOLA",
+   "name": "Nikola",
+   "as_of": "2020-09-10",
+   "event": "Hindenburg short report (10 Sep 2020); founder resigned; later fraud conviction",
+   "peer_note": "Nikola's filing is its post-merger S-1 (Jul 2020; it had no annual proxy as a public company yet); peers are ordinary annual proxies.",
+   "blowup": {
+    "company": "Nikola Corp",
+    "ticker": null,
+    "form": "S-1",
+    "filing_date": "2020-07-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1731289/000104746920004147/a2241967zs-1.htm",
+    "score": 64,
+    "grade": "D",
+    "quotes_verified": 14,
+    "quotes_total": 15,
+    "areas": {
+     "Board": 70,
+     "Pay": 52,
+     "Control": 40,
+     "Conflicts": 84,
+     "Audit": 100,
+     "Key person": 46,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "Former SPAC CEO deemed independent and chairs audit"
+     },
+     {
+      "severity": "high",
+      "area": "Control",
+      "title": "Concentrated ownership limits new investors' influence"
+     },
+     {
+      "severity": "high",
+      "area": "Key person",
+      "title": "Founder control without disclosed succession plan"
+     },
+     {
+      "severity": "high",
+      "area": "Pay",
+      "title": "Large Executive Chairman RSU mega-grant"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "CUMMINS INC",
+     "ticker": "CMI",
+     "form": "DEF 14A",
+     "filing_date": "2020-03-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/26172/000104746920001903/a2240846zdef14a.htm",
+     "score": 90,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 88,
+      "Pay": 76,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 96,
+      "Key person": 90,
+      "Responsiveness": 88
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Several independent directors exceed 12 years' tenure"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Reported CEO pay of $25.1 million includes a $9.4 million pension swing"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Committee discretion to strip items out of incentive results"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Grandfathered pension enhancement reserved for the CEO"
+      }
+     ]
+    },
+    {
+     "company": "PACCAR INC",
+     "ticker": "PCAR",
+     "form": "DEF 14A",
+     "filing_date": "2020-03-11",
+     "url": "https://www.sec.gov/Archives/edgar/data/75362/000119312520070330/d879657ddef14a.htm",
+     "score": 85,
+     "grade": "A",
+     "quotes_verified": 14,
+     "quotes_total": 14,
+     "areas": {
+      "Board": 94,
+      "Pay": 100,
+      "Control": 54,
+      "Conflicts": 100,
+      "Audit": 82,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Audit",
+       "title": "Auditor tenure exceeds 20 years"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Two-thirds supermajority requirements"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "No stockholder written consent"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Independent director tenure over 12 years"
+      }
+     ]
+    },
+    {
+     "company": "OSHKOSH CORP",
+     "ticker": "OSK",
+     "form": "DEF 14A",
+     "filing_date": "2019-12-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/775158/000110465919075082/a19-18577_3def14a.htm",
+     "score": 94,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 100,
+      "Pay": 70,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 100,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "One-time $3.8 million RSU grant"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Discretionary retention awards"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "CFO excise tax gross-up"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LORDSTOWN",
+   "name": "Lordstown",
+   "as_of": "2021-03-12",
+   "event": "Hindenburg short report (12 Mar 2021); pre-orders found overstated; bankrupt 2023",
+   "peer_note": "SPAC merger proxy vs ordinary annual proxies.",
+   "blowup": {
+    "company": "Stark Novus Financial Inc.",
+    "ticker": null,
+    "form": "DEFM14A",
+    "filing_date": "2020-10-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/1759546/000110465920113421/tm2029038-7_defm14a.htm",
+    "score": 54,
+    "grade": "D",
+    "quotes_verified": 16,
+    "quotes_total": 16,
+    "areas": {
+     "Board": 60,
+     "Pay": 76,
+     "Control": 0,
+     "Conflicts": 16,
+     "Audit": 100,
+     "Key person": 46,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "CEO also serves as chair"
+     },
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "No fairness opinion obtained"
+     },
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "No formal related-party policy"
+     },
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "Independent directors receive sponsor shares"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "FORD MOTOR CO",
+     "ticker": "F",
+     "form": "DEF 14A",
+     "filing_date": "2020-04-03",
+     "url": "https://www.sec.gov/Archives/edgar/data/37996/000104746920002039/a2240860zdef14a.htm",
+     "score": 84,
+     "grade": "B",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 100,
+      "Pay": 82,
+      "Control": 64,
+      "Conflicts": 100,
+      "Audit": 76,
+      "Key person": 78,
+      "Responsiveness": 76
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Audit",
+       "title": "Auditor tenure exceeds 20 years"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class super-voting stock"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Ford family voting trust"
+      },
+      {
+       "severity": "high",
+       "area": "Responsiveness",
+       "title": "No action after repeated majority support for equal-vote proposal"
+      }
+     ]
+    },
+    {
+     "company": "Allison Transmission Holdings Inc",
+     "ticker": "ALSN",
+     "form": "DEF 14A",
+     "filing_date": "2020-03-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1411207/000114036120007107/nc10008483x1_def14a.htm",
+     "score": 89,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 94,
+      "Pay": 82,
+      "Control": 100,
+      "Conflicts": 88,
+      "Audit": 100,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Lead independent director tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Director attended only 70% of meetings"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Director-affiliated firm sold $232M of stock to company"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "CEO retention award suggests key-person dependence"
+      }
+     ]
+    },
+    {
+     "company": "General Motors Co",
+     "ticker": "GM",
+     "form": "DEF 14A",
+     "filing_date": "2020-04-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467858/000119312520120812/d752756ddef14a.htm",
+     "score": 96,
+     "grade": "A",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 100,
+      "Pay": 100,
+      "Control": 88,
+      "Conflicts": 96,
+      "Audit": 100,
+      "Key person": 90,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Combined Chair and CEO"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "No shareholder written consent"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "25% special meeting threshold"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Large annual CEO equity grant"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "VALEANT",
+   "name": "Valeant",
+   "as_of": "2015-10-21",
+   "event": "Citron report on Philidor (21 Oct 2015); stock fell ~90% by 2017",
+   "peer_note": null,
+   "blowup": {
+    "company": "Bausch Health Companies Inc.",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2015-04-09",
+    "url": "https://www.sec.gov/Archives/edgar/data/885590/000119312515123856/d898925ddef14a.htm",
+    "score": 89,
+    "grade": "A",
+    "quotes_verified": 15,
+    "quotes_total": 15,
+    "areas": {
+     "Board": 100,
+     "Pay": 46,
+     "Control": 100,
+     "Conflicts": 100,
+     "Audit": 100,
+     "Key person": 96,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Pay",
+      "title": "Large front-loaded CEO PSU mega-grant"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "CEO also serves as chairman"
+     },
+     {
+      "severity": "medium",
+      "area": "Pay",
+      "title": "Discretionary credit for unclosed strategic goal"
+     },
+     {
+      "severity": "medium",
+      "area": "Pay",
+      "title": "PSUs allow retesting after missed dates"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "Zoetis Inc.",
+     "ticker": "ZTS",
+     "form": "DEF 14A",
+     "filing_date": "2015-03-20",
+     "url": "https://www.sec.gov/Archives/edgar/data/1555280/000119312515099209/d879679ddef14a.htm",
+     "score": 93,
+     "grade": "A",
+     "quotes_verified": 13,
+     "quotes_total": 13,
+     "areas": {
+      "Board": 100,
+      "Pay": 100,
+      "Control": 94,
+      "Conflicts": 88,
+      "Audit": 100,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Pfizer related-party agreements not reviewed under policy"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "Staggered board"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "CEO reliance without disclosed succession plan"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "2014 long-term awards were time-based"
+      }
+     ]
+    },
+    {
+     "company": "AMGEN INC",
+     "ticker": "AMGN",
+     "form": "DEF 14A",
+     "filing_date": "2015-04-02",
+     "url": "https://www.sec.gov/Archives/edgar/data/318154/000119312515117873/d855794ddef14a.htm",
+     "score": 92,
+     "grade": "A",
+     "quotes_verified": 14,
+     "quotes_total": 14,
+     "areas": {
+      "Board": 82,
+      "Pay": 100,
+      "Control": 100,
+      "Conflicts": 96,
+      "Audit": 88,
+      "Key person": 90,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Audit",
+       "title": "Auditor tenure since 1980"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Combined Chair and CEO"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Long-tenured director retained past retirement age"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Director overboarding: Biondi holds five public boards"
+      }
+     ]
+    },
+    {
+     "company": "Jazz Pharmaceuticals plc",
+     "ticker": "JAZZ",
+     "form": "DEF 14A",
+     "filing_date": "2015-06-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/1232524/000119312515219424/d910131ddef14a.htm",
+     "score": 87,
+     "grade": "A",
+     "quotes_verified": 14,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 90,
+      "Pay": 100,
+      "Control": 76,
+      "Conflicts": 88,
+      "Audit": 88,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Audit",
+       "title": "Non-audit fees exceed 50% of audit fees"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "CEO overboarded"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Director overboarded"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Related-party warrant exercise"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SVB",
+   "name": "SVB",
+   "as_of": "2023-03-08",
+   "event": "Capital raise and bank run (8-10 Mar 2023); bank seized",
+   "peer_note": "2023 hit all regional banks; check peers' drawdowns before reading the result.",
+   "blowup": {
+    "company": "SVB FINANCIAL GROUP",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2022-03-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/719739/000119312522064940/d299123ddef14a.htm",
+    "score": 95,
+    "grade": "A",
+    "quotes_verified": 12,
+    "quotes_total": 12,
+    "areas": {
+     "Board": 94,
+     "Pay": 94,
+     "Control": 100,
+     "Conflicts": 100,
+     "Audit": 94,
+     "Key person": 90,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "medium",
+      "area": "Audit",
+      "title": "Auditor tenure exceeds 20 years"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Long-tenured independent nominee: Joel Friedman"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Long-tenured independent nominee: Eric Benhamou"
+     },
+     {
+      "severity": "medium",
+      "area": "Pay",
+      "title": "Discretionary adjustments to incentive payout"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "PNC FINANCIAL SERVICES GROUP, INC.",
+     "ticker": "PNC",
+     "form": "DEF 14A",
+     "filing_date": "2022-03-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/713676/000071367622000023/pnc2022proxystatement.htm",
+     "score": 94,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 100,
+      "Pay": 78,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 90,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Combined Chair and CEO roles"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Discretionary incentive awards"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "CEO incentive above target"
+      }
+     ]
+    },
+    {
+     "company": "FIFTH THIRD BANCORP",
+     "ticker": "FITB",
+     "form": "DEF 14A",
+     "filing_date": "2022-03-01",
+     "url": "https://www.sec.gov/Archives/edgar/data/35527/000119312522061400/d204490ddef14a.htm",
+     "score": 97,
+     "grade": "A",
+     "quotes_verified": 14,
+     "quotes_total": 14,
+     "areas": {
+      "Board": 100,
+      "Pay": 94,
+      "Control": 98,
+      "Conflicts": 100,
+      "Audit": 82,
+      "Key person": 100,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Audit",
+       "title": "Very long auditor tenure"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Long-tenured independent directors"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Upward discretion in annual incentive pool"
+      }
+     ]
+    },
+    {
+     "company": "HUNTINGTON BANCSHARES INC /MD/",
+     "ticker": "HBAN",
+     "form": "DEF 14A",
+     "filing_date": "2022-03-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/49196/000120677422000653/hban3983601-def14a.htm",
+     "score": 86,
+     "grade": "A",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 100,
+      "Pay": 76,
+      "Control": 76,
+      "Conflicts": 64,
+      "Audit": 100,
+      "Key person": 90,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Conflicts",
+       "title": "Director advisory fee arrangement"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Lead Director tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Lease with director\u2019s children\u2019s entity"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "Supermajority charter and bylaw requirements"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SILVERGATE",
+   "name": "Silvergate Capital",
+   "as_of": "2022-11-11",
+   "event": "FTX collapse exposed deposit concentration (Nov 2022); wound down Mar 2023",
+   "peer_note": null,
+   "blowup": {
+    "company": "Silvergate Capital Corp",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2022-04-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1312109/000131210922000089/si2022proxystatement.htm",
+    "score": 81,
+    "grade": "B",
+    "quotes_verified": 16,
+    "quotes_total": 16,
+    "areas": {
+     "Board": 82,
+     "Pay": 84,
+     "Control": 72,
+     "Conflicts": 64,
+     "Audit": 100,
+     "Key person": 80,
+     "Responsiveness": 88
+    },
+    "top_flags": [
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Director tenure exceeds twelve years"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Overboarding by a sitting CEO director"
+     },
+     {
+      "severity": "medium",
+      "area": "Board",
+      "title": "Former Bank executive chairs the Audit Committee"
+     },
+     {
+      "severity": "medium",
+      "area": "Conflicts",
+      "title": "Bank lending to a director's real-estate companies"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "Axos Financial, Inc.",
+     "ticker": "AX",
+     "form": "DEF 14A",
+     "filing_date": "2022-09-26",
+     "url": "https://www.sec.gov/Archives/edgar/data/1299709/000129970922000254/def14a2022.htm",
+     "score": 80,
+     "grade": "B",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 100,
+      "Pay": 70,
+      "Control": 70,
+      "Conflicts": 64,
+      "Audit": 100,
+      "Key person": 68,
+      "Responsiveness": 88
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Conflicts",
+       "title": "Below-market home loans to insiders"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Removal only for cause by 75% vote"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Long-tenured independent chairman"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Insider loans are large share of program"
+      }
+     ]
+    },
+    {
+     "company": "EAST WEST BANCORP INC",
+     "ticker": "EWBC",
+     "form": "DEF 14A",
+     "filing_date": "2022-04-13",
+     "url": "https://www.sec.gov/Archives/edgar/data/1069157/000183988222007835/ewbc-def14a.htm",
+     "score": 75,
+     "grade": "B",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 64,
+      "Pay": 60,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on a long-serving founder-era CEO"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "CEO also serves as chairman with no fixed separation policy"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Four independent directors have served 12 years or more"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Lead independent director is paid for business development"
+      }
+     ]
+    },
+    {
+     "company": "CVB FINANCIAL CORP",
+     "ticker": "CVBF",
+     "form": "DEF 14A",
+     "filing_date": "2022-04-04",
+     "url": "https://www.sec.gov/Archives/edgar/data/354647/000119312522094911/d283199ddef14a.htm",
+     "score": 86,
+     "grade": "A",
+     "quotes_verified": 13,
+     "quotes_total": 13,
+     "areas": {
+      "Board": 96,
+      "Pay": 58,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Pay",
+       "title": "Net-profit incentive threshold was not stretching"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Mandatory retirement policy rescinded"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "CEO role expanded with no permanent second-in-command"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "Discretionary CEO bonus paid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "MIMEDX",
+   "name": "MiMedx Group",
+   "as_of": "2018-02-20",
+   "event": "Audit committee investigation announced (20 Feb 2018); results restated; CEO later convicted",
+   "peer_note": null,
+   "blowup": {
+    "company": "MIMEDX GROUP, INC.",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2017-04-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/1376339/000137633917000062/mdxg-20170413xdef14a.htm",
+    "score": 88,
+    "grade": "A",
+    "quotes_verified": 11,
+    "quotes_total": 11,
+    "areas": {
+     "Board": 78,
+     "Pay": 94,
+     "Control": 94,
+     "Conflicts": 100,
+     "Audit": 100,
+     "Key person": 68,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Board",
+      "title": "Combined Chair and CEO without lead independent director"
+     },
+     {
+      "severity": "medium",
+      "area": "Control",
+      "title": "Staggered classified board"
+     },
+     {
+      "severity": "medium",
+      "area": "Key person",
+      "title": "Centralized CEO/Chair role lacks disclosed succession plan"
+     },
+     {
+      "severity": "medium",
+      "area": "Pay",
+      "title": "Large time-based CEO equity grant"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "INTEGRA LIFESCIENCES HOLDINGS CORP",
+     "ticker": "IART",
+     "form": "DEF 14A",
+     "filing_date": "2017-04-17",
+     "url": "https://www.sec.gov/Archives/edgar/data/917520/000119312517125303/d333443ddef14a.htm",
+     "score": 80,
+     "grade": "B",
+     "quotes_verified": 15,
+     "quotes_total": 15,
+     "areas": {
+      "Board": 72,
+      "Pay": 58,
+      "Control": 100,
+      "Conflicts": 88,
+      "Audit": 100,
+      "Key person": 80,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Three independent directors exceed 12 years of service"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Chairman is the former CEO with 19 years of service"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Director attendance below 75%"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Material related-party leases with a director's family entities"
+      }
+     ]
+    },
+    {
+     "company": "GLOBUS MEDICAL INC",
+     "ticker": "GMED",
+     "form": "DEF 14A",
+     "filing_date": "2017-04-27",
+     "url": "https://www.sec.gov/Archives/edgar/data/1237831/000123783117000014/gmed2017proxy.htm",
+     "score": 73,
+     "grade": "C",
+     "quotes_verified": 13,
+     "quotes_total": 13,
+     "areas": {
+      "Board": 66,
+      "Pay": 88,
+      "Control": 64,
+      "Conflicts": 82,
+      "Audit": 94,
+      "Key person": 46,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "high",
+       "area": "Board",
+       "title": "CEO and chair roles combined"
+      },
+      {
+       "severity": "high",
+       "area": "Conflicts",
+       "title": "CEO sits on compensation committee"
+      },
+      {
+       "severity": "high",
+       "area": "Control",
+       "title": "Dual-class super-voting stock"
+      },
+      {
+       "severity": "high",
+       "area": "Key person",
+       "title": "Heavy reliance on founder-CEO"
+      }
+     ]
+    },
+    {
+     "company": "ICU MEDICAL INC/DE",
+     "ticker": "ICUI",
+     "form": "DEF 14A",
+     "filing_date": "2017-04-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/883984/000088398417000015/icui-def14ax2017.htm",
+     "score": 73,
+     "grade": "C",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 38,
+      "Pay": 88,
+      "Control": 88,
+      "Conflicts": 84,
+      "Audit": 94,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Audit",
+       "title": "Non-audit fees exceed 50% of audit fees"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Only five of eight nominees are independent"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Independent director tenure exceeds 12 years: Sherman"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Independent director tenure exceeds 12 years: Swinney"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CARVANA",
+   "name": "Carvana",
+   "as_of": "2022-01-01",
+   "event": "Fell ~98% during 2022 (dual-class control, related-party dealings with DriveTime)",
+   "peer_note": "Partly a business/rates blow-up, not only governance. KMX also fell sharply in 2022.",
+   "blowup": {
+    "company": "CARVANA CO.",
+    "ticker": null,
+    "form": "DEF 14A",
+    "filing_date": "2021-03-24",
+    "url": "https://www.sec.gov/Archives/edgar/data/1690820/000169082021000095/a2021proxystatement.htm",
+    "score": 74,
+    "grade": "C",
+    "quotes_verified": 16,
+    "quotes_total": 16,
+    "areas": {
+     "Board": 100,
+     "Pay": 94,
+     "Control": 16,
+     "Conflicts": 64,
+     "Audit": 100,
+     "Key person": 46,
+     "Responsiveness": 100
+    },
+    "top_flags": [
+     {
+      "severity": "high",
+      "area": "Conflicts",
+      "title": "Heavy dealings with DriveTime, controlled by the CEO's father"
+     },
+     {
+      "severity": "high",
+      "area": "Control",
+      "title": "Ten-vote super-voting Class B stock"
+     },
+     {
+      "severity": "high",
+      "area": "Control",
+      "title": "Controlled company with NYSE governance exemptions"
+     },
+     {
+      "severity": "high",
+      "area": "Key person",
+      "title": "Founder dependence without a disclosed succession plan"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "company": "AUTONATION, INC.",
+     "ticker": "AN",
+     "form": "DEF 14A",
+     "filing_date": "2021-03-10",
+     "url": "https://www.sec.gov/Archives/edgar/data/350698/000035069821000067/a2021proxystatement.htm",
+     "score": 86,
+     "grade": "A",
+     "quotes_verified": 14,
+     "quotes_total": 14,
+     "areas": {
+      "Board": 84,
+      "Pay": 82,
+      "Control": 94,
+      "Conflicts": 100,
+      "Audit": 100,
+      "Key person": 68,
+      "Responsiveness": 88
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Chairman tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Director tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Control",
+       "title": "Shareholders cannot call special meetings"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "CEO continuity depends heavily on Mike Jackson"
+      }
+     ]
+    },
+    {
+     "company": "LITHIA MOTORS INC",
+     "ticker": "LAD",
+     "form": "DEF 14A",
+     "filing_date": "2021-03-16",
+     "url": "https://www.sec.gov/Archives/edgar/data/1023128/000114036121008544/nc10018721x2_def14a.htm",
+     "score": 89,
+     "grade": "A",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 100,
+      "Pay": 82,
+      "Control": 100,
+      "Conflicts": 84,
+      "Audit": 88,
+      "Key person": 68,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Audit",
+       "title": "Auditor tenure exceeds 20 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Conflicts",
+       "title": "Continuing payments to founder-chairman"
+      },
+      {
+       "severity": "medium",
+       "area": "Key person",
+       "title": "Family-linked leadership concentration"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "One NEO's store-profit targets are undisclosed"
+      }
+     ]
+    },
+    {
+     "company": "CARMAX INC",
+     "ticker": "KMX",
+     "form": "DEF 14A",
+     "filing_date": "2021-05-11",
+     "url": "https://www.sec.gov/Archives/edgar/data/1170010/000117001021000104/a2021proxystatement.htm",
+     "score": 94,
+     "grade": "A",
+     "quotes_verified": 16,
+     "quotes_total": 16,
+     "areas": {
+      "Board": 94,
+      "Pay": 82,
+      "Control": 100,
+      "Conflicts": 100,
+      "Audit": 94,
+      "Key person": 100,
+      "Responsiveness": 100
+     },
+     "top_flags": [
+      {
+       "severity": "medium",
+       "area": "Audit",
+       "title": "Long auditor tenure"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Blaylock tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Board",
+       "title": "Goodman tenure exceeds 12 years"
+      },
+      {
+       "severity": "medium",
+       "area": "Pay",
+       "title": "PSUs replaced by MSUs in fiscal 2021"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
