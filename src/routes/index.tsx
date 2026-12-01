@@ -9,6 +9,7 @@ import { reportList, formatDate, highCount, allReportsQuery, TICKER_RE } from "@
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
 import { LensChip } from "@/components/pl/Lens";
 import { asSector, sectorPercentile } from "@/lib/engine/sector";
+import { HeroScene } from "@/components/pl/HeroScene";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,8 +78,9 @@ function Home() {
   };
   return (
     <Shell dark>
-      <section className="hero-glow text-navy-foreground">
-        <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
+      <section className="hero-glow relative isolate overflow-hidden text-navy-foreground">
+        <HeroScene />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
           <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Institutional-grade governance research for independent investors</p>
           <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for small-medium asset managers.</h1>
           <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">The same depth of analysis big funds pay stewardship teams for — in minutes, with every finding linked to the exact quote in the filing.</p>
