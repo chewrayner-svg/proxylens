@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ScoreCoverage } from '@/lib/coverage';
+import { PITCH_DECK_URL } from '@/lib/links';
 
 export function Logo() {
   return (
@@ -62,6 +63,9 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
               Private companies
             </Link>
             <Link to="/about" className={link} activeProps={{ className: "font-medium" }}>About</Link>
+            <a href={PITCH_DECK_URL} target="_blank" rel="noopener noreferrer" className={link} aria-label="Pitch deck (opens in a new tab)">
+              Pitch deck <span aria-hidden>↗</span>
+            </a>
           </nav>
         </div>
       </header>
@@ -81,6 +85,7 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             </Link>
             <Link to="/glossary" className="underline-offset-4 hover:underline">Glossary</Link>
             <Link to="/about" hash="why" className="underline-offset-4 hover:underline">Why ProxyLens</Link>
+            <a href={PITCH_DECK_URL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Pitch deck ↗</a>
           </nav>
         </div>
       </footer>

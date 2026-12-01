@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/pl/Shell";
 import { WhyContent } from "@/components/pl/WhyContent";
 import { BacktestSummary } from "@/components/pl/BacktestSummary";
+import { PITCH_DECK_URL } from "@/lib/links";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -36,7 +37,7 @@ function AboutPage() {
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">About ProxyLens</h1>
           <nav aria-label="On this page" className="flex flex-wrap gap-2">
-            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"]].map(([id, label]) => (
+            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"], ["pitch-deck", "Pitch deck"]].map(([id, label]) => (
               <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">{label}</a>
             ))}
           </nav>
@@ -82,6 +83,13 @@ function AboutPage() {
         <section id="backtest" className="scroll-mt-24 border-t pt-10">
           <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">Backtest: would it have warned you?</h2>
           <BacktestSummary />
+        </section>
+        <section id="pitch-deck" className="scroll-mt-24 border-t pt-10">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pitch deck</h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">The story in 16 slides: the problem, the product, the market and the team. Use the arrow keys to move between slides.</p>
+          <Button asChild className="mt-5">
+            <a href={PITCH_DECK_URL} target="_blank" rel="noopener noreferrer">Open the pitch deck <span aria-hidden>↗</span></a>
+          </Button>
         </section>
       </div>
     </Shell>
