@@ -18,7 +18,7 @@ const COMPETITORS = [
   ["people-data e.g. BoardEx", "banks/advisers", "enterprise", "data, no judgement", "n/a", "no", "partial", "no"],
   ["retail voting apps e.g. Tumelo", "platforms", "B2B", "little analysis", "no", "preference-based", "no", "yes"],
   ["general AI chatbots", "anyone", "cheap", "unpredictable", "no, can invent facts", "no", "no", "yes"],
-  ["ProxyLens", "small investors, small funds, family offices, angels", "Free tier; Pro ~$2,000/month ($24k/yr)", "published policy and formula", "yes, every claim", "yes, built in", "yes (UK)", "yes"],
+  ["ProxyLens", "small investors, small funds, family offices, angels", "Free tier; Pro $500/month ($6k/yr)", "published policy and formula", "yes, every claim", "yes, built in", "yes (UK)", "yes"],
 ];
 const SOURCE_URLS = [
   "https://finpolicy.georgetown.edu/wp-content/uploads/2026/05/Proxy-Advisors.pdf",
@@ -84,8 +84,8 @@ export function WhyContent() {
           <Band number="05" title="Market size">
             <div className="space-y-3">
               <article className="rounded-lg border bg-muted/50 p-5"><h3 className="text-xl font-semibold">TAM ~$1.2bn</h3><p className="mt-2 text-sm text-muted-foreground">Global proxy advisory spend, 2025 market-research estimate.</p></article>
-              <article className="rounded-lg border border-brand/20 bg-brand/5 p-5 sm:ml-8"><h3 className="text-xl font-semibold">SAM ~$505m a year <Assumption /></h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">≈21,000 US SEC-registered advisers and tracked family offices × $24,000/yr Pro plan <Assumption /></p></article>
-              <article className="rounded-lg border border-brand/40 bg-brand/10 p-5 sm:ml-16"><h3 className="text-xl font-semibold">SOM ~$10m ARR in 3 years <Assumption /></h3><p className="mt-2 text-sm text-muted-foreground">2% of SAM, ~420 firms <Assumption /></p></article>
+              <article className="rounded-lg border border-brand/20 bg-brand/5 p-5 sm:ml-8"><h3 className="text-xl font-semibold">SAM ~$126m a year <Assumption /></h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">≈21,000 US SEC-registered advisers and tracked family offices × $6,000/yr Pro plan <Assumption /></p></article>
+              <article className="rounded-lg border border-brand/40 bg-brand/10 p-5 sm:ml-16"><h3 className="text-xl font-semibold">SOM ~$2.5m ARR in 3 years <Assumption /></h3><p className="mt-2 text-sm text-muted-foreground">2% of SAM, ~420 firms <Assumption /></p></article>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Retail pass-through voting is upside not counted.</p>
           </Band>
@@ -94,8 +94,8 @@ export function WhyContent() {
               <article className="rounded-lg border bg-card p-5 shadow-soft">
                 <h3 className="text-lg font-semibold">Save the cost of an analyst</h3>
                 <p className="mt-4 text-sm leading-relaxed">In-house analyst $120k–$220k a year fully loaded <Assumption /></p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">1.3× posted base pay of $90k–$170k <Assumption /> vs ProxyLens Pro ~$24,000 <Assumption /></p>
-                <p className="mt-5 text-xl font-semibold text-good">Save $96k–$196k a year (80%+) <Assumption /></p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">1.3× posted base pay of $90k–$170k <Assumption /> vs ProxyLens Pro $6,000 <Assumption /></p>
+                <p className="mt-5 text-xl font-semibold text-good">Save $114k–$214k a year (95%+) <Assumption /></p>
                 <p className="mt-4 text-sm leading-relaxed">Half a day to a day per company <Assumption /> vs 2–3 minutes (measured: Tesla 157s, MINISO 88s).</p>
               </article>
               <article className="rounded-lg border bg-card p-5 shadow-soft">
@@ -106,13 +106,13 @@ export function WhyContent() {
                   <li>Carillion (liquidated 2018, equity wiped out).</li>
                 </ul>
                 <p className="mt-4 text-sm leading-relaxed">Research: strong-shareholder-rights firms beat weak ones by 8.5% a year in the 1990s (Gompers, Ishii &amp; Metrick 2003; later research found the effect faded once markets learned it, so governance risk gets priced once people can see it).</p>
-                <p className="mt-5 border-l-2 border-brand pl-3 text-sm font-medium leading-relaxed">Illustration: “A $50m fund with a 2% position in a Wirecard-style collapse loses $1m: about 40 years of ProxyLens Pro.” <Assumption /></p>
+                <p className="mt-5 border-l-2 border-brand pl-3 text-sm font-medium leading-relaxed">Illustration: “A $50m fund with a 2% position in a Wirecard-style collapse loses $1m: over 160 years of ProxyLens Pro.” <Assumption /></p>
               </article>
             </div>
           </Band>
           <Band number="07" title="Business model">
             <dl className="divide-y text-sm">
-              {[["Free", "individuals"], ["Pro ~$2,000/month ($24k/yr)", "small funds, wealth managers, family offices"], ["Private add-on", "angels, small VC/PE"], ["Platform licence", "brokers and pass-through voting platforms"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
+              {[["Free", "individuals"], ["Pro $500/month ($6k/yr)", "small funds, wealth managers, family offices"], ["Private add-on", "angels, small VC/PE"], ["Platform licence", "brokers and pass-through voting platforms"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
             </dl>
           </Band>
           <Band number="08" title="Sources">

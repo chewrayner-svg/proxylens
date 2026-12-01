@@ -62,21 +62,12 @@ function AboutPage() {
         <Block n={5} title="Business model">
           <ul className="list-disc space-y-1 pl-5">
             <li><strong className="text-foreground">Free:</strong> 10 searches a month.</li>
-            <li><strong className="text-foreground">Pro:</strong> ~$2,000/month for small funds.</li>
+            <li><strong className="text-foreground">Pro:</strong> $500/month for small funds.</li>
             <li><strong className="text-foreground">Private-company add-on.</strong></li>
           </ul>
           <p>Target market: ~7,800 small and mid-sized managers and family offices.</p>
         </Block>
-        <Block n={6} title="Built today at Oxford FinHack">
-          <ul className="list-disc space-y-1 pl-5">
-            <li>Agent investigation of red flags</li>
-            <li>Live agent trace and saved-run replay</li>
-            <li>Chinese filings, with verified quotes and translations</li>
-            <li>Point-in-time backtest: 10 blow-ups vs 30 peers</li>
-            <li>Public chatter snapshot</li>
-          </ul>
-        </Block>
-        <Block n={7} title="Limitations">
+        <Block n={6} title="Limitations">
           <ul className="list-disc space-y-1 pl-5">
             <li>US SEC and Chinese A-share filings only so far.</li>
             <li>The grade flags risk, not timing.</li>
