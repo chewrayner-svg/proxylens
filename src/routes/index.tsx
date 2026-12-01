@@ -10,6 +10,7 @@ import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
 import { LensChip } from "@/components/pl/Lens";
 import { asSector, sectorPercentile } from "@/lib/engine/sector";
 import { HeroScene } from "@/components/pl/HeroScene";
+import { CONTACT_EMAIL } from "@/lib/links";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/")({
       { title: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
       { name: "description", content: "Institutional-grade governance research, for small-medium asset managers. Board quality, pay, control, key-person risk and conflicts of interest, with every finding linked to the exact quote in the filing." },
       { property: "og:title", content: "ProxyLens — Institutional-grade governance research, for small-medium asset managers." },
-      { property: "og:description", content: "Transparent, verified governance research for independent investors, small funds and family offices." },
+      { property: "og:description", content: "Transparent, verified governance research for small and mid-sized asset managers, family offices and VC/PE funds." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -32,9 +33,9 @@ const STEPS = [
   { icon: Gauge, t: "You get the answer first", d: "A grade, key takeaways, and the evidence behind each." },
 ];
 const WHO = [
-  { icon: User, t: "Independent investors", d: "Know the governance risks in the companies you own or are about to buy." },
-  { icon: Briefcase, t: "Small funds and family offices", d: "Analyst-grade governance research without the analyst." },
-  { icon: Landmark, t: "Angels and small VC/PE funds", d: "Spot red flags in private companies and data rooms before you invest." },
+  { icon: Briefcase, t: "Hedge funds and long-only boutiques", d: "Run your governance veto check on every name before it reaches the investment committee." },
+  { icon: User, t: "Family office investment teams", d: "Analyst-grade governance research without hiring the analyst." },
+  { icon: Landmark, t: "Small VC and PE funds", d: "Ownership chains and red flags in private companies and data rooms before you invest." },
 ];
 const SEE = [
   { icon: Gauge, t: "Grades and key takeaways", d: "Biggest risk, biggest strength and the evidence.", to: "/report/TSLA" },
@@ -81,7 +82,9 @@ function Home() {
       <section className="hero-glow relative isolate overflow-hidden text-navy-foreground">
         <HeroScene />
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-24">
-          <p className="animate-fade-up mb-4 inline-flex rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80">Institutional-grade governance research for independent investors</p>
+          <Link to="/about" hash="backtest" className="animate-fade-up mb-4 inline-flex items-center gap-1.5 rounded-full border border-navy-foreground/15 px-3 py-1 text-xs text-navy-foreground/80 transition hover:border-navy-foreground/35 hover:text-navy-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" />Backtest: WeWork, Luckin and Nikola scored lowest of their peers before the news<ArrowRight className="h-3 w-3" />
+          </Link>
           <h1 className="animate-fade-up max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">Institutional-grade governance research, for small-medium asset managers.</h1>
           <p className="animate-fade-up mt-6 max-w-2xl text-base text-navy-foreground/75 sm:text-lg">The same depth of analysis big funds pay stewardship teams for — in minutes, with every finding linked to the exact quote in the filing.</p>
           <form onSubmit={submit} className="animate-fade-up mt-8 max-w-lg">
@@ -105,7 +108,7 @@ function Home() {
                 ))}
               </ul>
             )}
-            {miss && <p role="status" className="mt-2 text-sm text-grade-c">That doesn't look like a ticker. Try something like AAPL or MSFT.</p>}
+            {miss && <p role="status" className="mt-2 text-sm text-grade-c">No match yet. Try a ticker like AAPL, a company name, or a UK company number.</p>}
           </form>
           <div aria-label="Example reports" className="mt-4 flex max-w-2xl flex-wrap items-center gap-2 text-xs text-navy-foreground/85">
             <span>Try:</span>
@@ -133,12 +136,14 @@ function Home() {
                 <div className="mt-6 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="text-3xl font-semibold tabular-nums">{r.score.coverage?.assessed === 0 ? '—' : r.score.overall}<span className="text-base text-muted-foreground">/100</span></span>
-                    <span className="rounded-full bg-bad/10 px-2.5 py-1 text-xs font-medium text-bad">{highCount(r)} high-risk findings</span>
+                    {highCount(r) > 0
+                      ? <span className="rounded-full bg-bad/10 px-2.5 py-1 text-xs font-medium text-bad">{highCount(r)} high-risk finding{highCount(r) === 1 ? "" : "s"}</span>
+                      : <span className="rounded-full bg-good/10 px-2.5 py-1 text-xs font-medium text-good">No high-risk findings</span>}
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground" />
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">Grade through the <LensChip policy={active} /> lens</p>
-                <p className="mt-1 text-xs text-muted-foreground">{(() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, reports.map((report) => ({ overall: report.score.overall, sector: asSector(report.meta.sector) }))); return <>Percentile rank: {p.rank} · {p.label}</>; })()}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{(() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, reports.map((report) => ({ overall: report.score.overall, sector: asSector(report.meta.sector) }))); return <>Percentile {p.rank} {p.label.startsWith("within") ? "in its sector" : `of ${reports.length} analysed companies`}</>; })()}</p>
               </Link>
             ))}
           </div>
@@ -178,6 +183,31 @@ function Home() {
             ))}
           </div>
           <p className="mt-8 text-sm text-muted-foreground">Transparent by design: published rules, verified quotes, no black box. Not investment advice.</p>
+        </section>
+
+        <section id="pricing" className="scroll-mt-20">
+          <h2 className="text-2xl font-semibold tracking-tight">Pricing</h2>
+          <p className="mt-1 text-sm text-muted-foreground">One analyst costs $120k–$220k a year. ProxyLens does the first pass on every holding for a fraction of that.</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.3fr]">
+            <div className="rounded-2xl border bg-card p-6">
+              <h3 className="font-semibold">Free</h3>
+              <p className="mt-2 text-3xl font-semibold tabular-nums">$0</p>
+              <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                <li>Every cached public report</li><li>Balanced lens</li><li>Companies House scans</li>
+              </ul>
+              <button type="button" onClick={focusSearch} className="mt-6 w-full rounded-lg border px-4 py-2 text-sm font-medium transition hover:bg-muted active:translate-y-px">Analyse a company</button>
+            </div>
+            <div className="rounded-2xl border-2 border-brand bg-card p-6">
+              <div className="flex items-baseline justify-between gap-3"><h3 className="font-semibold">Pro</h3><span className="text-xs text-muted-foreground">for funds and family offices</span></div>
+              <p className="mt-2 text-3xl font-semibold tabular-nums">$500<span className="text-base font-normal text-muted-foreground"> / month</span></p>
+              <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                <li>Your own governance policy</li><li>New analyses on demand</li><li>Relationship map</li><li>PDF reports</li><li>IPO and 20-F coverage</li><li>Private-company document checks</li>
+              </ul>
+              {CONTACT_EMAIL
+                ? <a href={`mailto:${CONTACT_EMAIL}?subject=ProxyLens%20pilot`} className="mt-6 inline-flex w-full justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-grade transition hover:opacity-90 active:translate-y-px">Request a free 30-day pilot</a>
+                : <Link to="/methodology" className="mt-6 inline-flex w-full justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-grade transition hover:opacity-90 active:translate-y-px">Build your own policy</Link>}
+            </div>
+          </div>
         </section>
 
         <section className="rounded-3xl bg-navy p-8 text-center text-navy-foreground sm:p-10">
