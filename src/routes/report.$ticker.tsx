@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Check, RotateCcw } from "lucide-react";
 import { needsFactsUpgrade } from "@/lib/house-policy/facts";
@@ -12,11 +12,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { GlossaryContent } from "@/components/pl/Glossary";
 import { glossaryScopes } from "@/lib/glossary";
-import { KeyTakeaways, ReportActions, ReportMenu, PrintDetails } from "@/components/pl/ReportUX";
+import { PrintDetails } from "@/components/pl/ReportUX";
+import { Fold, ReportRail, goTo, useReportFolds, type RailItem } from "@/components/pl/ReportLayout";
 import { takeawayFindings } from "@/lib/report-ux";
 import { LensBand } from "@/components/pl/Lens";
 import { analysisState } from "@/lib/analysis-state";
-import { ExternalLink, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
+import { ExternalLink, CheckCircle2, AlertTriangle, ChevronRight } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
 import { Methodology } from "@/components/pl/Methodology";
 import { getReport, formatDate, formatPay, scoreTone, reportRowQuery, allReportsQuery } from "@/lib/reports";
@@ -330,7 +331,6 @@ function AnalysisError({
 
 function ReportView({ r: source }: { r: Report }) {
   const { active } = useHousePolicy();
-  const [showAllFindings, setShowAllFindings] = useState(false);
   const upgrade = useServerFn(upgradePublicFacts);
   const backfill = useServerFn(backfillSector);
   const qc = useQueryClient();
@@ -358,51 +358,85 @@ function ReportView({ r: source }: { r: Report }) {
   const { data: cohort } = useQuery(allReportsQuery);
   const scoredCohort = usePolicyReports(cohort ?? []);
   const ranks = cohort ? [...scoredCohort.filter((item) => item.meta.ticker !== r.meta.ticker), r] : null;
+  useReportFolds();
+  const pct = ranks ? sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))) : null;
+  const top = topFlags(r.flags);
+  const count = (sev: Severity) => r.flags.filter((f) => f.severity === sev).length;
+  const findingsMeta = [count("high") && `${count("high")} high`, count("medium") && `${count("medium")} medium`, count("low") && `${count("low")} low`, count("positive") && `${count("positive")} ${count("positive") === 1 ? "strength" : "strengths"}`].filter(Boolean).join(" · ");
+  const rail: RailItem[] = [
+    { id: "summary", label: "Verdict" },
+    { id: "red-flags", label: "Red flags" },
+    { id: "scores", label: "Scores by area" },
+    { id: "full-analysis", label: "Full analysis" },
+    { id: "findings", label: `All ${r.flags.length} findings`, sub: true },
+    ...(r.board.directors.length ? [{ id: "board", label: "Board", sub: true }] : []),
+    { id: "follow-thread-fold", label: "Agent trace", sub: true },
+    { id: "methodology", label: "Lens and method", sub: true },
+  ];
   return (
     <QuoteTranslations report={source} reference={{ source: "public", id: source.meta.ticker }}>
     <DigDeeperProvider key={source.meta.ticker + source.meta.url} ticker={source.meta.ticker} reportUrl={source.meta.url}>
     <Shell>
-      <div className="mx-auto max-w-6xl space-y-12 px-4 py-8 sm:px-6 sm:py-12">
-        <KeyTakeaways {...(takeaways.risk ? { risk: takeaways.risk.title, riskTarget: `finding-${r.flags.indexOf(takeaways.risk)}` } : {})} {...(takeaways.strength ? { strength: takeaways.strength.title, strengthTarget: `finding-${r.flags.indexOf(takeaways.strength)}` } : {})} onFindings={() => setShowAllFindings(true)} />
-        <Link
-          to="/"
-          className="print-hidden inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          All reports
-        </Link>
-        <Header r={r} />
-        <ReportMenu sections={[["Summary", "summary"], ["Findings", "findings"], ...(r.board.directors.length ? [["Board", "board"] as [string,string]] : []), ["Map", "map-link"], ["Methodology", "methodology"]]} />
-        <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
-        {!r.facts_ready && <p className="text-sm text-muted-foreground">{factError ?? "Extracting verified facts once; saved default scores are shown until complete."}</p>}
-        {ranks && (() => { const p = sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))); return <p className="text-sm text-muted-foreground">Percentile rank: <strong className="text-foreground">{p.rank}</strong> · {p.label}</p>; })()}
-        <Button asChild variant="outline" id="map-link" className="print-hidden w-fit">
-          <Link to="/map" search={{ companies: r.meta.ticker }}>
-            View relationship map
-            <ExternalLink className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Section title="Scores by area">
-            <Card>
-              <Bars r={r} />
-            </Card>
-          </Section>
-          <Section title="Key-person risk">
-            <KeyPerson r={r} />
-          </Section>
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-14">
+        <ReportRail items={rail} ticker={r.meta.ticker} />
+        <div className="min-w-0 max-w-3xl space-y-14">
+          <Verdict
+            r={r}
+            baselineGrade={baseline.score.grade}
+            lensName={active.id !== "default" ? active.name : null}
+            risk={takeaways.risk ? { title: takeaways.risk.title, id: `finding-${r.flags.indexOf(takeaways.risk)}` } : null}
+            strength={takeaways.strength ? { title: takeaways.strength.title, id: `finding-${r.flags.indexOf(takeaways.strength)}` } : null}
+            percentile={pct ? { rank: String(pct.rank), label: pct.label } : null}
+            pending={!r.facts_ready ? (factError ?? "Extracting verified facts once; saved default scores are shown until complete.") : null}
+          />
+
+          <section id="red-flags" className="report-section">
+            <h2 className="text-lg font-semibold tracking-tight">Top red flags</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{top.length ? "The most serious findings. Open one to see the verified quote." : "No high or medium risk findings in this filing."}</p>
+            {top.length > 0 && <div className="mt-4 border-t">{top.map((f) => <FlagRow key={f.title} x={f} url={r.meta.url} />)}</div>}
+            <button type="button" onClick={() => goTo("findings")} className="print-hidden mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+              See all {r.flags.length} findings<ChevronRight className="h-4 w-4" />
+            </button>
+          </section>
+
+          <section id="scores" className="report-section">
+            <h2 className="text-lg font-semibold tracking-tight">Scores by area</h2>
+            <p className="mb-5 mt-1 text-sm text-muted-foreground">Out of 100. The percentage is how much each area counts towards the grade under your lens.</p>
+            <Bars r={r} />
+          </section>
+
+          <section id="full-analysis" className="report-section">
+            <h2 className="text-lg font-semibold tracking-tight">Full analysis</h2>
+            <p className="mb-4 mt-1 text-sm text-muted-foreground">Everything behind the verdict, folded away until you need it.</p>
+            <div>
+              <Fold id="findings" title="All findings" meta={findingsMeta}>
+                <div className="border-t">{r.flags.map((x, i) => <FlagRow key={x.title + i} id={`finding-${i}`} x={x} url={r.meta.url} />)}</div>
+              </Fold>
+              <Fold id="key-person" title="Key-person risk" meta={`${cap(r.key_person.dependency_level)} · ${r.key_person.person}`}>
+                <KeyPerson r={r} />
+              </Fold>
+              {r.outcomes && <Fold id="outcomes" title="Outcomes and board effectiveness" meta={r.outcomes.tsr ? `TSR $${r.outcomes.tsr.company_tsr} vs peers $${r.outcomes.tsr.peer_group_tsr}` : undefined}>
+                <OutcomesView r={r} bare />
+              </Fold>}
+              {r.board.directors.length > 0 && <Fold id="board" title="Board of directors" meta={`${r.score.directors_total} directors · ${r.score.directors_independent} independent`}>
+                <Board r={r} />
+              </Fold>}
+              <Fold id="follow-thread-fold" title="Agent trace" meta="Evidence from other filings">
+                <FollowThread ticker={r.meta.ticker} flags={r.flags} />
+              </Fold>
+              <Fold id="public-chatter" title="Public chatter" meta="Snapshot · not graded">
+                <PublicChatter ticker={r.meta.ticker} />
+              </Fold>
+              <Fold id="methodology" title="Lens and methodology" meta="Published rules">
+                <div className="space-y-6">
+                  <LensBand source={source} baselineGrade={baseline.score.grade} grade={r.score.grade} changes={r.policy_changes} factsReady={r.facts_ready} />
+                  <Methodology report={r} />
+                </div>
+              </Fold>
+            </div>
+          </section>
+          <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
         </div>
-        {r.outcomes && <OutcomesView r={r} />}
-        <Findings r={r} showAll={showAllFindings} onShowAll={setShowAllFindings} />
-        <FollowThread ticker={r.meta.ticker} flags={r.flags} />
-        <PublicChatter ticker={r.meta.ticker} />
-        <Section title="Board of directors" id="board">
-          <Board r={r} />
-        </Section>
-        <Section title="Methodology" id="methodology">
-          <Methodology report={r} />
-        </Section>
-        <PrintDetails source={`${r.meta.form} · ${r.meta.url}`} date={r.meta.filing_date} />
       </div>
     </Shell>
     </DigDeeperProvider>
@@ -410,13 +444,13 @@ function ReportView({ r: source }: { r: Report }) {
   );
 }
 
-function OutcomesView({ r }: { r: Report }) {
+function OutcomesView({ r, bare = false }: { r: Report; bare?: boolean }) {
   const outcomes = r.outcomes;
   if (!outcomes) return null;
   const tsr = outcomes.tsr;
   const pay = outcomes.say_on_pay;
-  return (
-    <Section title="Outcomes & board effectiveness">
+  const body = (
+    <>
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="space-y-3">
           <h3 className="font-semibold"><GlossaryContent>Cumulative TSR per $100</GlossaryContent></h3>
@@ -440,101 +474,118 @@ function OutcomesView({ r }: { r: Report }) {
         </Card>
       </div>
       {outcomes.activism.map((item, index) => <div key={index} className="mt-4 space-y-3 border-t pt-4"><p className="text-sm">{item.description}</p><Quote text={item.evidence_quote} /><Verified ok={item.verified === true} page={item.page} url={r.meta.url} /></div>)}
-    </Section>
+    </>
+  );
+  return bare ? body : <Section title="Outcomes & board effectiveness">{body}</Section>;
+}
+
+const GRADE_TILE: Record<string, string> = {
+  A: "bg-grade-a text-on-grade", B: "bg-grade-b text-on-grade-dark", C: "bg-grade-c text-on-grade-dark",
+  D: "bg-grade-d text-on-grade", E: "bg-grade-e text-on-grade",
+};
+const cap = (v: string) => `${v[0]?.toUpperCase() ?? ""}${v.slice(1)}`;
+
+function Verdict({ r, baselineGrade, lensName, risk, strength, percentile, pending }: {
+  r: PolicyReport; baselineGrade: string; lensName: string | null;
+  risk: { title: string; id: string } | null; strength: { title: string; id: string } | null;
+  percentile: { rank: string; label: string } | null; pending: string | null;
+}) {
+  const [more, setMore] = useState(false);
+  const kp = r.key_person.dependency_level;
+  const cov = r.score.coverage;
+  const assessed = !cov || cov.assessed > 0;
+  const facts = [
+    { l: "Board independence", v: `${r.score.board_independence_pct}%`, s: `${r.score.directors_independent} of ${r.score.directors_total} directors` },
+    { l: "CEO is also chair", v: r.board.ceo_is_chair ? "Yes" : "No", s: r.board.has_lead_independent_director ? "Lead independent director" : "No lead independent director" },
+    { l: "Quotes verified", v: `${r.meta.citations_verified}/${r.meta.citations_total}`, s: "Matched in filing" },
+    { l: "Percentile rank", v: percentile?.rank ?? "—", s: percentile?.label ?? "Across analysed companies" },
+  ];
+  const scopes = glossaryScopes([r.meta.form, r.company_summary]);
+  const tile = (label: string, dot: string, body: ReactNode, id?: string) => {
+    const inner = <><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}</span><span className="mt-1.5 block text-sm font-medium leading-snug">{body}</span></>;
+    return id
+      ? <button type="button" onClick={() => goTo(id)} className="rounded-xl border bg-card p-4 text-left transition-colors hover:border-foreground/20 active:translate-y-px">{inner}</button>
+      : <div className="rounded-xl border bg-card p-4">{inner}</div>;
+  };
+  return (
+    <section id="summary" className="report-section">
+      <div className="flex gap-5">
+        <div className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl sm:h-24 sm:w-24 ${assessed ? GRADE_TILE[r.score.grade] ?? "bg-muted" : "bg-muted"}`}>
+          <span className="text-4xl font-semibold leading-none sm:text-5xl">{assessed ? r.score.grade : "—"}</span>
+          {assessed && <span className="mt-1 text-xs font-medium opacity-90">{r.score.overall} / 100</span>}
+        </div>
+        <div className="min-w-0">
+          <h1 className="flex flex-wrap items-baseline gap-x-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+            {r.meta.company}<span className="rounded-md border px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{r.meta.ticker}</span>
+          </h1>
+          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span><GlossaryContent {...(scopes[0] ? { seen: scopes[0] } : {})}>{r.meta.form}</GlossaryContent> filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages</span>
+            {cov && <span>Coverage {cov.assessed} of {cov.total} areas{cov.provisional ? " · provisional" : ""}</span>}
+            <Link to="/methodology" hash="sector-profiles" className="hover:text-foreground">{SECTOR_LABELS[asSector(r.meta.sector)]} profile</Link>
+            {r.meta.url && <a href={r.meta.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
+              {r.meta.source_type === "uk-annual-report" ? "Companies House" : "Source filing"}<ExternalLink className="h-3 w-3" />
+            </a>}
+          </p>
+          {lensName && r.facts_ready && <p className="mt-2 text-sm">Through the <strong className="font-medium">{lensName}</strong> lens: {baselineGrade === r.score.grade ? `grade ${r.score.grade}, same as Balanced.` : `grade ${baselineGrade} → ${r.score.grade}.`} <button type="button" onClick={() => goTo("methodology")} className="text-brand hover:underline">What's different</button></p>}
+        </div>
+      </div>
+      {r.meta.source_label && <p className="mt-4 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>}
+      {r.meta.source_type === "limited" && (
+        <div className="mt-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+          <span className="mr-2 rounded-full bg-warn/20 px-2 py-0.5 text-xs font-semibold">Lower confidence</span>
+          Board and pay details are not available from these filings. Upload the annual report below for a full analysis.
+          <UploadAnnualReport />
+        </div>
+      )}
+      <div className="mt-5 max-w-[65ch] text-[15px] leading-relaxed text-foreground/85">
+        <p className={more ? "" : "line-clamp-3 print:line-clamp-none"}><GlossaryContent {...(scopes[1] ? { seen: scopes[1] } : {})}>{r.company_summary}</GlossaryContent></p>
+        <button type="button" onClick={() => setMore(!more)} className="print-hidden mt-1 text-sm font-medium text-brand hover:underline">{more ? "Show less" : "Read full summary"}</button>
+        {r.meta.incorporation && <p className="mt-2 text-sm text-muted-foreground">Incorporated in {r.meta.incorporation}.</p>}
+      </div>
+      {pending && <p className="mt-3 text-sm text-muted-foreground">{pending}</p>}
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        {tile("Biggest risk", "bg-bad", risk?.title ?? "No risk finding identified", risk?.id)}
+        {tile("Biggest strength", "bg-good", strength?.title ?? "No positive finding identified", strength?.id)}
+        {tile("Key-person risk", kp === "high" ? "bg-bad" : kp === "medium" ? "bg-warn" : "bg-good", `${cap(kp)}: ${r.key_person.person}${r.key_person.succession_plan_disclosed ? "" : ", no named successor"}`, "key-person")}
+      </div>
+      <dl className="mt-4 grid grid-cols-2 border-y sm:grid-cols-4">
+        {facts.map((f, i) => (
+          <div key={f.l} className={`py-3 ${i % 2 ? "border-l pl-4" : ""} ${i > 1 ? "border-t sm:border-t-0" : ""} ${i === 2 ? "sm:border-l sm:pl-4" : ""}`}>
+            <dt className="text-xs text-muted-foreground">{f.l}</dt>
+            <dd className="mt-0.5 text-lg font-semibold tabular-nums">{f.v}</dd>
+            <dd className="text-xs text-muted-foreground">{f.s}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
-function Header({ r }: { r: Report }) {
-  const kp = r.key_person.dependency_level;
-  const tiles = [
-    {
-      l: "Board independence",
-      v: `${r.score.board_independence_pct}%`,
-      s: `${r.score.directors_independent} of ${r.score.directors_total} directors`,
-    },
-    {
-      l: "CEO is also chair",
-      v: r.board.ceo_is_chair ? "Yes" : "No",
-      s: r.board.has_lead_independent_director
-        ? "Lead independent director"
-        : "No lead independent director",
-    },
-    {
-      l: "Key-person risk",
-      v: (kp[0] ?? "").toUpperCase() + kp.slice(1),
-      s: r.key_person.person,
-      c: toneText[depTone[kp]],
-    },
-    {
-      l: "Citations verified",
-      v: `${r.meta.citations_verified}/${r.meta.citations_total}`,
-      s: "Matched in filing",
-      icon: true,
-    },
-  ];
-  const scopes = glossaryScopes([r.meta.form, r.company_summary, ...tiles.flatMap(t => [t.l, t.s])]);
+const SEV_RANK: Record<Severity, number> = { high: 0, medium: 1, low: 2, positive: 3 };
+function topFlags(flags: Flag[]) {
+  return flags.filter((f) => f.severity === "high" || f.severity === "medium").sort((a, b) => SEV_RANK[a.severity] - SEV_RANK[b.severity]).slice(0, 3);
+}
+
+function FlagRow({ x, url, id }: { x: Flag; url: string; id?: string }) {
+  const s = sevStyle[x.severity];
   return (
-    <Card className="animate-fade-up">
-      <div id="summary" className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <GradeBadge grade={r.score.grade} score={r.score.overall} size="lg" coverage={r.score.coverage} />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight">{r.meta.company}</h1>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-semibold">
-              {r.meta.ticker}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            <GlossaryContent {...(scopes[0] ? { seen: scopes[0] } : {})}>{r.meta.form}</GlossaryContent> filed {formatDate(r.meta.filing_date)} · {r.meta.pages} pages
-            {r.meta.url && (
-              <>
-                {" · "}
-                <a href={r.meta.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline">
-                  {r.meta.source_type === "uk-annual-report" ? "Filing history at Companies House" : "Source filing on SEC EDGAR"}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </>
-            )}
-          </p>
-          {r.meta.source_label && (
-            <p className="mt-3 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>
-          )}
-          {r.meta.source_type === "limited" && (
-            <div className="mt-2 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
-              <span className="mr-2 rounded-full bg-warn/20 px-2 py-0.5 text-xs font-semibold">Lower confidence</span>
-              Board, pay and voting details are not available from these filings. Upload the annual report below for a full analysis.
-              <UploadAnnualReport />
-            </div>
-          )}
-          <p className="mt-3">
-            <Link to="/methodology" hash="sector-profiles" className="inline-flex flex-wrap items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">
-              Scored under: {SECTOR_LABELS[asSector(r.meta.sector)]} profile
-              {r.meta.sic ? <span className="font-normal text-muted-foreground">(SIC {r.meta.sic}{r.meta.sic_description ? ` ${r.meta.sic_description}` : ""})</span> : !r.meta.sector ? <span className="font-normal text-muted-foreground">(industry code pending re-analysis)</span> : null}
-            </Link>
-          </p>
-          {r.meta.incorporation && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              Incorporated in: <span className="font-medium text-foreground">{r.meta.incorporation}</span>
-              <span className="text-xs"> · neutral fact; shareholder rights depend on where a company is incorporated</span>
-            </p>
-          )}
-          <p className="mt-4 text-[15px] leading-relaxed text-foreground/85"><GlossaryContent {...(scopes[1] ? { seen: scopes[1] } : {})}>{r.company_summary}</GlossaryContent></p>
-          <ReportActions />
-        </div>
+    <details id={id} className="report-finding group/row border-b">
+      <summary className="grid cursor-pointer list-none grid-cols-[76px_minmax(0,1fr)] items-baseline gap-3 py-3.5 sm:grid-cols-[76px_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+        <span className={`rounded-md px-2 py-0.5 text-center text-[11px] font-medium ${s.pill}`}>{s.label}</span>
+        <span className="min-w-0">
+          <span className="font-medium transition-colors group-hover/row:text-brand"><GlossaryContent>{x.title}</GlossaryContent></span>
+          <span className="mt-0.5 line-clamp-1 text-sm text-muted-foreground group-open/row:line-clamp-none">{x.explanation}</span>
+        </span>
+        <span className="hidden items-center gap-1 whitespace-nowrap text-xs text-muted-foreground sm:inline-flex">
+          {x.category} · p.{x.page}<ChevronRight className="h-3.5 w-3.5 transition-transform duration-200 group-open/row:rotate-90" aria-hidden />
+        </span>
+      </summary>
+      <div className="space-y-3 pb-5 sm:pl-[88px]">
+        <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground/70">Policy:</span> <GlossaryContent>{x.policy_rule}</GlossaryContent></p>
+        <Quote text={x.evidence_quote} />
+        <div className="flex flex-wrap items-center gap-3"><Verified ok={x.verified} page={x.page} url={url} /><DigDeeperButton flag={x} /></div>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t, i) => (
-          <div key={t.l} className="rounded-xl bg-muted/60 p-4">
-            <div className="text-xs text-muted-foreground"><GlossaryContent {...(scopes[i * 2 + 2] ? { seen: scopes[i * 2 + 2] } : {})}>{t.l}</GlossaryContent></div>
-            <div className={`mt-1 flex items-center gap-1.5 text-2xl font-semibold ${t.c ?? ""}`}>
-              {t.icon && <CheckCircle2 className="h-5 w-5 text-good" />}
-              {t.v}
-            </div>
-            <div className="mt-0.5 text-xs text-muted-foreground"><GlossaryContent {...(scopes[i * 2 + 3] ? { seen: scopes[i * 2 + 3] } : {})}>{t.s}</GlossaryContent></div>
-          </div>
-        ))}
-      </div>
-    </Card>
+    </details>
   );
 }
 
@@ -589,38 +640,6 @@ function KeyPerson({ r }: { r: Report }) {
   );
 }
 
-
-function Findings({ r, showAll, onShowAll }: { r: Report; showAll: boolean; onShowAll: (value: boolean) => void }) {
-  const scopes = glossaryScopes(r.flags.flatMap(x => [x.title, x.explanation, x.policy_rule]));
-  return <Section title="Findings" id="findings" aside={<Button variant="outline" size="sm" className="print-hidden" onClick={() => onShowAll(!showAll)}>{showAll ? "Show high & medium only" : `Show all ${r.flags.length} findings`}</Button>}>
-    <div className="grid gap-4 md:grid-cols-2">
-      {r.flags.map((x, i) => <div id={`finding-${i}`} key={x.title + i} className={`report-finding ${!showAll && x.severity !== "high" && x.severity !== "medium" ? "finding-collapsed" : ""}`}><FlagCard x={x} url={r.meta.url} scopes={scopes.slice(i * 3, i * 3 + 3)} /></div>)}
-      {!showAll && !r.flags.some(x => x.severity === "high" || x.severity === "medium") && <p className="print-hidden text-sm text-muted-foreground">No high or medium risk findings. Expand to see low-risk findings and strengths.</p>}
-    </div>
-  </Section>;
-}
-
-function FlagCard({ x, url, scopes }: { x: Flag; url: string; scopes: Set<string>[] }) {
-  const s = sevStyle[x.severity];
-  return (
-    <article
-      className={`animate-fade-up space-y-3 rounded-2xl border border-l-4 bg-card p-5 shadow-soft ${s.border}`}
-    >
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className={`rounded-full px-2.5 py-0.5 font-semibold ${s.pill}`}>{s.label}</span>
-        <span className="text-muted-foreground">{x.category}</span>
-      </div>
-      <h3 className="font-semibold leading-snug"><GlossaryContent {...(scopes[0] ? { seen: scopes[0] } : {})}>{x.title}</GlossaryContent></h3>
-      <p className="text-sm leading-relaxed text-foreground/80"><GlossaryContent {...(scopes[1] ? { seen: scopes[1] } : {})}>{x.explanation}</GlossaryContent></p>
-      <p className="text-xs text-muted-foreground">
-        <span className="font-medium text-foreground/70">Policy:</span> <GlossaryContent {...(scopes[2] ? { seen: scopes[2] } : {})}>{x.policy_rule}</GlossaryContent>
-      </p>
-      <Quote text={x.evidence_quote} />
-      <Verified ok={x.verified} page={x.page} url={url} />
-      <DigDeeperButton flag={x} />
-    </article>
-  );
-}
 
 function Board({ r }: { r: Report }) {
   const scopes = glossaryScopes([...r.board.directors.flatMap(d => [d.role, d.note]), r.pay.summary]);
