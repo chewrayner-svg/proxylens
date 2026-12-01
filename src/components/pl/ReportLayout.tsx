@@ -56,7 +56,7 @@ export function Fold({ id, title, meta, children, defaultOpen = false }: { id?: 
 
 export type RailItem = { id: string; label: string; sub?: boolean };
 
-export function ReportRail({ items, ticker }: { items: RailItem[]; ticker: string }) {
+export function ReportRail({ items, ticker, isPrivate = false, back = { to: "/", label: "All reports" } }: { items: RailItem[]; ticker?: string; isPrivate?: boolean; back?: { to: "/" | "/private"; label: string } }) {
   const { active } = useHousePolicy();
   const [current, setCurrent] = useState(items[0]?.id);
   useEffect(() => {
@@ -68,7 +68,7 @@ export function ReportRail({ items, ticker }: { items: RailItem[]; ticker: strin
     return () => io.disconnect();
   }, [items]);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(reportShareUrl(window.location.href, active, false)); toast.success("Report link copied"); }
+    try { await navigator.clipboard.writeText(reportShareUrl(window.location.href, active, isPrivate)); toast.success("Report link copied"); }
     catch { toast.error("Copy unavailable. Copy the address from your browser."); }
   };
   const link = (i: RailItem) => (
@@ -80,8 +80,8 @@ export function ReportRail({ items, ticker }: { items: RailItem[]; ticker: strin
   );
   return (
     <aside className="print-hidden sticky z-30 -mx-4 border-b bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none top-[var(--report-nav-height)] lg:top-[calc(var(--report-nav-height)+24px)]">
-      <Link to="/" className="mb-5 hidden items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:inline-flex">
-        <ArrowLeft className="h-4 w-4" />All reports
+      <Link to={back.to} className="mb-5 hidden items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:inline-flex">
+        <ArrowLeft className="h-4 w-4" />{back.label}
       </Link>
       <div className="flex items-center gap-3 lg:block">
         <nav aria-label="Report sections" className="min-w-0 flex-1 overflow-x-auto text-sm lg:overflow-visible">
@@ -89,16 +89,16 @@ export function ReportRail({ items, ticker }: { items: RailItem[]; ticker: strin
             {items.map((i) => <li key={i.id} className={i.sub ? "hidden lg:block" : ""}>{link(i)}</li>)}
           </ul>
         </nav>
-        <div className="shrink-0 lg:mt-8">
+        {!isPrivate && <div className="shrink-0 lg:mt-8">
           <p className="mb-1.5 hidden text-xs text-muted-foreground lg:block">Lens</p>
           <LensSelect className="h-9 w-[150px] lg:w-full" />
           <p className="mt-2 hidden text-xs leading-relaxed text-muted-foreground lg:block">Changes which rules count and how much each area weighs.</p>
-        </div>
+        </div>}
       </div>
       <div className="mt-6 hidden gap-1.5 lg:grid">
-        <Link id="map-link" to="/map" search={{ companies: ticker }} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm hover:bg-muted">
+        {ticker && <Link id="map-link" to="/map" search={{ companies: ticker }} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm hover:bg-muted">
           <Network className="h-4 w-4" />Relationship map
-        </Link>
+        </Link>}
         <button type="button" onClick={() => void copy()} className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-left text-sm hover:bg-muted active:translate-y-px">
           <Copy className="h-4 w-4" />Copy link
         </button>
@@ -108,4 +108,27 @@ export function ReportRail({ items, ticker }: { items: RailItem[]; ticker: strin
       </div>
     </aside>
   );
+}
+
+const GRADE_TILE: Record<string, string> = {
+  A: "bg-grade-a text-on-grade", B: "bg-grade-b text-on-grade-dark", C: "bg-grade-c text-on-grade-dark",
+  D: "bg-grade-d text-on-grade", E: "bg-grade-e text-on-grade",
+};
+
+/** The square grade tile used at the top of reports. Shows a dash when no area could be assessed. */
+export function GradeTile({ grade, score, assessed = true }: { grade: string; score: number; assessed?: boolean }) {
+  return (
+    <div className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl sm:h-24 sm:w-24 ${assessed ? GRADE_TILE[grade] ?? "bg-muted" : "bg-muted"}`}>
+      <span className="text-4xl font-semibold leading-none sm:text-5xl">{assessed ? grade : "—"}</span>
+      {assessed && <span className="mt-1 text-xs font-medium opacity-90">{score} / 100</span>}
+    </div>
+  );
+}
+
+/** A clickable takeaway tile (risk, strength, key person, top question). */
+export function TakeawayTile({ label, dot, children, target }: { label: string; dot: string; children: ReactNode; target?: string }) {
+  const inner = <><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className={`h-1.5 w-1.5 rounded-full ${dot}`} />{label}</span><span className="mt-1.5 block text-sm font-medium leading-snug">{children}</span></>;
+  return target
+    ? <button type="button" onClick={() => goTo(target)} className="rounded-xl border bg-card p-4 text-left transition-colors hover:border-foreground/20 active:translate-y-px">{inner}</button>
+    : <div className="rounded-xl border bg-card p-4">{inner}</div>;
 }
