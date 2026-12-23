@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const translateReportQuotes = createServerFn({ method: "POST" })
   .inputValidator((d) => z.discriminatedUnion("source", [
-    z.object({ source: z.literal("public"), id: z.string().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/) }),
+    z.object({ source: z.literal("public"), id: z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/) }),
     z.object({ source: z.literal("private"), id: z.string().uuid() }),
   ]).parse(d))
   .handler(async ({ data }) => {

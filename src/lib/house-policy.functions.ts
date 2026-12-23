@@ -4,7 +4,7 @@ import { needsFactsUpgrade } from './house-policy/facts';
 import type { Report } from './report-types';
 // One-time facts upgrade only. Never a user-controlled rerun or a new judgement on cached reports.
 export const upgradePublicFacts=createServerFn({method:'POST'})
-  .inputValidator(d=>z.object({ticker:z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/)}).parse(d))
+  .inputValidator(d=>z.object({ticker:z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)}).parse(d))
   .handler(async({data})=>{
     const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
     const {data:row,error}=await supabaseAdmin.from('reports').select('report,status,updated_at').eq('ticker',data.ticker).maybeSingle();
@@ -40,7 +40,7 @@ export const upgradePublicFacts=createServerFn({method:'POST'})
 
 /** Free sector backfill: reads only the SEC submissions JSON (no Claude) for SEC reports missing meta.sector. */
 export const backfillSector=createServerFn({method:'POST'})
-  .inputValidator(d=>z.object({ticker:z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/)}).parse(d))
+  .inputValidator(d=>z.object({ticker:z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.-]{0,9}$/)}).parse(d))
   .handler(async({data})=>{
     const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
     const {data:row}=await supabaseAdmin.from('reports').select('report,status,updated_at').eq('ticker',data.ticker).maybeSingle();

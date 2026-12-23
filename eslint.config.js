@@ -36,5 +36,10 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // Ported verbatim from proxylens-agent, which predates this repo's strict tsconfig.
+    files: ["src/lib/agent/**/*.ts"],
+    rules: { "@typescript-eslint/ban-ts-comment": "off" },
+  },
   eslintPluginPrettier,
 );
