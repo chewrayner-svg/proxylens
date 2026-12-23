@@ -28,6 +28,7 @@ import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
 import { FollowThread } from "@/components/pl/FollowThread";
+import { AccountingFold } from "@/components/pl/AccountingChecks";
 import { PublicChatter } from "@/components/PublicChatter";
 import { DigDeeperButton, DigDeeperProvider } from "@/components/pl/DigDeeper";
 
@@ -371,6 +372,7 @@ function ReportView({ r: source }: { r: Report }) {
     { id: "findings", label: `All ${r.flags.length} findings`, sub: true },
     ...(r.board.directors.length ? [{ id: "board", label: "Board", sub: true }] : []),
     { id: "follow-thread-fold", label: "Agent trace", sub: true },
+    ...(hasSecAccounting(r.meta) ? [{ id: "accounting", label: "Accounting checks", sub: true }] : []),
     { id: "methodology", label: "Lens and method", sub: true },
   ];
   return (
@@ -425,6 +427,7 @@ function ReportView({ r: source }: { r: Report }) {
               <Fold id="follow-thread-fold" title="Agent trace" meta="Evidence from other filings">
                 <FollowThread ticker={r.meta.ticker} flags={r.flags} />
               </Fold>
+              {hasSecAccounting(r.meta) && <AccountingFold key={r.meta.ticker} ticker={r.meta.ticker} />}
               <Fold id="public-chatter" title="Public chatter" meta="Snapshot · not graded">
                 <PublicChatter ticker={r.meta.ticker} />
               </Fold>
@@ -444,6 +447,9 @@ function ReportView({ r: source }: { r: Report }) {
     </QuoteTranslations>
   );
 }
+
+/** Uploads and Companies House reports have no SEC accounting data to check. */
+const hasSecAccounting = (meta: Report["meta"]) => meta.url.startsWith("https://www.sec.gov/") && !/^(X-|GB\d)/.test(meta.ticker);
 
 function OutcomesView({ r, bare = false }: { r: Report; bare?: boolean }) {
   const outcomes = r.outcomes;
