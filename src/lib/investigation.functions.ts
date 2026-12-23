@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 import type { Investigation } from './investigation';
 
 export const getInvestigations = createServerFn({ method: 'GET' })
-  .inputValidator(input => z.object({ ticker: z.string().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/), reportUrl: z.string().optional() }).parse(input))
+  .inputValidator(input => z.object({ ticker: z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/), reportUrl: z.string().optional() }).parse(input))
   .handler(async ({ data }): Promise<Investigation[]> => {
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'], url = process.env['SUPABASE_URL'];
     if (!key || !url) throw new Error('Public investigation storage is unavailable.');

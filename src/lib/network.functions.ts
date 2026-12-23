@@ -12,7 +12,7 @@ export const buildNetwork = createServerFn({ method: "POST" })
           .string()
           .trim()
           .toUpperCase()
-          .regex(/^[A-Z][A-Z0-9.\-]{0,9}$/),
+          .regex(/^[A-Z][A-Z0-9.-]{0,9}$/),
       })
       .parse(d),
   )

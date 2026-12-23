@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 const Body = z.object({
-  ticker: z.string().regex(/^[A-Z0-9.\-]{1,12}$/),
+  ticker: z.string().regex(/^[A-Z0-9.-]{1,12}$/),
   seeds: z.array(z.object({ id: z.string().max(8), flag: z.string().min(5).max(1500) })).min(1).max(4),
 });
 
