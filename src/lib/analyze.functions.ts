@@ -11,7 +11,7 @@ export const startAnalysis = createServerFn({ method: "POST" })
           .string()
           .trim()
           .toUpperCase()
-          .regex(/^[A-Z][A-Z0-9.\-]{0,9}$/),
+          .regex(/^[A-Z][A-Z0-9.-]{0,9}$/),
       })
       .parse(d),
   )
@@ -34,7 +34,7 @@ export const startAnalysis = createServerFn({ method: "POST" })
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     const chKey = process.env["COMPANIES_HOUSE_API_KEY"] || process.env["Company_house_API"] || process.env["company_house_API"];
     const isUk = UK_ID.test(ticker);
-    if (UPLOAD_ID.test(ticker)) return { status: "error" as const, message: "This report was created from an uploaded annual report. Upload it again to refresh." };
+    if (UPLOAD_ID.test(ticker)) return { status: "error" as const, message: "This report was created from an uploaded annual report. Upload the document again to create a new report." };
     const configError = missingConfiguration({
       ...(secUserAgent || isUk ? { secUserAgent: secUserAgent ?? "uk" } : {}),
       ...(anthropicKey ? { anthropicKey } : {}),

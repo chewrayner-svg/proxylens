@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { InvestigationMessage } from '@/lib/investigation';
 import type { Result } from '@/lib/agent/agent/types';
 
-const Body = z.object({ ticker: z.string().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/), title: z.string().min(1).max(500).optional(),
+const Body = z.object({ ticker: z.string().regex(/^[A-Z][A-Z0-9.-]{0,9}$/), title: z.string().min(1).max(500).optional(),
   quote: z.string().max(20000).optional(), parentId: z.string().regex(/^[a-f0-9]{64}$/).optional(), lead: z.string().min(1).max(500).optional() })
   .refine(input => input.parentId ? Boolean(input.lead) : Boolean(input.title && input.quote));
 export const Route = createFileRoute('/api/public/investigate')({ server: { handlers: {

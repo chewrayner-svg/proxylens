@@ -44,8 +44,17 @@ describe("governance source finder", () => {
   it("names the state of incorporation", () => {
     expect(incorporation(subs([], { stateOfIncorporation: "NV", stateOfIncorporationDescription: "NV" }))).toBe("Nevada");
   });
-  it("derives upload IDs within the ticker format", () => {
-    expect(uploadId("Pershing Square Holdings Ltd")).toBe("X-PERSHING");
+  it("derives upload IDs within the ticker and database policy format", async () => {
+    for (let i = 0; i < 50; i++) expect(await uploadId("Pershing Square Holdings Ltd", [`page ${i}`])).toMatch(/^X-[A-Z0-9]{8}$/);
+  });
+  it("gives companies with the same first eight letters different upload IDs", async () => {
+    const pages = ["Annual report"];
+    expect(await uploadId("Standard Chartered", pages)).not.toBe(await uploadId("Standard Life", pages));
+  });
+  it("gives each document its own ID but recognises a repeat upload", async () => {
+    const first = await uploadId("Kweichow Moutai", ["2024 annual report", "Board"]);
+    expect(await uploadId("Kweichow Moutai", ["2025 annual report", "Board"])).not.toBe(first);
+    expect(await uploadId("  kweichow   moutai ", ["2024 annual report", "Board"])).toBe(first);
   });
 });
 

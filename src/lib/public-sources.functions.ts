@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { analysisState } from "./analysis-state";
 import { uploadId } from "./engine/sources";
 import { SCORING_VERSION } from "./engine/scoring";
 
@@ -47,10 +48,13 @@ export const analyseUploadedReport = createServerFn({ method: "POST" })
     const key = process.env["ANTHROPIC_API_KEY_2"] || process.env["anthrpic_API_Key_2"];
     const deepseekKey = process.env["DEEPSEEK_API_KEY"] || process.env["Deepseek_API"];
     if (!key) throw new Error("The second Anthropic key is not configured.");
-    const id = uploadId(data.company);
+    const id = await uploadId(data.company, data.pages);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("reports").select("status, updated_at").eq("ticker", id).maybeSingle();
-    if (row?.status === "running" && Date.now() - Date.parse(row.updated_at) < 600000) return { id, status: "running" as const };
+    const { data: row, error: readError } = await supabaseAdmin.from("reports").select("status, updated_at").eq("ticker", id).maybeSingle();
+    if (readError) throw new Error("Unable to read the analysis status. Please try again.");
+    // A finished upload is never cleared or re-analysed; only failed or stalled runs may restart.
+    const state = analysisState(row);
+    if (state !== "restart") return { id, status: state };
     const initial = { ticker: id, status: "running", message: "Reading the uploaded annual report...", report: null, filing_url: null };
     const claim = row
       ? await supabaseAdmin.from("reports").update(initial).eq("ticker", id).eq("updated_at", row.updated_at).select("updated_at").maybeSingle()

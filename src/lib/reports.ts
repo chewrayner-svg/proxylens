@@ -56,4 +56,4 @@ export const allReportsQuery = queryOptions({
   },
 });
 
-export const TICKER_RE = /^[A-Z][A-Z0-9.\-]{0,9}$/;
+export const TICKER_RE = /^[A-Z][A-Z0-9.-]{0,9}$/;
