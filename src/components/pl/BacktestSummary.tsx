@@ -29,6 +29,9 @@ const AREA_GAPS = AREAS.map((a) => ({
 const choose = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
 const P_LOWEST = Array.from({ length: N - LOWEST + 1 }, (_, i) => LOWEST + i).reduce((s, k) => s + choose(N, k) * 0.25 ** k * 0.75 ** (N - k), 0);
 const FILINGS = N * 4;
+const severeConflict = (e: Entry) => e.top_flags.some((f) => f.severity === "high" && f.area === "Conflicts");
+const CONFLICT_BLOWUPS = CASES.filter((c) => severeConflict(c.blowup)).length;
+const CONFLICT_PEERS = CASES.flatMap((c) => c.peers).filter(severeConflict).length;
 
 function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
   return (
@@ -84,7 +87,9 @@ export function BacktestSummary() {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Super Micro, MiMedx, Valeant, SVB and Silvergate looked normal or better than peers. Their problems weren't in the governance
             structure. Super Micro's filing <em>did</em> raise a high-severity conflict (a CEO loan linked to a supplier's family), but the overall
-            score averaged it away. Next: surface high-severity conflicts as an alert, separate from the grade.
+            score averaged it away. Reports now show verified high-severity conflicts as a separate alert. In this test it would have fired
+            for {CONFLICT_BLOWUPS} of {N} blow-ups and {CONFLICT_PEERS} of {N * 3} peers, but we added it after seeing these results, so that isn't
+            independent evidence.
           </p>
         </article>
       </div>
@@ -142,7 +147,8 @@ export function BacktestSummary() {
           <li>These {N} companies were picked <em>because</em> they failed, and {N} is a small sample. This is a sanity check, not proof.</li>
           <li>Three of the five catches (Luckin, Nikola, Lordstown) compare an IPO or SPAC document with peers' annual proxies, which can flatter the gap. On annual proxies alone, only Carvana stood out.</li>
           <li>Peers were picked by sector, size and year; their own later share prices haven't been checked yet.</li>
-          <li>Next: hundreds of randomly chosen companies, 2015–2024, including ones that later delisted, and a live quarterly watchlist.</li>
+          <li>These grades used {data.model}; live reports use Claude, so live grades can differ.</li>
+          <li>Next: run the live grading on the random sample below, and keep a live quarterly watchlist.</li>
         </ul>
       </div>
     </div>

@@ -168,7 +168,7 @@ function BacktestPage() {
             {[
               ["Caught the disclosed core early", "The family-supplier dealings at the heart of the short report's related-party section were flagged from proxies filed as early as April 2022, before EY, Hindenburg or the DOJ acted."],
               ["Found what the short report missed", "A personal loan to the CEO from a relative of a related supplier's owner was flagged in 2023 with a verified quote. The short report never mentioned it."],
-              ["Next: close the gaps", "Two new rules (directors or executives rehired after prior misconduct, and prior regulator actions) would have caught more of Part I. Event alerts on auditor changes (8-K Item 4.01), late filings (NT 10-K) and short reports would show when known risk turns into an event."],
+              ["Next: close the gaps", "Two new rules (directors or executives rehired after prior misconduct, and prior regulator actions) would have caught more of Part I. Reports now also check for auditor changes and late filings. On the day of the short report, that check would have shown one warning, the March 2023 auditor change, and rated the company Watch rather than Elevated."],
             ].map(([t, b]) => <div key={t} className="rounded-lg border bg-card p-5"><p className="font-semibold">{t}</p><p className="mt-2 text-sm text-muted-foreground">{b}</p></div>)}
           </div>
         </Section>

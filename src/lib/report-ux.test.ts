@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { takeawayFindings, voteTakeaway, reportShareUrl } from './report-ux';
+import { severeConflicts, takeawayFindings, voteTakeaway, reportShareUrl } from './report-ux';
 import { DEFAULT_POLICY, PRESETS, decodePolicy } from './house-policy/policy';
 import { glossaryParts, glossaryScopes } from './glossary';
 
@@ -8,6 +8,17 @@ describe('report shortcuts', () => {
     const flags = [{ title: 'Low issue', severity: 'low' as const }, { title: 'Board strength', severity: 'positive' as const }, { title: 'Big risk', severity: 'high' as const }, { title: 'Second high', severity: 'high' as const }];
     expect(takeawayFindings(flags)).toEqual({ risk: flags[2], strength: flags[1] });
     expect(flags.map(f => f.title)).toEqual(['Low issue', 'Board strength', 'Big risk', 'Second high']);
+  });
+  it('alerts only on verified high-severity conflicts', () => {
+    const flags = [
+      { category: 'Conflicts', severity: 'high' as const, verified: true, title: 'Supplier loan' },
+      { category: 'Conflicts', severity: 'high' as const, verified: false, title: 'Unverified' },
+      { category: 'Conflicts', severity: 'medium' as const, verified: true, title: 'Small lease' },
+      { category: 'Conflicts', severity: 'positive' as const, verified: true, title: 'Clean' },
+      { category: 'Board', severity: 'high' as const, verified: true, title: 'Not a conflict' },
+    ];
+    expect(severeConflicts(flags).map(f => f.title)).toEqual(['Supplier loan']);
+    expect(severeConflicts([])).toEqual([]);
   });
   it('counts displayed votes and handles no shareholder vote', () => {
     expect(voteTakeaway([{ guidance: 'For' }, { guidance: 'Against' }, { guidance: 'Case by case' }])).toBe('Against 1 of 3 resolutions');

@@ -52,6 +52,13 @@ describe('annual point-in-time XBRL', () => {
     expect(result.years[0]?.metrics.longTermDebt).toMatchObject({ tag: 'LongTermDebt', value: 80 });
     expect(result.years[0]?.metrics.securities).toMatchObject({ tag: 'LongTermInvestments', value: 9 });
   });
+  it('keeps both 52/53-week years that end in the same calendar year', () => {
+    const result = selectAnnualFacts(facts({ Revenues: [
+      row({ start: '2021-01-03', end: '2022-01-01', filed: '2022-02-20', val: 90 }),
+      row({ start: '2022-01-02', end: '2022-12-31', val: 100 }),
+    ] }), null);
+    expect(result.years.map(y => [y.fy, y.periodEnd, y.metrics.revenue?.value])).toEqual([[2022, '2022-12-31', 100], [2021, '2022-01-01', 90]]);
+  });
   it('selects balance instants only at the fiscal year end', () => {
     const result = selectAnnualFacts(facts({ ...revenue, Assets: [instant({ end: '2022-09-30', val: 50 }), instant({ val: 250 }), row({ val: 900 })] }), null);
     expect(result.years[0]?.metrics.totalAssets?.value).toBe(250);

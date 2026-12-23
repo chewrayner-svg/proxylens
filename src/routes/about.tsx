@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/pl/Shell";
 import { WhyContent } from "@/components/pl/WhyContent";
+import { AccountingBacktest } from "@/components/pl/AccountingBacktest";
 import { BacktestSummary } from "@/components/pl/BacktestSummary";
 import { PITCH_DECK_URL } from "@/lib/links";
 
@@ -37,7 +38,7 @@ function AboutPage() {
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">About ProxyLens</h1>
           <nav aria-label="On this page" className="flex flex-wrap gap-2">
-            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"], ["pitch-deck", "Pitch deck"]].map(([id, label]) => (
+            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"], ["accounting-backtest", "Backtest: 1,000 random companies"], ["pitch-deck", "Pitch deck"]].map(([id, label]) => (
               <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">{label}</a>
             ))}
           </nav>
@@ -62,15 +63,14 @@ function AboutPage() {
         </Block>
         <Block n={5} title="Business model">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong className="text-foreground">Free:</strong> 10 searches a month.</li>
-            <li><strong className="text-foreground">Pro:</strong> $500/month for small funds.</li>
-            <li><strong className="text-foreground">Private-company add-on.</strong></li>
+            <li><strong className="text-foreground">Free:</strong> every report already analysed on the Balanced lens.</li>
+            <li><strong className="text-foreground">Pro:</strong> $500/month for funds and family offices: your own policy, new analyses on demand and the relationship map. <Link to="/" hash="pricing" className="text-brand hover:underline">See pricing</Link></li>
           </ul>
           <p>Target market: ~7,800 small and mid-sized managers and family offices.</p>
         </Block>
         <Block n={6} title="Limitations">
           <ul className="list-disc space-y-1 pl-5">
-            <li>US SEC and Chinese A-share filings only so far.</li>
+            <li>Automatic coverage is US SEC filers and UK companies at Companies House. For any other company, including Chinese A-shares, you upload the annual report.</li>
             <li>The grade flags risk, not timing.</li>
             <li>Public chatter is a snapshot and is not graded.</li>
           </ul>
@@ -83,6 +83,7 @@ function AboutPage() {
         <section id="backtest" className="scroll-mt-24 border-t pt-10">
           <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">Backtest: would it have warned you?</h2>
           <BacktestSummary />
+          <div className="mt-10"><AccountingBacktest /></div>
         </section>
         <section id="pitch-deck" className="scroll-mt-24 border-t pt-10">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pitch deck</h2>

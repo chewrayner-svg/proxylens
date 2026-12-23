@@ -14,7 +14,7 @@ import { GlossaryContent } from "@/components/pl/Glossary";
 import { glossaryScopes } from "@/lib/glossary";
 import { PrintDetails } from "@/components/pl/ReportUX";
 import { Fold, ReportRail, goTo, useReportFolds, type RailItem } from "@/components/pl/ReportLayout";
-import { takeawayFindings } from "@/lib/report-ux";
+import { severeConflicts, takeawayFindings } from "@/lib/report-ux";
 import { LensBand } from "@/components/pl/Lens";
 import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ChevronRight } from "lucide-react";
@@ -28,6 +28,7 @@ import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import type { Flag, Guidance, Report, Severity } from "@/lib/report-types";
 import { QuoteTranslation, QuoteTranslations } from "@/components/pl/QuoteTranslation";
 import { FollowThread } from "@/components/pl/FollowThread";
+import { AccountingFold } from "@/components/pl/AccountingChecks";
 import { PublicChatter } from "@/components/PublicChatter";
 import { DigDeeperButton, DigDeeperProvider } from "@/components/pl/DigDeeper";
 
@@ -371,6 +372,7 @@ function ReportView({ r: source }: { r: Report }) {
     { id: "findings", label: `All ${r.flags.length} findings`, sub: true },
     ...(r.board.directors.length ? [{ id: "board", label: "Board", sub: true }] : []),
     { id: "follow-thread-fold", label: "Agent trace", sub: true },
+    ...(hasSecAccounting(r.meta) ? [{ id: "accounting", label: "Accounting checks", sub: true }] : []),
     { id: "methodology", label: "Lens and method", sub: true },
   ];
   return (
@@ -386,6 +388,7 @@ function ReportView({ r: source }: { r: Report }) {
             lensName={active.id !== "default" ? active.name : null}
             risk={takeaways.risk ? { title: takeaways.risk.title, id: `finding-${r.flags.indexOf(takeaways.risk)}` } : null}
             strength={takeaways.strength ? { title: takeaways.strength.title, id: `finding-${r.flags.indexOf(takeaways.strength)}` } : null}
+            conflicts={severeConflicts(r.flags).map((f) => ({ title: f.title, id: `finding-${r.flags.indexOf(f)}` }))}
             percentile={pct ? { rank: String(pct.rank), label: pct.label } : null}
             pending={!r.facts_ready ? (factError ?? "Extracting verified facts once; saved default scores are shown until complete.") : null}
           />
@@ -424,6 +427,7 @@ function ReportView({ r: source }: { r: Report }) {
               <Fold id="follow-thread-fold" title="Agent trace" meta="Evidence from other filings">
                 <FollowThread ticker={r.meta.ticker} flags={r.flags} />
               </Fold>
+              {hasSecAccounting(r.meta) && <AccountingFold key={r.meta.ticker} ticker={r.meta.ticker} />}
               <Fold id="public-chatter" title="Public chatter" meta="Snapshot · not graded">
                 <PublicChatter ticker={r.meta.ticker} />
               </Fold>
@@ -443,6 +447,9 @@ function ReportView({ r: source }: { r: Report }) {
     </QuoteTranslations>
   );
 }
+
+/** Uploads and Companies House reports have no SEC accounting data to check. */
+const hasSecAccounting = (meta: Report["meta"]) => meta.url.startsWith("https://www.sec.gov/") && !/^(X-|GB\d)/.test(meta.ticker);
 
 function OutcomesView({ r, bare = false }: { r: Report; bare?: boolean }) {
   const outcomes = r.outcomes;
@@ -485,9 +492,10 @@ const GRADE_TILE: Record<string, string> = {
 };
 const cap = (v: string) => `${v[0]?.toUpperCase() ?? ""}${v.slice(1)}`;
 
-function Verdict({ r, baselineGrade, lensName, risk, strength, percentile, pending }: {
+function Verdict({ r, baselineGrade, lensName, risk, strength, conflicts, percentile, pending }: {
   r: PolicyReport; baselineGrade: string; lensName: string | null;
   risk: { title: string; id: string } | null; strength: { title: string; id: string } | null;
+  conflicts: { title: string; id: string }[];
   percentile: { rank: string; label: string } | null; pending: string | null;
 }) {
   const [more, setMore] = useState(false);
@@ -529,6 +537,15 @@ function Verdict({ r, baselineGrade, lensName, risk, strength, percentile, pendi
           {lensName && r.facts_ready && <p className="mt-2 text-sm">Through the <strong className="font-medium">{lensName}</strong> lens: {baselineGrade === r.score.grade ? `grade ${r.score.grade}, same as Balanced.` : `grade ${baselineGrade} → ${r.score.grade}.`} <button type="button" onClick={() => goTo("methodology")} className="text-brand hover:underline">What's different</button></p>}
         </div>
       </div>
+      {conflicts.length > 0 && (
+        <div role="note" aria-label="Severe conflict alert" className="mt-4 rounded-lg border border-bad/40 bg-bad/5 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-semibold text-bad"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />{conflicts.length === 1 ? "Severe conflict of interest" : `${conflicts.length} severe conflicts of interest`}</p>
+          <ul className="mt-1.5 space-y-1 text-sm">
+            {conflicts.map((c) => <li key={c.id}><button type="button" onClick={() => goTo(c.id)} className="text-left font-medium underline-offset-4 hover:underline">{c.title}</button></li>)}
+          </ul>
+          <p className="mt-1.5 text-xs text-muted-foreground">Shown separately because the grade averages every area, so one severe conflict barely moves it.</p>
+        </div>
+      )}
       {r.meta.source_label && <p className="mt-4 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-sm text-foreground/85">{r.meta.source_label}</p>}
       {r.meta.source_type === "limited" && (
         <div className="mt-4 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">

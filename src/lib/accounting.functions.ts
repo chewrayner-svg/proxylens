@@ -17,3 +17,13 @@ export const getAnnualFacts = createServerFn({ method: 'GET' })
       ...(data.years ? { years: data.years } : {}),
     }, userAgent);
   });
+export const getAccountingAssessment = createServerFn({ method: 'GET' })
+  .inputValidator(input => z.object({
+    ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.-]{0,9}$/),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    const userAgent = process.env['SEC_USER_AGENT'];
+    if (!userAgent) throw new Error('The SEC contact is not configured.');
+    const { loadAccountingAssessment } = await import('./accounting/xbrl.server');
+    return loadAccountingAssessment(data.ticker, userAgent, new Date().toISOString().slice(0, 10));
+  });

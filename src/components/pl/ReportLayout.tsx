@@ -41,9 +41,9 @@ export function useReportFolds() {
 }
 
 /** A section inside "Full analysis": a quiet row that expands. */
-export function Fold({ id, title, meta, children, defaultOpen = false }: { id?: string; title: string; meta?: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+export function Fold({ id, title, meta, children, defaultOpen = false, onOpen }: { id?: string; title: string; meta?: ReactNode; children: ReactNode; defaultOpen?: boolean; onOpen?: () => void }) {
   return (
-    <details id={id} open={defaultOpen} className="report-section group/fold border-t last:border-b">
+    <details id={id} open={defaultOpen} onToggle={(e) => { if (e.target === e.currentTarget && e.currentTarget.open) onOpen?.(); }} className="report-section group/fold border-t last:border-b">
       <summary className="flex cursor-pointer list-none items-center gap-3 py-4 font-medium [&::-webkit-details-marker]:hidden">
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/fold:rotate-90" aria-hidden />
         <span>{title}</span>
