@@ -155,7 +155,7 @@ export function numberChecks(facts: AnnualFacts, financial: boolean): Accounting
     make(
       name,
       `${noun} growing faster than sales`,
-      `${noun} growth exceeds revenue growth by more than ${THRESHOLDS.growthGapPoints} points, when ${noun.toLowerCase()} are at least ${THRESHOLDS.minimumShareOfRevenuePct}% of revenue.`,
+      `${noun} growth exceeds revenue growth by more than ${THRESHOLDS.growthGapPoints} points, when the balance is at least ${THRESHOLDS.minimumShareOfRevenuePct}% of revenue.`,
       [name, "revenue"],
       (current, prior) => {
         const [now, before] = [value(current, name), value(prior, name)];
@@ -186,7 +186,7 @@ export function numberChecks(facts: AnnualFacts, financial: boolean): Accounting
           : "";
         return {
           flagged: m.score > THRESHOLDS.beneish,
-          detail: `M-score ${m.score.toFixed(2)}; the published cut-off is ${THRESHOLDS.beneish}.${note}`,
+          detail: `M-score ${(Math.round(m.score * 100) / 100 || 0).toFixed(2)}; the published cut-off is ${THRESHOLDS.beneish}.${note}`,
         };
       },
     ),
