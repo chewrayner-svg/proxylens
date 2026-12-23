@@ -41,6 +41,10 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function isIsoDate(value: string): boolean {
   return DATE.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
+/** 52/53-week years can end in the first days of January; they belong to the year just finished. */
+function fiscalYear(end: string): number {
+  return new Date(Date.parse(end) - 7 * 86400000).getUTCFullYear();
+}
 function annual(row: XbrlValue, flow: boolean, asOf: string): boolean {
   if (!isIsoDate(row.end) || !isIsoDate(row.filed) || row.filed > asOf || row.end > row.filed ||
       row.fp !== 'FY' || !['10-K', '10-K/A'].includes(row.form) || !Number.isFinite(row.val)) return false;
@@ -59,7 +63,7 @@ function select(facts: CompanyFacts, tag: string, end: string, flow: boolean, as
     .sort((a, b) => a.filed.localeCompare(b.filed) || a.accn.localeCompare(b.accn))[0];
   if (!row) return null;
   return { value: row.val, tag, accession: row.accn, filed: row.filed, periodEnd: end,
-    fiscalYear: Number(end.slice(0, 4)), form: row.form };
+    fiscalYear: fiscalYear(end), form: row.form };
 }
 function deferred(facts: CompanyFacts, end: string, asOf: string): AnnualMetric | null {
   for (const [current, noncurrent] of [
@@ -85,7 +89,7 @@ export function selectAnnualFacts(facts: CompanyFacts, sic: number | null, optio
     values(facts, tag).filter(row => annual(row, true, asOf)).map(row => row.end))))]
     .sort().reverse();
   const seen = new Set<number>();
-  const selectedEnds = ends.filter(end => { const fy = Number(end.slice(0, 4)); if (seen.has(fy)) return false; seen.add(fy); return true; }).slice(0, count);
+  const selectedEnds = ends.filter(end => { const fy = fiscalYear(end); if (seen.has(fy)) return false; seen.add(fy); return true; }).slice(0, count);
   return { cik: String(facts.cik).padStart(10, '0'), company: facts.entityName, sic,
     years: selectedEnds.map(periodEnd => {
       const metrics = {} as Record<MetricName, AnnualMetric | null>;
@@ -95,6 +99,6 @@ export function selectAnnualFacts(facts: CompanyFacts, sic: number | null, optio
           METRICS[name].map(tag => select(facts, tag, periodEnd, FLOW.has(name), asOf)).find(Boolean) ?? null;
         if (!metrics[name]) missingReasons[name] = 'Insufficient data';
       }
-      return { fy: Number(periodEnd.slice(0, 4)), periodEnd, metrics, missingReasons };
+      return { fy: fiscalYear(periodEnd), periodEnd, metrics, missingReasons };
     }) };
 }
