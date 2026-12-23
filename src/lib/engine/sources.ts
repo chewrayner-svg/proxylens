@@ -122,7 +122,13 @@ export function sourceLabel(type: SourceType | undefined, form: string, date: st
 }
 export const UK_ID = /^GB[A-Z0-9]{8}$/;
 export const UPLOAD_ID = /^X-[A-Z0-9]{1,8}$/;
-export const uploadId = (company: string) => "X-" + (company.toUpperCase().replace(/\b(PLC|LTD|LIMITED|INC|HOLDINGS|THE|N\.?V\.?|S\.?A\.?)\b/g, "").replace(/[^A-Z0-9]/g, "").slice(0, 8) || "COMPANY");
+/** Same company and document give the same ID; any other upload gets its own, so uploads never replace each other. Eight characters is the limit in the database read policy. */
+export async function uploadId(company: string, pages: string[]): Promise<string> {
+  const name = company.normalize("NFKC").toUpperCase().replace(/\s+/g, " ").trim();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([name, pages])));
+  const number = new DataView(digest).getBigUint64(0) % 36n ** 8n;
+  return "X-" + number.toString(36).toUpperCase().padStart(8, "0");
+}
 
 /** Filings without CSS page breaks arrive as one huge "page"; split them into ~4k-character sections for page markers. */
 export function rechunkPages(pages: string[], size = 4000): string[] {
