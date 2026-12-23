@@ -34,7 +34,7 @@ import { DigDeeperButton, DigDeeperProvider } from "@/components/pl/DigDeeper";
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
     const t = params.ticker.trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t)) throw notFound();
+    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(t)) throw notFound();
     return { ticker: t };
   },
   head: ({ loaderData }) => {

@@ -4,7 +4,7 @@ import { isIsoDate } from './accounting/xbrl';
 
 export const getAnnualFacts = createServerFn({ method: 'GET' })
   .inputValidator(input => z.object({
-    ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.\-]{0,9}$/),
+    ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.-]{0,9}$/),
     asOfDate: z.string().refine(isIsoDate, 'Use a valid YYYY-MM-DD date.').optional(),
     years: z.number().int().min(1).max(30).optional(),
   }).parse(input))
