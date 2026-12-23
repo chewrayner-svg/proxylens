@@ -63,8 +63,8 @@ function AboutPage() {
         </Block>
         <Block n={5} title="Business model">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong className="text-foreground">Free:</strong> every report already analysed on the Balanced lens, plus Companies House scans.</li>
-            <li><strong className="text-foreground">Pro:</strong> $500/month for funds and family offices: your own policy, new analyses on demand, the relationship map and private-company document checks. <Link to="/" hash="pricing" className="text-brand hover:underline">See pricing</Link></li>
+            <li><strong className="text-foreground">Free:</strong> every report already analysed on the Balanced lens.</li>
+            <li><strong className="text-foreground">Pro:</strong> $500/month for funds and family offices: your own policy, new analyses on demand and the relationship map. <Link to="/" hash="pricing" className="text-brand hover:underline">See pricing</Link></li>
           </ul>
           <p>Target market: ~7,800 small and mid-sized managers and family offices.</p>
         </Block>

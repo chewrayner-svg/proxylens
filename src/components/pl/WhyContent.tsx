@@ -110,7 +110,7 @@ export function WhyContent() {
           </Band>
           <Band number="07" title="Business model">
             <dl className="divide-y text-sm">
-              {[["Free", "individuals"], ["Pro $500/month ($6k/yr)", "small funds, wealth managers, family offices, angels, small VC/PE; includes private-company document checks"], ["Platform licence", "research platforms and data providers"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
+              {[["Free", "individuals"], ["Pro $500/month ($6k/yr)", "small funds, wealth managers, family offices"], ["Platform licence", "research platforms and data providers"]].map(([name,who]) => <div key={name} className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{name}</dt><dd className="text-muted-foreground">{who}</dd></div>)}
             </dl>
           </Band>
           <Band number="08" title="Sources">

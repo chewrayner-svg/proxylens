@@ -195,7 +195,7 @@ function Home() {
               <h3 className="font-semibold">Free</h3>
               <p className="mt-2 text-3xl font-semibold tabular-nums">$0</p>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                <li>Every cached public report</li><li>Balanced lens</li><li>Companies House scans</li>
+                <li>Every cached public report</li><li>Balanced lens</li>
               </ul>
               <button type="button" onClick={focusSearch} className="mt-6 w-full rounded-lg border px-4 py-2 text-sm font-medium transition hover:bg-muted active:translate-y-px">Analyse a company</button>
             </div>
@@ -203,7 +203,7 @@ function Home() {
               <div className="flex items-baseline justify-between gap-3"><h3 className="font-semibold">Pro</h3><span className="text-xs text-muted-foreground">for funds and family offices</span></div>
               <p className="mt-2 text-3xl font-semibold tabular-nums">$500<span className="text-base font-normal text-muted-foreground"> / month</span></p>
               <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-                <li>Your own governance policy</li><li>New analyses on demand</li><li>Relationship map</li><li>PDF reports</li><li>IPO and 20-F coverage</li><li>Private-company document checks</li>
+                <li>Your own governance policy</li><li>New analyses on demand</li><li>Relationship map</li><li>PDF reports</li><li>IPO and 20-F coverage</li>
               </ul>
               {CONTACT_EMAIL
                 ? <a href={`mailto:${CONTACT_EMAIL}?subject=ProxyLens%20pilot`} className="mt-6 inline-flex w-full justify-center rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-grade transition hover:opacity-90 active:translate-y-px">Request a free 30-day pilot</a>
