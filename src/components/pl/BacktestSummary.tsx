@@ -147,7 +147,8 @@ export function BacktestSummary() {
           <li>These {N} companies were picked <em>because</em> they failed, and {N} is a small sample. This is a sanity check, not proof.</li>
           <li>Three of the five catches (Luckin, Nikola, Lordstown) compare an IPO or SPAC document with peers' annual proxies, which can flatter the gap. On annual proxies alone, only Carvana stood out.</li>
           <li>Peers were picked by sector, size and year; their own later share prices haven't been checked yet.</li>
-          <li>Next: hundreds of randomly chosen companies, 2015–2024, including ones that later delisted, and a live quarterly watchlist.</li>
+          <li>These grades used {data.model}; live reports use Claude, so live grades can differ.</li>
+          <li>Next: run the live grading on the random sample below, and keep a live quarterly watchlist.</li>
         </ul>
       </div>
     </div>
