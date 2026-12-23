@@ -1,0 +1,487 @@
+{
+ "run": "2026-12-23",
+ "seed": 20261223,
+ "years": [
+  2015,
+  2024
+ ],
+ "excluded": {
+  "notOperating": 256,
+  "blankCheck": 24
+ },
+ "random": {
+  "companies": 1000,
+  "failed": 57,
+  "withdrawn": 32,
+  "bankrupt": 27,
+  "levels": {
+   "elevated": {
+    "companies": 55,
+    "failed": 8
+   },
+   "watch": {
+    "companies": 270,
+    "failed": 30
+   },
+   "clear": {
+    "companies": 675,
+    "failed": 19
+   },
+   "not_assessed": {
+    "companies": 0,
+    "failed": 0
+   }
+  },
+  "checks": [
+   {
+    "id": "accruals",
+    "flagged": {
+     "companies": 28,
+     "failed": 2
+    },
+    "clear": {
+     "companies": 599,
+     "failed": 35
+    },
+    "p": 0.677682028785825
+   },
+   {
+    "id": "amended_annual",
+    "flagged": {
+     "companies": 213,
+     "failed": 20
+    },
+    "clear": {
+     "companies": 787,
+     "failed": 37
+    },
+    "p": 0.012227370875018266
+   },
+   {
+    "id": "auditor_change",
+    "flagged": {
+     "companies": 125,
+     "failed": 17
+    },
+    "clear": {
+     "companies": 875,
+     "failed": 40
+    },
+    "p": 0.0002710830569608819
+   },
+   {
+    "id": "beneish",
+    "flagged": {
+     "companies": 21,
+     "failed": 2
+    },
+    "clear": {
+     "companies": 192,
+     "failed": 9
+    },
+    "p": 0.2964278725757609
+   },
+   {
+    "id": "inventory",
+    "flagged": {
+     "companies": 59,
+     "failed": 7
+    },
+    "clear": {
+     "companies": 342,
+     "failed": 21
+    },
+    "p": 0.15976265853244181
+   },
+   {
+    "id": "late_filing",
+    "flagged": {
+     "companies": 140,
+     "failed": 20
+    },
+    "clear": {
+     "companies": 860,
+     "failed": 37
+    },
+    "p": 0.000028407315142512388
+   },
+   {
+    "id": "negative_cash",
+    "flagged": {
+     "companies": 21,
+     "failed": 2
+    },
+    "clear": {
+     "companies": 606,
+     "failed": 35
+    },
+    "p": 0.3551861982240023
+   },
+   {
+    "id": "non_reliance",
+    "flagged": {
+     "companies": 43,
+     "failed": 7
+    },
+    "clear": {
+     "companies": 957,
+     "failed": 50
+    },
+    "p": 0.00864511802489317
+   },
+   {
+    "id": "receivables",
+    "flagged": {
+     "companies": 75,
+     "failed": 9
+    },
+    "clear": {
+     "companies": 374,
+     "failed": 18
+    },
+    "p": 0.028962232538514834
+   }
+  ],
+  "elevatedVersusClear": 0.0004506070343596701
+ },
+ "cases": [
+  {
+   "id": "SMCI",
+   "name": "Super Micro",
+   "asOf": "2024-08-27",
+   "failed": {
+    "name": "Super Micro",
+    "level": "watch",
+    "flagged": [
+     "auditor_change"
+    ],
+    "completed": 8
+   },
+   "peers": [
+    {
+     "name": "HPE",
+     "level": "clear",
+     "flagged": [],
+     "completed": 7
+    },
+    {
+     "name": "NTAP",
+     "level": "clear",
+     "flagged": [],
+     "completed": 8
+    },
+    {
+     "name": "DELL",
+     "level": "clear",
+     "flagged": [],
+     "completed": 6
+    }
+   ]
+  },
+  {
+   "id": "WEWORK",
+   "name": "WeWork",
+   "asOf": "2019-09-01",
+   "failed": {
+    "name": "WeWork",
+    "level": "not_assessed",
+    "flagged": [],
+    "completed": 0
+   },
+   "peers": [
+    {
+     "name": "CRWD",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "PINS",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "ZM",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    }
+   ]
+  },
+  {
+   "id": "LUCKIN",
+   "name": "Luckin Coffee",
+   "asOf": "2020-01-31",
+   "failed": {
+    "name": "Luckin Coffee",
+    "level": "not_assessed",
+    "flagged": [],
+    "completed": 0
+   },
+   "peers": [
+    {
+     "name": "HTHT",
+     "level": "not_assessed",
+     "flagged": [],
+     "completed": 0
+    },
+    {
+     "name": "YUMC",
+     "level": "clear",
+     "flagged": [],
+     "completed": 7
+    },
+    {
+     "name": "SBUX",
+     "level": "clear",
+     "flagged": [],
+     "completed": 8
+    }
+   ]
+  },
+  {
+   "id": "NIKOLA",
+   "name": "Nikola",
+   "asOf": "2020-09-10",
+   "failed": {
+    "name": "Nikola",
+    "level": "watch",
+    "flagged": [
+     "auditor_change",
+     "amended_annual"
+    ],
+    "completed": 3
+   },
+   "peers": [
+    {
+     "name": "CMI",
+     "level": "clear",
+     "flagged": [],
+     "completed": 4
+    },
+    {
+     "name": "PCAR",
+     "level": "clear",
+     "flagged": [],
+     "completed": 5
+    },
+    {
+     "name": "OSK",
+     "level": "clear",
+     "flagged": [],
+     "completed": 4
+    }
+   ]
+  },
+  {
+   "id": "LORDSTOWN",
+   "name": "Lordstown",
+   "asOf": "2021-03-12",
+   "failed": {
+    "name": "Lordstown",
+    "level": "watch",
+    "flagged": [
+     "auditor_change"
+    ],
+    "completed": 3
+   },
+   "peers": [
+    {
+     "name": "F",
+     "level": "watch",
+     "flagged": [
+      "receivables"
+     ],
+     "completed": 5
+    },
+    {
+     "name": "ALSN",
+     "level": "clear",
+     "flagged": [],
+     "completed": 8
+    },
+    {
+     "name": "GM",
+     "level": "watch",
+     "flagged": [
+      "receivables"
+     ],
+     "completed": 8
+    }
+   ]
+  },
+  {
+   "id": "VALEANT",
+   "name": "Valeant",
+   "asOf": "2015-10-21",
+   "failed": {
+    "name": "Valeant",
+    "level": "clear",
+    "flagged": [],
+    "completed": 5
+   },
+   "peers": [
+    {
+     "name": "ZTS",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "AMGN",
+     "level": "clear",
+     "flagged": [],
+     "completed": 7
+    },
+    {
+     "name": "JAZZ",
+     "level": "clear",
+     "flagged": [
+      "amended_annual"
+     ],
+     "completed": 7
+    }
+   ]
+  },
+  {
+   "id": "SVB",
+   "name": "SVB",
+   "asOf": "2023-03-08",
+   "failed": {
+    "name": "SVB",
+    "level": "clear",
+    "flagged": [],
+    "completed": 3
+   },
+   "peers": [
+    {
+     "name": "PNC",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "FITB",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "HBAN",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    }
+   ]
+  },
+  {
+   "id": "SILVERGATE",
+   "name": "Silvergate Capital",
+   "asOf": "2022-11-11",
+   "failed": {
+    "name": "Silvergate Capital",
+    "level": "clear",
+    "flagged": [],
+    "completed": 3
+   },
+   "peers": [
+    {
+     "name": "AX",
+     "level": "watch",
+     "flagged": [
+      "late_filing"
+     ],
+     "completed": 3
+    },
+    {
+     "name": "EWBC",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    },
+    {
+     "name": "CVBF",
+     "level": "clear",
+     "flagged": [],
+     "completed": 3
+    }
+   ]
+  },
+  {
+   "id": "MIMEDX",
+   "name": "MiMedx Group",
+   "asOf": "2018-02-20",
+   "failed": {
+    "name": "MiMedx Group",
+    "level": "watch",
+    "flagged": [
+     "auditor_change",
+     "amended_annual"
+    ],
+    "completed": 5
+   },
+   "peers": [
+    {
+     "name": "IART",
+     "level": "clear",
+     "flagged": [],
+     "completed": 5
+    },
+    {
+     "name": "GMED",
+     "level": "watch",
+     "flagged": [
+      "auditor_change",
+      "late_filing"
+     ],
+     "completed": 7
+    },
+    {
+     "name": "ICUI",
+     "level": "watch",
+     "flagged": [
+      "late_filing"
+     ],
+     "completed": 7
+    }
+   ]
+  },
+  {
+   "id": "CARVANA",
+   "name": "Carvana",
+   "asOf": "2022-01-01",
+   "failed": {
+    "name": "Carvana",
+    "level": "watch",
+    "flagged": [
+     "beneish",
+     "accruals"
+    ],
+    "completed": 8
+   },
+   "peers": [
+    {
+     "name": "AN",
+     "level": "clear",
+     "flagged": [],
+     "completed": 8
+    },
+    {
+     "name": "LAD",
+     "level": "clear",
+     "flagged": [
+      "amended_annual"
+     ],
+     "completed": 8
+    },
+    {
+     "name": "KMX",
+     "level": "clear",
+     "flagged": [],
+     "completed": 8
+    }
+   ]
+  }
+ ]
+}

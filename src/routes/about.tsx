@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Shell } from "@/components/pl/Shell";
 import { WhyContent } from "@/components/pl/WhyContent";
+import { AccountingBacktest } from "@/components/pl/AccountingBacktest";
 import { BacktestSummary } from "@/components/pl/BacktestSummary";
 import { PITCH_DECK_URL } from "@/lib/links";
 
@@ -37,7 +38,7 @@ function AboutPage() {
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">About ProxyLens</h1>
           <nav aria-label="On this page" className="flex flex-wrap gap-2">
-            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"], ["pitch-deck", "Pitch deck"]].map(([id, label]) => (
+            {[["overview", "In two minutes"], ["why", "Why ProxyLens"], ["backtest", "Backtest: 40 filings"], ["accounting-backtest", "Backtest: 1,000 random companies"], ["pitch-deck", "Pitch deck"]].map(([id, label]) => (
               <a key={id} href={`#${id}`} className="rounded-full border px-3 py-1 text-xs font-medium hover:bg-muted">{label}</a>
             ))}
           </nav>
@@ -82,6 +83,7 @@ function AboutPage() {
         <section id="backtest" className="scroll-mt-24 border-t pt-10">
           <h2 className="mb-6 text-2xl font-semibold tracking-tight sm:text-3xl">Backtest: would it have warned you?</h2>
           <BacktestSummary />
+          <div className="mt-10"><AccountingBacktest /></div>
         </section>
         <section id="pitch-deck" className="scroll-mt-24 border-t pt-10">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pitch deck</h2>
