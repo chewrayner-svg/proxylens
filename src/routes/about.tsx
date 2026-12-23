@@ -62,15 +62,14 @@ function AboutPage() {
         </Block>
         <Block n={5} title="Business model">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong className="text-foreground">Free:</strong> 10 searches a month.</li>
-            <li><strong className="text-foreground">Pro:</strong> $500/month for small funds.</li>
-            <li><strong className="text-foreground">Private-company add-on.</strong></li>
+            <li><strong className="text-foreground">Free:</strong> every report already analysed on the Balanced lens, plus Companies House scans.</li>
+            <li><strong className="text-foreground">Pro:</strong> $500/month for funds and family offices: your own policy, new analyses on demand, the relationship map and private-company document checks. <Link to="/" hash="pricing" className="text-brand hover:underline">See pricing</Link></li>
           </ul>
           <p>Target market: ~7,800 small and mid-sized managers and family offices.</p>
         </Block>
         <Block n={6} title="Limitations">
           <ul className="list-disc space-y-1 pl-5">
-            <li>US SEC and Chinese A-share filings only so far.</li>
+            <li>Automatic coverage is US SEC filers and UK companies at Companies House. For any other company, including Chinese A-shares, you upload the annual report.</li>
             <li>The grade flags risk, not timing.</li>
             <li>Public chatter is a snapshot and is not graded.</li>
           </ul>
