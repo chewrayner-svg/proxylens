@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
 import { asSector, sectorPercentile, SECTOR_LABELS } from "@/lib/engine/sector";
 import { LensChip, LensSelect } from "@/components/pl/Lens";
+import { severeConflicts } from "@/lib/report-ux";
 import type { Report } from "@/lib/report-types";
 
 export const Route = createFileRoute("/compare")({
@@ -35,6 +36,7 @@ function Compare() {
     { l: "Overall score", v: (r) => r.score.coverage?.assessed === 0 ? null : r.score.overall, show: (r) => r.score.coverage?.assessed === 0 ? 'Not assessed' : `${r.score.overall}`, higher: true },
     { l: "Percentile rank", v: (r) => rank(r).rank, show: (r) => `${rank(r).rank}${rank(r).label.startsWith("within") ? " (in sector)" : " (all)"}`, higher: true },
     ...cats.map((c) => ({ l: c, v: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] ?? null : null), show: (r: Report) => ((r.score.weights[c] ?? 0) > 0 ? r.score.by_category[c] === undefined ? 'Not assessed' : `${r.score.by_category[c]} · ${r.score.weights[c]}%` : "—"), higher: true })),
+    { l: "Severe conflicts", v: (r) => severeConflicts(r.flags).length, show: (r) => `${severeConflicts(r.flags).length || "None"}`, higher: false },
     { l: "Board independence", v: (r) => r.score.board_independence_pct, show: (r) => `${r.score.board_independence_pct}%`, higher: true },
     { l: "CEO is also chair", v: (r) => (r.board.ceo_is_chair ? 1 : 0), show: (r) => (r.board.ceo_is_chair ? "Yes" : "No"), higher: false },
     { l: "Key-person risk", v: (r) => lvl[r.key_person.dependency_level], show: (r) => r.key_person.dependency_level, higher: false },

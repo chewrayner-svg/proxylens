@@ -2,11 +2,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { searchPublicCompanies, type SearchHit } from "@/lib/public-sources.functions";
-import { ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Briefcase, Landmark, Network, Building2, SlidersHorizontal } from "lucide-react";
+import { AlertTriangle, ArrowRight, FileSearch, Sparkles, ShieldCheck, Gauge, Search, User, Briefcase, Landmark, Network, Building2, SlidersHorizontal } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Shell, GradeBadge } from "@/components/pl/Shell";
 import { reportList, formatDate, highCount, allReportsQuery, TICKER_RE } from "@/lib/reports";
 import { usePolicyReports, useHousePolicy } from "@/lib/house-policy/context";
+import { severeConflicts } from "@/lib/report-ux";
 import { LensChip } from "@/components/pl/Lens";
 import { asSector, sectorPercentile } from "@/lib/engine/sector";
 import { HeroScene } from "@/components/pl/HeroScene";
@@ -134,11 +135,12 @@ function Home() {
                   <GradeBadge grade={r.score.grade} coverage={r.score.coverage} />
                 </div>
                 <div className="mt-6 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <span className="text-3xl font-semibold tabular-nums">{r.score.coverage?.assessed === 0 ? '—' : r.score.overall}<span className="text-base text-muted-foreground">/100</span></span>
                     {highCount(r) > 0
                       ? <span className="rounded-full bg-bad/10 px-2.5 py-1 text-xs font-medium text-bad">{highCount(r)} high-risk finding{highCount(r) === 1 ? "" : "s"}</span>
                       : <span className="rounded-full bg-good/10 px-2.5 py-1 text-xs font-medium text-good">No high-risk findings</span>}
+                    {severeConflicts(r.flags).length > 0 && <span className="inline-flex items-center gap-1 rounded-full border border-bad/40 px-2.5 py-1 text-xs font-medium text-bad"><AlertTriangle className="h-3 w-3" aria-hidden />Severe conflict</span>}
                   </div>
                   <ArrowRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground" />
                 </div>

@@ -29,6 +29,9 @@ const AREA_GAPS = AREAS.map((a) => ({
 const choose = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
 const P_LOWEST = Array.from({ length: N - LOWEST + 1 }, (_, i) => LOWEST + i).reduce((s, k) => s + choose(N, k) * 0.25 ** k * 0.75 ** (N - k), 0);
 const FILINGS = N * 4;
+const severeConflict = (e: Entry) => e.top_flags.some((f) => f.severity === "high" && f.area === "Conflicts");
+const CONFLICT_BLOWUPS = CASES.filter((c) => severeConflict(c.blowup)).length;
+const CONFLICT_PEERS = CASES.flatMap((c) => c.peers).filter(severeConflict).length;
 
 function Stat({ value, label, note }: { value: string; label: string; note?: string }) {
   return (
@@ -84,7 +87,9 @@ export function BacktestSummary() {
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Super Micro, MiMedx, Valeant, SVB and Silvergate looked normal or better than peers. Their problems weren't in the governance
             structure. Super Micro's filing <em>did</em> raise a high-severity conflict (a CEO loan linked to a supplier's family), but the overall
-            score averaged it away. Next: surface high-severity conflicts as an alert, separate from the grade.
+            score averaged it away. Reports now show verified high-severity conflicts as a separate alert. In this test it would have fired
+            for {CONFLICT_BLOWUPS} of {N} blow-ups and {CONFLICT_PEERS} of {N * 3} peers, but we added it after seeing these results, so that isn't
+            independent evidence.
           </p>
         </article>
       </div>
