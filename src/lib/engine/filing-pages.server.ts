@@ -45,7 +45,8 @@ export function readableBlocks(html: string): Block[] {
     if (typeof before === "string" && MARKER.test(before)) blocks[blocks.length - 1] = `${before} ${line}`;
     else blocks.push(line);
   };
-  const source = html.replace(/<ix:header\b[\s\S]*?<\/ix:header\s*>/gi, "");
+  // File details that a browser never shows on the page.
+  const source = html.replace(/<\?[\s\S]*?\?>|<(ix:header|title|style)\b[\s\S]*?<\/\1\s*>/gi, "");
   const tags = /<(\/?)([a-zA-Z][\w:-]*)\b[^>]*>/g;
   let last = 0;
   for (let m = tags.exec(source); m; m = tags.exec(source)) {

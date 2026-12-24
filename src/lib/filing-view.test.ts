@@ -20,6 +20,7 @@ describe("readable filing pages", () => {
     expect(readablePages(long, 99).length).toBeGreaterThan(1);
   });
   it("leaves out hidden data headers", () => {
+    expect(readableBlocks("<?xml version='1.0'?><title>file_name</title><p>shown</p>")).toEqual(["shown"]);
     expect(readableBlocks("<ix:header><p>hidden</p></ix:header><p>shown</p>")).toEqual(["shown"]);
   });
 });
