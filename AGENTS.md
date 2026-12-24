@@ -61,3 +61,5 @@ use the editor.
 - Preserve original scripts through shared exact quote normalization; retain English compatibility. Batch Claude-only translations by public report or private capability ID; never score translations or cache private evidence.
 - Centralize assessed-area averaging in coverage.ts so missing evidence cannot inflate any report grade.
 
+- The evidence panel reads the filing address and page count from the saved report, never from the caller, and rebuilds pages with the same splitting as the analysis so cited page numbers match; quotes are located on letters and digits only.
+- The report's ownership map loads one company's records through getCompanyNetwork, resolves entities by exact ID, and labels unverified records; never infer ties or present a disclosed tie as wrongdoing.

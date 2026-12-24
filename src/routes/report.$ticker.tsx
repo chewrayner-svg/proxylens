@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Check, RotateCcw } from "lucide-react";
 import { needsFactsUpgrade } from "@/lib/house-policy/facts";
@@ -16,6 +16,7 @@ import { PrintDetails } from "@/components/pl/ReportUX";
 import { Fold, ReportRail, goTo, useReportFolds, type RailItem } from "@/components/pl/ReportLayout";
 import { severeConflicts, takeawayFindings } from "@/lib/report-ux";
 import { LensBand } from "@/components/pl/Lens";
+import { quoteLink } from "@/lib/filing-view";
 import { analysisState } from "@/lib/analysis-state";
 import { ExternalLink, CheckCircle2, AlertTriangle, ChevronRight } from "lucide-react";
 import { Shell, GradeBadge, Section } from "@/components/pl/Shell";
@@ -31,6 +32,8 @@ import { FollowThread } from "@/components/pl/FollowThread";
 import { AccountingFold } from "@/components/pl/AccountingChecks";
 import { PublicChatter } from "@/components/PublicChatter";
 import { DigDeeperButton, DigDeeperProvider } from "@/components/pl/DigDeeper";
+import { EvidenceProvider, ShowInFilingButton, useEvidence } from "@/components/pl/EvidencePanel";
+import { OwnershipMap, ownershipQuery } from "@/components/pl/OwnershipMap";
 
 export const Route = createFileRoute("/report/$ticker")({
   loader: ({ params }) => {
@@ -353,7 +356,8 @@ function ReportView({ r: source }: { r: Report }) {
       else { void qc.invalidateQueries({ queryKey: ["report-row", source.meta.ticker] }); void qc.invalidateQueries({ queryKey: ["reports-done"] }); }
     }).catch((e: unknown) => setFactError(e instanceof Error ? e.message : "Fact extraction could not complete."));
   }, [source.facts_meta?.version, source.meta.ticker, source.meta.sector, source.facts_pending_at]);
-  const r = evaluateReport(source, active);
+  // Memoised so the evidence panel keeps its place while other data loads.
+  const r = useMemo(() => evaluateReport(source, active), [source, active]);
   const baseline = evaluateReport(source, DEFAULT_POLICY);
   const takeaways = takeawayFindings(r.flags);
   const { data: cohort } = useQuery(allReportsQuery);
@@ -362,10 +366,12 @@ function ReportView({ r: source }: { r: Report }) {
   useReportFolds();
   const pct = ranks ? sectorPercentile({ overall: r.score.overall, sector: asSector(r.meta.sector) }, ranks.map((item) => ({ overall: item.score.overall, sector: asSector(item.meta.sector) }))) : null;
   const top = topFlags(r.flags);
+  const ownership = useQuery(ownershipQuery(source.meta.ticker));
   const count = (sev: Severity) => r.flags.filter((f) => f.severity === sev).length;
   const findingsMeta = [count("high") && `${count("high")} high`, count("medium") && `${count("medium")} medium`, count("low") && `${count("low")} low`, count("positive") && `${count("positive")} ${count("positive") === 1 ? "strength" : "strengths"}`].filter(Boolean).join(" · ");
   const rail: RailItem[] = [
     { id: "summary", label: "Verdict" },
+    ...(ownership.data ? [{ id: "ownership", label: "Ownership" }] : []),
     { id: "red-flags", label: "Red flags" },
     { id: "scores", label: "Scores by area" },
     { id: "full-analysis", label: "Full analysis" },
@@ -378,6 +384,7 @@ function ReportView({ r: source }: { r: Report }) {
   return (
     <QuoteTranslations report={source} reference={{ source: "public", id: source.meta.ticker }}>
     <DigDeeperProvider key={source.meta.ticker + source.meta.url} ticker={source.meta.ticker} reportUrl={source.meta.url}>
+    <EvidenceProvider meta={r.meta} flags={r.flags}>
     <Shell>
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 sm:py-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-14">
         <ReportRail items={rail} ticker={r.meta.ticker} />
@@ -393,9 +400,17 @@ function ReportView({ r: source }: { r: Report }) {
             pending={!r.facts_ready ? (factError ?? "Extracting verified facts once; saved default scores are shown until complete.") : null}
           />
 
+          {(ownership.data || ownership.isPending) && <section id="ownership" className="report-section print-hidden">
+            <h2 className="text-lg font-semibold tracking-tight">Who controls {r.meta.company}?</h2>
+            <p className="mb-4 mt-1 text-sm text-muted-foreground">Shareholders, board and outside ties. Pick a name to see how it connects.</p>
+            {ownership.data
+              ? <OwnershipMap map={ownership.data} company={r.meta.company} grade={r.score.grade} />
+              : <div role="status" aria-label="Loading ownership map" className="h-[560px] animate-pulse rounded-2xl border bg-muted/40" />}
+          </section>}
+
           <section id="red-flags" className="report-section">
             <h2 className="text-lg font-semibold tracking-tight">Top red flags</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{top.length ? "The most serious findings. Open one to see the verified quote." : "No high or medium risk findings in this filing."}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{top.length ? "The most serious findings. Open one to see the quote in the filing." : "No high or medium risk findings in this filing."}</p>
             {top.length > 0 && <div className="mt-4 border-t">{top.map((f) => <FlagRow key={f.title} x={f} url={r.meta.url} />)}</div>}
             <button type="button" onClick={() => goTo("findings")} className="print-hidden mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
               See all {r.flags.length} findings<ChevronRight className="h-4 w-4" />
@@ -443,6 +458,7 @@ function ReportView({ r: source }: { r: Report }) {
         </div>
       </div>
     </Shell>
+    </EvidenceProvider>
     </DigDeeperProvider>
     </QuoteTranslations>
   );
@@ -585,9 +601,16 @@ function topFlags(flags: Flag[]) {
 
 function FlagRow({ x, url, id }: { x: Flag; url: string; id?: string }) {
   const s = sevStyle[x.severity];
+  const evidence = useEvidence();
+  // On wide screens one click both opens the finding and shows its quote in the filing beside it.
+  const showEvidence = (e: MouseEvent<HTMLElement>) => {
+    const row = e.currentTarget.parentElement;
+    if (!evidence?.wide || (e.target as HTMLElement).closest("button")) return;
+    if (row instanceof HTMLDetailsElement && !row.open) evidence.open(x, e.currentTarget);
+  };
   return (
-    <details id={id} className="report-finding group/row border-b">
-      <summary className="grid cursor-pointer list-none grid-cols-[76px_minmax(0,1fr)] items-baseline gap-3 py-3.5 sm:grid-cols-[76px_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
+    <details id={id} className={`report-finding group/row border-b transition-colors ${evidence?.selected === x ? "bg-brand/5" : ""}`}>
+      <summary onClick={showEvidence} className="grid cursor-pointer list-none grid-cols-[76px_minmax(0,1fr)] items-baseline gap-3 py-3.5 sm:grid-cols-[76px_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden">
         <span className={`rounded-md px-2 py-0.5 text-center text-[11px] font-medium ${s.pill}`}>{s.label}</span>
         <span className="min-w-0">
           <span className="font-medium transition-colors group-hover/row:text-brand"><GlossaryContent>{x.title}</GlossaryContent></span>
@@ -600,7 +623,7 @@ function FlagRow({ x, url, id }: { x: Flag; url: string; id?: string }) {
       <div className="space-y-3 pb-5 sm:pl-[88px]">
         <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground/70">Policy:</span> <GlossaryContent>{x.policy_rule}</GlossaryContent></p>
         <Quote text={x.evidence_quote} />
-        <div className="flex flex-wrap items-center gap-3"><Verified ok={x.verified} page={x.page} url={url} /><DigDeeperButton flag={x} /></div>
+        <div className="flex flex-wrap items-center gap-3"><Verified ok={x.verified} page={x.page} url={quoteLink(url, x.evidence_quote)} /><ShowInFilingButton flag={x} /><DigDeeperButton flag={x} /></div>
       </div>
     </details>
   );
