@@ -249,7 +249,11 @@
   }
 }
 
-:root { --report-nav-height: 56px; }
+:root { --report-nav-height: 56px; --evidence-width: clamp(460px, 40vw, 640px); }
+/* The docked evidence panel never covers the report: the page narrows beside it. */
+@media screen and (min-width: 1280px) {
+  html[data-evidence="open"] :is(main, footer) { margin-right: var(--evidence-width); }
+}
 .report-menu { top: var(--report-nav-height); }
 .report-section, .report-finding, #summary, #votes, #findings, #questions, #people, #methodology, #map-link {
   scroll-margin-top: calc(var(--report-nav-height) + 72px);

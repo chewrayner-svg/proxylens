@@ -111,7 +111,7 @@ const ENT: Record<string, string> = {
   zwnj: "",
   shy: "",
 };
-function decode(s: string) {
+export function decode(s: string) {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z0-9]+);/gi, (m, e: string) => {
     if (e[0] === "#") {
       const n = e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
@@ -125,7 +125,7 @@ function decode(s: string) {
   });
 }
 
-const SENTINEL = "\u2063PAGEBREAK\u2063";
+export const SENTINEL = "\u2063PAGEBREAK\u2063";
 const VOID = new Set([
   "br",
   "hr",
@@ -140,8 +140,8 @@ const VOID = new Set([
   "source",
 ]);
 
-/** Split filing HTML on CSS page breaks and return clean text per page (mirrors html_to_pages). */
-export function htmlToPages(html: string): string[] {
+/** Insert a sentinel into filing HTML at every CSS page break. */
+export function markPageBreaks(html: string): string {
   html = html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, "");
   // Insert sentinels: before the element for page-break-before, after its closing tag for page-break-after.
   const out: string[] = [];
@@ -179,8 +179,13 @@ export function htmlToPages(html: string): string[] {
     } else stack.push({ name, after });
   }
   out.push(html.slice(last));
+  return out.join("");
+}
+
+/** Split filing HTML on CSS page breaks and return clean text per page (mirrors html_to_pages). */
+export function htmlToPages(html: string): string[] {
   // get_text("\n"): every tag boundary becomes a newline.
-  const text = decode(out.join("").replace(/<[^>]+>/g, "\n"));
+  const text = decode(markPageBreaks(html).replace(/<[^>]+>/g, "\n"));
   const pages: string[] = [];
   for (const chunk of text.split(SENTINEL)) {
     const lines = chunk.split(/\r?\n|\r/).map((l) => l.replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, ""));

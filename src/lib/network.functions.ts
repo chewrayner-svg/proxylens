@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
+import { publicClient } from "./public-client";
 import type { Network } from "./network/types";
 export const buildNetwork = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -37,28 +36,14 @@ export const buildNetwork = createServerFn({ method: "POST" })
     return buildCompanyNetwork(data.ticker, key, agent ?? "", deepseekKey, data.rebuild ?? false, chKey ? { chKey } : {});
   });
 export const getNetwork = createServerFn({ method: "GET" }).handler(async () => {
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  const url = process.env["SUPABASE_URL"];
-  if (!key || !url) throw new Error("Public map storage is not configured.");
-  const publicClient = createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const h = new Headers(init?.headers);
-        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`)
-          h.delete("Authorization");
-        h.set("apikey", key);
-        return fetch(input, { ...init, headers: h });
-      },
-    },
-  });
+  const client = publicClient();
   async function all(
     table:
       "network_people" | "network_orgs" | "network_edges" | "director_votes" | "network_builds",
   ) {
     const rows: unknown[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await publicClient
+      const { data, error } = await client
         .from(table)
         .select("*")
         .order(table === "network_builds" ? "ticker" : table === "director_votes" ? "ticker" : "id")
@@ -78,3 +63,39 @@ export const getNetwork = createServerFn({ method: "GET" }).handler(async () => 
   ]);
   return { people, orgs, edges, votes, builds } as Network;
 });
+/** One company's records only, so a report page does not download the whole map. */
+export const getCompanyNetwork = createServerFn({ method: "GET" })
+  .inputValidator((d) =>
+    z.object({ ticker: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9.-]{0,9}$/) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const client = publicClient();
+    const [edges, votes] = await Promise.all([
+      client.from("network_edges").select("*").eq("company_ticker", data.ticker).eq("current", true).order("id"),
+      client.from("director_votes").select("*").eq("ticker", data.ticker),
+    ]);
+    if (edges.error || votes.error) throw new Error("Unable to load public map data.");
+    const ids = (type: "person" | "org") => [
+      ...new Set(
+        edges.data.flatMap((e) => [
+          ...(e.source_type === type ? [e.source_id] : []),
+          ...(e.target_type === type ? [e.target_id] : []),
+        ]),
+      ),
+    ];
+    async function named(table: "network_people" | "network_orgs", wanted: string[]) {
+      const rows: unknown[] = [];
+      // Short batches keep the request address within its length limit.
+      for (let i = 0; i < wanted.length; i += 100) {
+        const { data: found, error } = await client.from(table).select("*").in("id", wanted.slice(i, i + 100));
+        if (error) throw new Error("Unable to load public map data.");
+        rows.push(...found);
+      }
+      return rows;
+    }
+    const [people, orgs] = await Promise.all([
+      named("network_people", ids("person")),
+      named("network_orgs", ids("org")),
+    ]);
+    return { people, orgs, edges: edges.data, votes: votes.data, builds: [] } as unknown as Network;
+  });
