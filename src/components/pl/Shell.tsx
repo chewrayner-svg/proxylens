@@ -50,22 +50,15 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             <Link to="/" hash="reports" className={link}>
               Reports
             </Link>
-            <Link to="/compare" className={link} activeProps={{ className: "font-medium" }}>
-              Compare
-            </Link>
             <Link to="/map" className={link} activeProps={{ className: "font-medium" }}>
               Map
             </Link>
             <Link to="/methodology" className={link} activeProps={{ className: "font-medium" }}>
-              Methodology &amp; lens
+              Methodology
             </Link>
-            <Link to="/private" className={link} activeProps={{ className: "font-medium" }}>
-              Private companies
+            <Link to="/" hash="pricing" className={link}>
+              Pricing
             </Link>
-            <Link to="/about" className={link} activeProps={{ className: "font-medium" }}>About</Link>
-            <a href={PITCH_DECK_URL} target="_blank" rel="noopener noreferrer" className={link} aria-label="Pitch deck (opens in a new tab)">
-              Pitch deck <span aria-hidden>↗</span>
-            </a>
           </nav>
         </div>
       </header>
@@ -77,6 +70,9 @@ export function Shell({ children, dark }: { children: ReactNode; dark?: boolean 
             public SEC filings and is not investment advice. Always check the source filing.
           </p>
           <nav className="mt-3 flex flex-wrap gap-4">
+            <Link to="/compare" className="underline-offset-4 hover:underline">Compare</Link>
+            <Link to="/private" className="underline-offset-4 hover:underline">Private companies</Link>
+            <Link to="/about" className="underline-offset-4 hover:underline">About</Link>
             <Link to="/terms" className="underline-offset-4 hover:underline">
               Terms &amp; Conditions
             </Link>
